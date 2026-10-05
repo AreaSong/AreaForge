@@ -90,9 +90,11 @@ pnpm ops:readiness
 
 ### DEP-1 本地依赖检查点（2026-10-03）
 
+> 历史证据可用性核验（2026-10-05）：下文标为“历史原路径”的产物不在当前 checkout，原有通过/完成仅保留当时报告，本轮未重验其运行结果。多数原件可在本地保留提交 `509bc8d5a29a420f644b5c21ba78421a7a22845a` 定位，但该提交无远端可访问副本，未恢复到当前仓库。四份 DEP `audit-all.log` / `audit-prod.log`（`dep-0` 与 `dep-0-current`）、两份 STORAGE `stage-1a-*.log` 及 `output/storage-api-browser-20261004/` 未在当前仓库和可达 Git 历史找到原件。历史 partial、审计失败、批准失效及未发布状态保持；这些路径不作为当前可复核证据。
+
 本批按 `DEP-1-LOCAL-20261003` 明确批准，只更新 Next/eslint-config-next 16.3.6、Nodemailer 10.0.9、fast-uri 3.1.8、brace-expansion 5.0.12 及配套 Next env/plugin/八个 SWC 节点；其他 override、balanced-match、minimatch patch 和安装 build allowlist 均保留。当前 Prisma/client/adapter 实际均为 7.9.1，pg 8.22.0、Sharp 0.35.4；本批未升级或运行真实数据库验收，前述 SC-003 历史数据库证据不能升级为本批证据。
 
-2026-10-03 北京时间 13:18:29–13:18:31，升级后 `pnpm audit:all` 仍有 **1 high / 0 critical / 0 moderate / 0 low，退出 1**，唯一命中 `braces@3.0.3` / [GHSA-vfj7-8cjw-p6xm](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm)；`pnpm audit:prod` 全零，退出 0。13:20 的独立 JSON 审计明细与此一致。high/critical 阈值不变，不接受风险例外；全量依赖治理和 STORAGE 整体仍为 partial。冻结安装、实际差异及本地验证日志见 [DEP-1 证据](../../output/dependency-audit/dep-1/)；阶段交接见 [0045](../../tasks/backlog/0045-platform-hardening.md)。本批不删除 override/patch、不关闭 residual、不包含 Git 交付或发布。
+2026-10-03 北京时间 13:18:29–13:18:31，升级后 `pnpm audit:all` 仍有 **1 high / 0 critical / 0 moderate / 0 low，退出 1**，唯一命中 `braces@3.0.3` / [GHSA-vfj7-8cjw-p6xm](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm)；`pnpm audit:prod` 全零，退出 0。13:20 的独立 JSON 审计明细与此一致。high/critical 阈值不变，不接受风险例外；全量依赖治理和 STORAGE 整体仍为 partial。冻结安装、实际差异及本地验证日志见 DEP-1 证据（历史原路径：`output/dependency-audit/dep-1/`）；阶段交接见 [0045](../../tasks/backlog/0045-platform-hardening.md)。本批不删除 override/patch、不关闭 residual、不包含 Git 交付或发布。
 
 
 ### DEP-2B 精确补丁执行状态（2026-10-03）
@@ -101,6 +103,6 @@ pnpm ops:readiness
 
 **不能认定缓解生效：** 冻结安装退出 0，实际消费目录虽有 patch hash，五文件仍是原包；A 在身份断言失败，99/100/101、直接 AST 和补丁后兼容/错误传播未验证。北京时间 15:55–15:56 的 audit:all 仍为唯一 braces high、退出 1，prod 全零、退出 0；不把安装、局部源草案或独立 check 成功当作安全门禁通过。维护者需先核验同字节 patch 的实际应用；若需变更草案或工具链，另行精确确认。未来已发布修复的复核和 patch 移除仍由维护者负责，不冒充未合并上游 PR 的发布承诺。
 
-本轮停止，依赖治理与 STORAGE 整体 partial；实际证据及只读复核见 [DEP-2B 验证汇总](../../output/dependency-audit/dep-2b/execution/validation-results.json)，绑定、回退和未验证边界见 [执行回执](./high-risk-confirmation-packets.md#dep-2b-本地执行回执2026-10-03)。
+本轮停止，依赖治理与 STORAGE 整体 partial；实际证据及只读复核见 DEP-2B 验证汇总（历史原路径：`output/dependency-audit/dep-2b/execution/validation-results.json`），绑定、回退和未验证边界见 [执行回执](./high-risk-confirmation-packets.md#dep-2b-本地执行回执2026-10-03)。
 
 独立复核另指出，现有草案的 `expand → stringify` invalid/dollar fallback 会重置计深；整棵 AST 的 100 层目标存在静态缺口，专项尚未覆盖。该路径未经运行验证，后续需补组合深度测试并对修订草案重新确认，不能把安装问题解决视为 A 已完成。

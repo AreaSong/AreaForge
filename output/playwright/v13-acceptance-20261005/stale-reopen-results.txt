@@ -1,0 +1,20 @@
+### Result
+{
+  "firstStatus": 409,
+  "secondStatus": 409,
+  "sent": [
+    {
+      "snapshotHash": "sha256:515352d47595b49fca30c1ed6a3175ed005303300f9434dd66d82cd81bc15e07",
+      "expectedWorkspaceRevision": 20
+    },
+    {
+      "snapshotHash": "sha256:515352d47595b49fca30c1ed6a3175ed005303300f9434dd66d82cd81bc15e07",
+      "expectedWorkspaceRevision": 20
+    }
+  ],
+  "sameSnapshot": true
+}
+### Ran Playwright code
+```js
+await page.evaluate('() => (window.__v13StaleReopen)');
+```

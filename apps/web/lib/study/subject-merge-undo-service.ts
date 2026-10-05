@@ -10,6 +10,7 @@ import type {
   SubjectMergeUndoResultDto,
 } from "@/lib/contracts/workspace";
 import { lockActorWorkspaceScope } from "./exam-workspace-service";
+import { lockWorkspaceReferenceWrites } from "./workspace-reference-lock";
 import {
   buildPersistentCreateFingerprint,
   claimPersistentCreateCommand,
@@ -175,6 +176,7 @@ export async function undoWorkspaceSubjectMerge(
   try {
     return await prisma.$transaction(async (tx) => {
       await lockActorWorkspaceScope(tx, actorId);
+      await lockWorkspaceReferenceWrites(tx, input.workspaceId, "SUBJECT_MERGE_UNDO_RETRY_REQUIRED");
       await lockUndoScope(tx, input.workspaceId);
       const workspace = await findOwnedWorkspace(tx, actorId, input.workspaceId);
       const command = {

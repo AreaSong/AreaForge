@@ -1,0 +1,76 @@
+{
+  "scope": "v1.3 functional acceptance; local synthetic resources only",
+  "builtCommit": "3c35f917a9eb9501114627f1e5dbec8c4839c28b",
+  "finalHead": "9302ed86858dcac07d2ec6b9eeca314cfeebdf0d",
+  "sourceFingerprint": "sha256:7e39dd285828b187fcc0278bfb0998c11c805b21e29b17d6ad0cb41218533643",
+  "pool": {
+    "slot": 1,
+    "port": 43171,
+    "url": "http://127.0.0.1:43171",
+    "updatedThisTask": true
+  },
+  "results": {
+    "webTests": {
+      "pass": 1065,
+      "fail": 0
+    },
+    "coreTests": {
+      "pass": 190,
+      "fail": 0
+    },
+    "mergeRuntime": {
+      "pass": 10,
+      "fail": 0
+    },
+    "additionalConcurrency": {
+      "pass": 2,
+      "fail": 3
+    },
+    "catalogApi": {
+      "pass": 16,
+      "fail": 0
+    },
+    "standardViewportChecks": {
+      "pass": 12,
+      "fail": 0
+    },
+    "fullCheck": "blocked at docs:links; 87 broken links",
+    "webTypecheck": "pass",
+    "mergeTypecheck": "pass",
+    "webLint": {
+      "errors": 0,
+      "warnings": 197
+    },
+    "finalDiffCheck": "pass"
+  },
+  "observedJourney": {
+    "templatesSelected": false,
+    "initialGroups": 2,
+    "initialSubjects": 3,
+    "initialWorkspaceCountAfterLostResponseRetry": 1,
+    "taskCompleted": true,
+    "effectiveMinutes": 2,
+    "evidenceCount": 1,
+    "reviewSubmitted": true,
+    "databaseAndTodayApiAgree": true
+  },
+  "confirmedFindings": [
+    "P1 concurrent task creation survives on archived merge source (3/3 repeats)",
+    "P2 stage list take 50 hides current draft behind history",
+    "P2 stale preview can be reopened and resubmitted before refresh completes",
+    "P3 active-session workspace switch rejection shown as raw error code"
+  ],
+  "notExhaustive": [
+    "all reference writers versus merge/undo/start-session interleavings",
+    "all categories and all viewports full interactive cross product",
+    "every migration/bootstrap path for historical showcase contamination"
+  ],
+  "noProduction": true,
+  "noAiOrSmtpCalls": true,
+  "noProductEditsByReviewer": true,
+  "resourcesPreserved": [
+    "test pool slots 2 and 3",
+    "all prior databases and volumes",
+    "new synthetic databases including reproduced failures"
+  ]
+}

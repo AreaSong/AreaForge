@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { stableStringify } from "@areaforge/core";
 import type { Prisma } from "@areaforge/db";
 import { ApiError } from "@/lib/api/responses";
+import { isTransactionWriteConflict } from "./concurrency";
 import type {
   ExamWorkspaceDto,
   SubjectMergeResultDto,
@@ -275,6 +276,7 @@ export function isSubjectMergeUniqueConstraintError(error: unknown): boolean {
 }
 
 export function isSubjectMergeSerializationFailure(error: unknown): boolean {
+  if (isTransactionWriteConflict(error)) return true;
   if (typeof error !== "object" || error === null) return false;
   const candidate = error as { code?: unknown; message?: unknown };
   return candidate.code === "P2034"

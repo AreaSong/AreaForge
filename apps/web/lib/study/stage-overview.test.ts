@@ -29,7 +29,8 @@ test("空阶段和仅历史阶段都提供创建表单，历史仍可见", () =>
 test("已有 active 或 draft 时保留当前阶段，历史不能代替当前阶段", () => {
   for (const status of ["active", "draft"] as const) {
     const current = plan(status);
-    const nodes = walk(StageOverviewContent({ plans: [plan("completed"), current], drafts: [], milestones: [], latestDecision: null, query: {} }));
+    const history = Array.from({ length: 50 }, (_, index) => ({ ...plan("completed"), id: `history-${index}` }));
+    const nodes = walk(StageOverviewContent({ plans: [...history, current], drafts: [], milestones: [], latestDecision: null, query: {} }));
     assert.equal(nodes.some((node) => node.type === StagePlanCreateForm), false);
     assert.equal(nodes.some((node) => node.props.plan === current), true);
   }

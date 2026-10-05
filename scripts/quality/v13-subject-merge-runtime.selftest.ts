@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { subjectMergeConcurrencyChecks } from "./v13-subject-merge-concurrency";
 import { prisma, type Prisma } from "../../packages/db/src/index";
 import { ApiError } from "../../apps/web/lib/api/responses";
 import { listSubjectDuplicatePreviews } from "../../apps/web/lib/study/subject-duplicate-query-service";
@@ -38,6 +39,7 @@ try {
   await runIsolated("undo_unique_conflict_rollback", verifyUndoUniqueConflictRollback);
   await runIsolated("undo_expiry", verifyUndoExpiry);
   await runIsolated("corrupt_audit_visibility", verifyCorruptAuditVisibility);
+  for (const [id, run] of subjectMergeConcurrencyChecks) await runIsolated(id, run);
 
   console.log(JSON.stringify({
     schemaVersion: "v13-subject-merge-runtime-selftest-v1",

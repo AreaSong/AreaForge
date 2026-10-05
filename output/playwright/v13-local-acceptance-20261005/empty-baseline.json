@@ -1,0 +1,39 @@
+{
+  "database": "areaforge_test_v13journey_20261005_current",
+  "workspaces": 0,
+  "accounts": [
+    {
+      "id": "v13-current-journey",
+      "role": "personal owner",
+      "scenario": "journey"
+    },
+    {
+      "id": "v13-current-templates",
+      "role": "personal owner",
+      "scenario": "templates"
+    },
+    {
+      "id": "v13-current-emptyreview",
+      "role": "personal owner",
+      "scenario": "emptyreview"
+    },
+    {
+      "id": "v13-current-longname",
+      "role": "personal owner",
+      "scenario": "longname"
+    }
+  ],
+  "counts": [
+    {
+      "subjects": 0,
+      "tasks": 0,
+      "sessions": 0,
+      "stages": 0
+    }
+  ],
+  "migrations": [
+    {
+      "count": 55
+    }
+  ]
+}

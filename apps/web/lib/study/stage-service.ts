@@ -56,13 +56,20 @@ export interface CreateStageAdjustmentDraftInput {
 
 export async function listStagePlans(actorId: string): Promise<StagePlanDto[]> {
   const workspace = await resolveSelectedMemberWorkspace(actorId);
-  const plans = await prisma.stagePlan.findMany({
-    where: { workspaceId: workspace.id, ownerUserId: actorId },
-    orderBy: [{ status: "asc" }, { startDate: "asc" }, { createdAt: "desc" }],
-    take: 50,
-  });
+  // 当前阶段不能参与历史记录的截断；两个分区使用同一快照，避免状态切换时重复或遗漏。
+  const [current, history] = await prisma.$transaction([
+    prisma.stagePlan.findMany({
+      where: { workspaceId: workspace.id, ownerUserId: actorId, status: { in: ["active", "draft"] } },
+      orderBy: [{ status: "asc" }, { startDate: "asc" }, { createdAt: "desc" }],
+    }),
+    prisma.stagePlan.findMany({
+      where: { workspaceId: workspace.id, ownerUserId: actorId, status: { in: ["completed", "archived"] } },
+      orderBy: [{ status: "asc" }, { startDate: "asc" }, { createdAt: "desc" }],
+      take: 50,
+    }),
+  ], { isolationLevel: "RepeatableRead" });
 
-  return plans.map(serializeStagePlan);
+  return [...current, ...history].map(serializeStagePlan);
 }
 
 export async function getCurrentStagePlan(actorId: string): Promise<StagePlanDto | null> {

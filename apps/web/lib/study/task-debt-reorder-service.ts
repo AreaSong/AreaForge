@@ -13,6 +13,8 @@ import { getNextStudyDayStart, getStudyDayRange } from "./date";
 import { getTaskDebtReorderSuggestion } from "./dashboard-query-service";
 import { createTaskDebtEvent } from "./task-debt-event-service";
 import { refreshWorkspaceCheckInsForDates } from "./task-command-support";
+import { assertSubjectExists } from "./task-command-support";
+import { lockSelectedMemberWorkspaceForWrite } from "./exam-workspace-service";
 import type { TaskDebtReorderDto, TaskDebtReorderSuggestionDto } from "@/lib/contracts";
 
 type TaskDebtReorderClient = PrismaClient | Prisma.TransactionClient;
@@ -186,6 +188,7 @@ export async function applyTaskDebtReorder(
   }
 
   const applied = await prisma.$transaction(async (tx) => {
+    const workspace = await lockSelectedMemberWorkspaceForWrite(tx, actorId);
     const txTasks = await getReorderTasksById(preview.items.map((item) => item.taskId), actorId, tx);
     assertPreviewStillCurrent(preview.items, currentTasks, txTasks);
     const appliedItems: AppliedReorderItem[] = [];
@@ -195,6 +198,7 @@ export async function applyTaskDebtReorder(
       if (!task) {
         throw new ApiError("TASK_STATE_CONFLICT", 409);
       }
+      await assertSubjectExists(task.subjectId, workspace.id, tx);
       appliedItems.push(await applySelectedDebtReorderItem(tx, item, task, actorId, now));
     }
 
@@ -346,7 +350,8 @@ function assertPreviewStillCurrent(
 }
 
 function sameTaskPreimage(left: ReorderTaskRecord, right: ReorderTaskRecord): boolean {
-  return left.status === right.status
+  return left.subjectId === right.subjectId
+    && left.status === right.status
     && left.debtStatus === right.debtStatus
     && left.type === right.type
     && left.plannedDate.getTime() === right.plannedDate.getTime()

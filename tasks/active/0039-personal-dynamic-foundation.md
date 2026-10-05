@@ -2,8 +2,9 @@
 
 ```yaml
 status: in-progress
-phase: awaiting-signed-release
+phase: implementation
 blockers:
+  - acceptance regression runtime and browser evidence pending
   - signed Release and production apply remain separate stages
 risk: medium
 ownerSkill: areaforge-product-experience
@@ -43,6 +44,14 @@ releaseRequired: true
 - `pnpm check` 已通过架构/Web 治理、全包 typecheck/test、Prisma validate 和 production build；docs/readiness/completion、risk、governance、tasks、residual 与 `git diff --check` 收口门禁均通过。
 - PR #56 的 push 与 pull_request 两个 `ci/verify` 均通过，并于 2026-09-05 squash 合并到 `main` commit `40f1b36780418bbd544aaaadcd29c385aa2154e8`；随后 main push CI run `33906942919` 也成功。
 - M0 已完成并合并到 `main`。本任务本地总门禁与受保护 PR/CI 已完成，仍缺 v1.3 独立签名 Release 和 production apply；本地/CI 验证不替代后续层级。
+
+## 2026-10-05 验收修复
+
+- 后续真实验收发现并发新任务可能留在已归档来源科目、50 条历史遮挡当前草稿、冲突刷新期间旧预览可重复提交，以及活动计时阻断错误未中文化；历史本地/CI通过不覆盖这些失败。
+- 本轮已接入共同 Workspace 行写屏障，保留 Serializable 与精确撤销；阶段查询分开读取当前项和最多 50 条历史；冲突回执立即失效预览，并补充活动计时恢复说明及入口。
+- 已补个人/成员双顺序、计时与合并/撤销、双合并和阶段历史的 PostgreSQL 回归脚本；真实执行与浏览器复验仍待本轮专用合成库批准及最终验证。当前为 partial，不代表新 Release、生产或 v1.3 整体通过。
+- 代码门禁已通过：`pnpm check`（Web 1070/Core 190 测试，类型、lint、schema 与构建；lint 0 error/197 个既有 warning）、合并专项 typecheck、16 个定向测试、docs:readiness/links/evergreen、tasks:doctor、risk/governance 预检和差异检查。独立只读复核指出的工作区锁绑定与旧预览身份问题已修正；数据库运行态与真实 RSC/浏览器刷新仍未验证。
+- 测试池未刷新，槽 1 / `http://127.0.0.1:43171` 仍为旧指纹 `sha256:7e39dd285828b187fcc0278bfb0998c11c805b21e29b17d6ad0cb41218533643`，不能作为本轮修复后的体验证据。旧合成库、失败记录和卷保留；本轮未执行 migration、真实数据库写入、提交推送或发布。
 
 ## 高风险边界
 

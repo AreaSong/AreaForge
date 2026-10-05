@@ -14,6 +14,7 @@ import type { ExamWorkspaceDto, SubjectGroupDto, TakeoverPreviewDto, WorkspaceSu
 import { requireWorkspaceOwner, workspaceOwnerWhere } from "@/lib/workspace/access-service";
 import { requireWorkspacePolicy } from "@/lib/workspace/policy-service";
 import { getStudyDayRange } from "./date";
+import { lockWorkspaceReferenceWrites } from "./workspace-reference-lock";
 import { recoverWorkspaceCreation, workspaceCreateFingerprint, type WorkspaceCreateInput } from "./workspace-create-recovery";
 
 export const workspaceLockNamespace = 2026072112;
@@ -69,7 +70,11 @@ export async function lockActiveWorkspaceForWrite(
   actorId: string,
 ) {
   await lockActorWorkspaceScope(tx, actorId);
-  return resolveActiveWorkspace(actorId, tx);
+  const workspace = await resolveActiveWorkspace(actorId, tx);
+  await lockWorkspaceReferenceWrites(tx, workspace.id);
+  const current = await resolveActiveWorkspace(actorId, tx);
+  if (current.id !== workspace.id) throw new ApiError("WORKSPACE_REVISION_CONFLICT", 409, { conflictFields: ["workspaceId"] });
+  return current;
 }
 
 export async function findActiveWorkspaceOrNull(
@@ -154,7 +159,11 @@ export async function lockSelectedMemberWorkspaceForWrite(
   actorId: string,
 ) {
   await lockActorWorkspaceScope(tx, actorId);
-  return resolveSelectedMemberWorkspace(actorId, tx);
+  const workspace = await resolveSelectedMemberWorkspace(actorId, tx);
+  await lockWorkspaceReferenceWrites(tx, workspace.id);
+  const current = await resolveSelectedMemberWorkspace(actorId, tx);
+  if (current.id !== workspace.id) throw new ApiError("WORKSPACE_REVISION_CONFLICT", 409, { conflictFields: ["workspaceId"] });
+  return current;
 }
 
 export async function resolveActiveWorkspace(
@@ -1204,6 +1213,7 @@ export async function updateSubjectGroup(
 
 async function lockOwnedWorkspaceRevision(tx: Prisma.TransactionClient, actorId: string, workspaceId: string, expectedRevision: number) {
   await lockActorWorkspaceScope(tx, actorId);
+  await lockWorkspaceReferenceWrites(tx, workspaceId);
   const workspace = getAuthEnv().AUTH_RBAC_ENABLED
     ? await (async () => {
       await requireWorkspacePolicy(tx, actorId, workspaceId, "workspace:manage");

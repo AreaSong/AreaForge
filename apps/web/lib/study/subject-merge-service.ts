@@ -14,6 +14,7 @@ import {
   listSubjectDuplicatePreviewsWithClient,
 } from "./subject-duplicate-query-service";
 import { lockActorWorkspaceScope } from "./exam-workspace-service";
+import { lockWorkspaceReferenceWrites } from "./workspace-reference-lock";
 import {
   collectSubjectMergeScope,
   migrateSubjectReferences,
@@ -66,6 +67,7 @@ export async function mergeWorkspaceSubjects(
   try {
     return await prisma.$transaction(async (tx) => {
       await lockActorWorkspaceScope(tx, actorId);
+      await lockWorkspaceReferenceWrites(tx, input.workspaceId, "SUBJECT_MERGE_RETRY_REQUIRED");
       await lockSubjectMergeScope(tx, input.workspaceId);
 
       const workspace = await findOwnedWorkspace(tx, actorId, input.workspaceId);

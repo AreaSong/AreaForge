@@ -12,7 +12,7 @@ AreaForge 不是普通打卡软件，也不是单纯的待办清单。它把直�
 
 [线上版本](https://forge.areasong.top/) · [产品定位](docs/product/charter.md) · [学习闭环](docs/product/learning-loop.md) · [使用指南](docs/guide/user-guide.md) · [完整文档](docs/README.md) · [自托管指南](docs/deployment/operator-onboarding.md) · [安全披露](SECURITY.md)
 
-![AreaForge 今日作战台](output/playwright/experience-review/desktop-dashboard.png)
+![AreaForge 今日页（2026-10-05 本地合成验收）](output/playwright/v13-acceptance-20261005/layout-1440--today.png)
 
 ## 当前重点
 

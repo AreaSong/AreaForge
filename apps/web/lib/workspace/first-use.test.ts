@@ -2,6 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { materializeFirstUseTemplateSelection, nextAvailableGeneratedKey, nextFirstUseDraftId, restoreFirstUseDraftRows, workspaceSetupErrorMessage } from "./first-use";
 
+test("活动计时阻止新建工作区时解释恢复步骤并保留草稿", () => {
+  assert.equal(workspaceSetupErrorMessage("ACTIVE_SESSION_BLOCKS_WORKSPACE_SWITCH"),
+    "请先结束当前学习活动，再确认新工作区。当前设置草稿已保留。");
+});
+
 test("首次设置网络或内部错误不误报未保存，重放冲突给出核对入口", () => {
   for (const code of [undefined, "INTERNAL_ERROR"]) {
     assert.match(workspaceSetupErrorMessage(code), /未能确认保存结果.*草稿已保留/);

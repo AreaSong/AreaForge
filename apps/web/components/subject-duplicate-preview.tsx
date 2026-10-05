@@ -37,14 +37,16 @@ const referenceLabels: Array<[keyof SubjectReferenceCountDto, string]> = [
 export function SubjectDuplicatePreview(props: {
   sets: SubjectDuplicateSetDto[];
   mergeOperations?: SubjectMergeOperationDto[];
+  invalidatedMerge?: SubjectDuplicateSetDto[];
+  invalidatedUndo?: SubjectMergeOperationDto[];
   pending?: boolean;
   onConfirm?: (set: SubjectDuplicateSetDto) => Promise<boolean>;
   onUndo?: (operation: SubjectMergeOperationDto) => Promise<boolean>;
 }) {
   const [selected, setSelected] = useState<SubjectDuplicateSetDto | null>(null);
   const [selectedUndo, setSelectedUndo] = useState<SubjectMergeOperationDto | null>(null);
-  const mergeCurrent = isMergeConfirmationCurrent(selected, props.sets);
-  const undoCurrent = isUndoConfirmationCurrent(selectedUndo, props.mergeOperations ?? []);
+  const mergeCurrent = isMergeConfirmationCurrent(selected, props.sets, props.invalidatedMerge);
+  const undoCurrent = isUndoConfirmationCurrent(selectedUndo, props.mergeOperations ?? [], props.invalidatedUndo);
   return (
     <section className="space-y-3" aria-labelledby="subject-duplicate-title">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -73,6 +75,7 @@ export function SubjectDuplicatePreview(props: {
             <DuplicateSetCard
               key={set.id}
               set={set}
+              invalidated={!isMergeConfirmationCurrent(set, props.sets, props.invalidatedMerge)}
               pending={props.pending}
               onRequestMerge={props.onConfirm ? () => setSelected(set) : undefined}
             />
@@ -82,6 +85,7 @@ export function SubjectDuplicatePreview(props: {
 
       <RecentSubjectMergeOperations
         operations={props.mergeOperations ?? []}
+        invalidated={props.invalidatedUndo}
         pending={props.pending}
         onRequestUndo={props.onUndo ? setSelectedUndo : undefined}
       />
@@ -163,19 +167,23 @@ export function SubjectDuplicatePreview(props: {
   );
 }
 
-export function isMergeConfirmationCurrent(selected: SubjectDuplicateSetDto | null, sets: SubjectDuplicateSetDto[]) {
-  return Boolean(selected && sets.some((set) => set.id === selected.id
+// 按快照身份作废；迟到的旧内容即使被反序列化为新对象，也不能解除已知冲突。
+export function isMergeConfirmationCurrent(selected: SubjectDuplicateSetDto | null, sets: SubjectDuplicateSetDto[], invalidated: SubjectDuplicateSetDto[] = []) {
+  return Boolean(selected && !invalidated.some((item) => selected.snapshotHash === item.snapshotHash
+    && selected.workspaceRevision === item.workspaceRevision) && sets.some((set) => set.id === selected.id
     && set.snapshotHash === selected.snapshotHash && set.workspaceRevision === selected.workspaceRevision));
 }
 
-export function isUndoConfirmationCurrent(selected: SubjectMergeOperationDto | null, operations: SubjectMergeOperationDto[]) {
-  return Boolean(selected && selected.status === "AVAILABLE" && operations.some((operation) => operation.id === selected.id
+export function isUndoConfirmationCurrent(selected: SubjectMergeOperationDto | null, operations: SubjectMergeOperationDto[], invalidated: SubjectMergeOperationDto[] = []) {
+  return Boolean(selected && !invalidated.some((item) => selected.id === item.id && selected.undoSnapshotHash === item.undoSnapshotHash
+    && selected.workspaceRevision === item.workspaceRevision) && selected.status === "AVAILABLE" && operations.some((operation) => operation.id === selected.id
     && operation.status === "AVAILABLE" && operation.undoSnapshotHash === selected.undoSnapshotHash
     && operation.workspaceRevision === selected.workspaceRevision));
 }
 
 function RecentSubjectMergeOperations(props: {
   operations: SubjectMergeOperationDto[];
+  invalidated?: SubjectMergeOperationDto[];
   pending?: boolean;
   onRequestUndo?: (operation: SubjectMergeOperationDto) => void;
 }) {
@@ -191,6 +199,8 @@ function RecentSubjectMergeOperations(props: {
           <SubjectMergeOperationCard
             key={operation.id}
             operation={operation}
+            invalidated={props.invalidated?.some((item) => operation.id === item.id && operation.undoSnapshotHash === item.undoSnapshotHash
+              && operation.workspaceRevision === item.workspaceRevision)}
             pending={props.pending}
             onRequestUndo={props.onRequestUndo}
           />
@@ -202,6 +212,7 @@ function RecentSubjectMergeOperations(props: {
 
 function SubjectMergeOperationCard(props: {
   operation: SubjectMergeOperationDto;
+  invalidated?: boolean;
   pending?: boolean;
   onRequestUndo?: (operation: SubjectMergeOperationDto) => void;
 }) {
@@ -220,13 +231,14 @@ function SubjectMergeOperationCard(props: {
           合并于 {formatDateTime(operation.mergedAt)}；撤销截止 {formatDateTime(operation.undoUntil)}。
         </p>
         {status.reason ? <p className="mt-1 text-xs leading-5 text-zinc-400">{status.reason}</p> : null}
+        {props.invalidated ? <p role="status" className="mt-1 text-xs text-amber-200">撤销预览已失效，等待刷新后重新核对。</p> : null}
       </div>
       {operation.status === "AVAILABLE" && props.onRequestUndo ? (
         <Button
           type="button"
           variant="secondary"
           size="sm"
-          disabled={props.pending}
+          disabled={props.pending || props.invalidated}
           onClick={() => props.onRequestUndo?.(operation)}
         >
           <RotateCcw className="size-3.5" aria-hidden="true" />
@@ -277,6 +289,7 @@ function subjectMergeBlockingReason(fields: string[]): string {
 
 function DuplicateSetCard(props: {
   set: SubjectDuplicateSetDto;
+  invalidated?: boolean;
   pending?: boolean;
   onRequestMerge?: () => void;
 }) {
@@ -343,13 +356,13 @@ function DuplicateSetCard(props: {
       {props.onRequestMerge ? (
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3">
           <p className="text-xs text-zinc-500">
-            {mergeBlocked ? "请先处理上方阻断项，再刷新预览。" : "当前预览可进入显式确认。"}
+            {props.invalidated ? "预览已失效，等待刷新后重新核对。" : mergeBlocked ? "请先处理上方阻断项，再刷新预览。" : "当前预览可进入显式确认。"}
           </p>
           <Button
             type="button"
             variant="secondary"
             size="sm"
-            disabled={props.pending || mergeBlocked}
+            disabled={props.pending || props.invalidated || mergeBlocked}
             onClick={props.onRequestMerge}
           >
             合并到“{recommended?.subject.name ?? "保留科目"}”

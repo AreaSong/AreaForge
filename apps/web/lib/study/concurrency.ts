@@ -5,6 +5,14 @@ export type TaskStatusValue = "TODO" | "IN_PROGRESS" | "DONE" | "SKIPPED" | "DEF
 export type TaskDebtStatusValue = "NONE" | "ACCEPTABLE" | "NEEDS_RECOVERY" | "STAGE_IMPACT" | "PLAN_BREAKING";
 export type SessionStatusValue = "RUNNING" | "PAUSED" | "CLOSING" | "COMPLETED" | "CANCELED";
 
+export function isTransactionWriteConflict(error: unknown, depth = 0): boolean {
+  if (depth > 5 || typeof error !== "object" || error === null) return false;
+  const record = error as Record<string, unknown>;
+  if ([record.code, record.originalCode].some((code) => ["P2034", "40001", "40P01"].includes(String(code)))) return true;
+  return [record.cause, record.meta, record.driverAdapterError]
+    .some((value) => isTransactionWriteConflict(value, depth + 1));
+}
+
 export interface TaskCasPreimage {
   id: string;
   status: TaskStatusValue;

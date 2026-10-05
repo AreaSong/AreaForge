@@ -249,6 +249,9 @@ export function buildFirstUseSubjectsFromDraft(input: {
 }
 
 export function workspaceSetupErrorMessage(code: string | undefined): string {
+  if (code === "ACTIVE_SESSION_BLOCKS_WORKSPACE_SWITCH") {
+    return "请先结束当前学习活动，再确认新工作区。当前设置草稿已保留。";
+  }
   if (code === "SUBJECT_STABLE_KEY_CONFLICT_WITH_TAKEOVER") {
     return "新科目与已有科目的内部标识重复。请返回修改，或选择沿用已有科目。";
   }

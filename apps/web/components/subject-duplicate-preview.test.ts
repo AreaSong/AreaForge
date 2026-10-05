@@ -94,6 +94,28 @@ test("合并确认绑定版本和快照，刷新不能静默替换已核对的�
   }
 });
 
+test("冲突后即使旧 props 尚未刷新也不能重开确认，新服务端预览到达后才恢复", () => {
+  const stale = subjectSet();
+  assert.equal(isMergeConfirmationCurrent(stale, [stale], [stale]), false);
+  assert.equal(isMergeConfirmationCurrent(subjectSet(), [subjectSet()], [stale]), false);
+  assert.equal(isMergeConfirmationCurrent(subjectSet(), [subjectSet()], [stale, subjectSet({ id: "another", snapshotHash: "other" })]), false);
+  const fresh = subjectSet({ snapshotHash: "fresh" });
+  assert.equal(isMergeConfirmationCurrent(fresh, [fresh], [stale]), true);
+  const undo = mergeOperation();
+  assert.equal(isUndoConfirmationCurrent(undo, [undo], [undo]), false);
+  const refreshedUndo = mergeOperation();
+  assert.equal(isUndoConfirmationCurrent(refreshedUndo, [refreshedUndo], [undo]), false);
+  const freshUndo = mergeOperation({ workspaceRevision: 5, undoSnapshotHash: "fresh" });
+  assert.equal(isUndoConfirmationCurrent(freshUndo, [freshUndo], [undo]), true);
+  const html = renderToStaticMarkup(React.createElement(SubjectDuplicatePreview, {
+    sets: [stale], invalidatedMerge: [stale], mergeOperations: [undo], invalidatedUndo: [undo],
+    onConfirm: async () => false, onUndo: async () => false,
+  }));
+  assert.match(html, /预览已失效，等待刷新后重新核对/);
+  assert.match(html, /disabled=""[^>]*>[^<]*合并到/);
+  assert.match(html, /disabled=""[^>]*><svg[^]*撤销合并/);
+});
+
 test("撤销确认在版本、快照、可用状态或记录变化后失效", () => {
   const selected = mergeOperation();
   assert.equal(isUndoConfirmationCurrent(selected, [mergeOperation()]), true);

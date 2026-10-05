@@ -109,6 +109,7 @@ export function WorkspaceSettingsClient(props: {
   const [workspaceMergeNotice, setWorkspaceMergeNotice] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [setupBlockedBySession, setSetupBlockedBySession] = useState(false);
   const [setupDraftReady, setSetupDraftReady] = useState(false);
 
   const activeSubjects = props.subjects.filter((item) => !item.archivedAt);
@@ -191,6 +192,7 @@ export function WorkspaceSettingsClient(props: {
 
   async function completeFirstUseSetup(takeover: boolean) {
     if (pending) return;
+    setSetupBlockedBySession(false);
     const rowsValidation = validateFirstUseRows({
       subjects: setupSubjects,
       groups: setupGroups,
@@ -234,6 +236,7 @@ export function WorkspaceSettingsClient(props: {
         return;
       }
       if (!createResult.ok || !createResult.body?.workspace) {
+        setSetupBlockedBySession(createResult.body?.error === "ACTIVE_SESSION_BLOCKS_WORKSPACE_SWITCH");
         setError(workspaceSetupErrorMessage(createResult.body?.error));
         return;
       }
@@ -458,7 +461,10 @@ export function WorkspaceSettingsClient(props: {
             </SectionCard>
           ) : null}
 
-          {error ? <Alert tone="danger">{error}</Alert> : null}
+          {error ? <Alert tone="danger">
+            {error}
+            {setupBlockedBySession ? <ButtonLink href="/focus" variant="secondary" className="mt-3">返回当前学习活动</ButtonLink> : null}
+          </Alert> : null}
         </main>
       </div>
     </div>

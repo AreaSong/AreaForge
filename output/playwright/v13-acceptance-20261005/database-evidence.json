@@ -1,0 +1,45 @@
+{
+  "migrations": [
+    {
+      "database": "areaforge_test_v13journey_20261005",
+      "applied": 55,
+      "checksumMismatches": []
+    },
+    {
+      "database": "areaforge_test_v13subjectmerge_20261005",
+      "applied": 55,
+      "checksumMismatches": []
+    }
+  ],
+  "defaultIsolation": "read committed",
+  "archivedSourceTaskViolations": [
+    {
+      "taskId": "cmuu2frse000g8srt034vt6hc",
+      "subjectId": "cmuu2frrm000f8srtipup82cy",
+      "workspaceId": "cmuu2frri000d8srtb8q5i41x",
+      "taskCreatedAt": "2026-10-04T16:59:20.558",
+      "archivedAt": "2026-10-04T16:59:20.658"
+    },
+    {
+      "taskId": "cmuu2laq8000g6irtbquzy9va",
+      "subjectId": "cmuu2lapd000e6irtaqc5vfd7",
+      "workspaceId": "cmuu2lap9000d6irtyue43zet",
+      "taskCreatedAt": "2026-10-04T17:03:38.384",
+      "archivedAt": "2026-10-04T17:03:38.46"
+    },
+    {
+      "taskId": "cmuu2latg000o6irtlkuzkvuq",
+      "subjectId": "cmuu2lasr000n6irtar9s4s67",
+      "workspaceId": "cmuu2lasp000l6irtfux8pwl5",
+      "taskCreatedAt": "2026-10-04T17:03:38.5",
+      "archivedAt": "2026-10-04T17:03:38.574"
+    },
+    {
+      "taskId": "cmuu2lawi000w6irtbb0eefb8",
+      "subjectId": "cmuu2lavx000v6irtdsgi0jxz",
+      "workspaceId": "cmuu2lavv000t6irta162unzo",
+      "taskCreatedAt": "2026-10-04T17:03:38.61",
+      "archivedAt": "2026-10-04T17:03:38.677"
+    }
+  ]
+}

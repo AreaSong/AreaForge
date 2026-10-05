@@ -25,6 +25,13 @@
 
 ## 并发与事务
 
+### Serializable 在等待 advisory 锁之前可能已经取得旧快照
+
+- 触发：合并引用使用 Serializable，普通引用创建使用 ReadCommitted；两者即使按同一 actor advisory 锁排队，合并仍可能漏读先提交的新引用。
+- 根因：事务锁只控制执行顺序，不刷新已建立的 MVCC 快照；不同成员的 actor 锁还不能互相排斥。
+- 规避：共同 Workspace 行写屏障以同值 UPDATE 产生行版本，让旧 Serializable 快照整体冲突。屏障后重读状态，工作区身份变化则拒绝；用真实锁等待固定两个执行顺序，核对完整迁移映射和精确撤销。
+- 关联：`apps/web/lib/study/workspace-reference-lock.ts`、`scripts/quality/v13-subject-merge-concurrency.ts`、`tasks/active/0039-personal-dynamic-foundation.md`。修复后的数据库运行证据以任务记录为准。
+
 ### 对象递归排序序列化会悄悄丢失 Date，恢复原值还可能绕过内容指纹
 
 - 触发：把数据库 session 的 Date 直接交给 `stableStringify` 构造来源指纹；或修改学习时长后又恢复原值。

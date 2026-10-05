@@ -1,0 +1,82 @@
+[
+  {
+    "case": "task-create-study",
+    "status": 201,
+    "pass": true
+  },
+  {
+    "case": "task-create-review",
+    "status": 201,
+    "pass": true
+  },
+  {
+    "case": "task-create-practice",
+    "status": 201,
+    "pass": true
+  },
+  {
+    "case": "task-create-mistake",
+    "status": 201,
+    "pass": true
+  },
+  {
+    "case": "task-create-simulation_exam",
+    "status": 201,
+    "pass": true
+  },
+  {
+    "case": "task-create-focus",
+    "status": 400,
+    "pass": true
+  },
+  {
+    "case": "task-create-custom",
+    "status": 400,
+    "pass": true
+  },
+  {
+    "case": "resource-create-TEXTBOOK",
+    "status": 201,
+    "pass": true
+  },
+  {
+    "case": "resource-create-COURSE",
+    "status": 201,
+    "pass": true
+  },
+  {
+    "case": "resource-create-EXERCISE",
+    "status": 201,
+    "pass": true
+  },
+  {
+    "case": "resource-create-PAST_PAPER",
+    "status": 201,
+    "pass": true
+  },
+  {
+    "case": "resource-create-SOLUTION",
+    "status": 201,
+    "pass": true
+  },
+  {
+    "case": "resource-create-SUMMARY",
+    "status": 201,
+    "pass": true
+  },
+  {
+    "case": "resource-create-IMAGE",
+    "status": 201,
+    "pass": true
+  },
+  {
+    "case": "resource-create-OTHER",
+    "status": 201,
+    "pass": true
+  },
+  {
+    "case": "resource-create-LEGACY",
+    "status": 400,
+    "pass": true
+  }
+]

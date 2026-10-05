@@ -40,6 +40,7 @@ import {
   SubjectRow,
 } from "@/components/workspace-subject-manager-sections";
 import { SubjectDuplicatePreview } from "@/components/subject-duplicate-preview";
+import { useSubjectPreviewRefresh } from "@/components/use-subject-preview-refresh";
 
 export function WorkspaceSubjectManager(props: {
   workspace: ExamWorkspaceDto;
@@ -60,6 +61,7 @@ export function WorkspaceSubjectManager(props: {
     if (Number.isSafeInteger(value) && value >= 0) setLocalRevision({ workspaceId: props.workspace.id, value });
   };
   const [pending, setPending] = useState(false);
+  const previews = useSubjectPreviewRefresh(() => router.refresh());
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [editingSubjectId, setEditingSubjectId] = useState<string | null>(null);
@@ -239,7 +241,7 @@ export function WorkspaceSubjectManager(props: {
   }
 
   async function mergeSubjects(set: SubjectDuplicateSetDto): Promise<boolean> {
-    if (pending) return false;
+    if (pending || previews.pending || previews.invalidatedMerge.some((item) => item.snapshotHash === set.snapshotHash)) return false;
     setPending(true);
     clearFeedback();
     const idempotencyKey = subjectMergeKeys.current.get(set.snapshotHash) ?? crypto.randomUUID();
@@ -262,13 +264,14 @@ export function WorkspaceSubjectManager(props: {
           redirectToLoginWithCurrentLocation();
           return false;
         }
-        absorbLatestRevision(result.body, failure);
+        absorbLatestRevision(result.body, failure, false);
         if (
           failure.code === "SUBJECT_MERGE_SNAPSHOT_CONFLICT"
           || failure.code === "SUBJECT_MERGE_RETRY_REQUIRED"
         ) {
           subjectMergeKeys.current.delete(set.snapshotHash);
         }
+        if (failure.kind === "conflict") previews.invalidateMerge(set, failure.code);
         setError(subjectMergeErrorMessage(failure.code ?? undefined));
         return false;
       }
@@ -288,7 +291,7 @@ export function WorkspaceSubjectManager(props: {
   }
 
   async function undoMerge(operation: SubjectMergeOperationDto): Promise<boolean> {
-    if (pending) return false;
+    if (pending || previews.pending || previews.invalidatedUndo.some((item) => item.undoSnapshotHash === operation.undoSnapshotHash)) return false;
     setPending(true);
     clearFeedback();
     const idempotencyKey = subjectMergeUndoKeys.current.get(operation.id) ?? crypto.randomUUID();
@@ -306,10 +309,11 @@ export function WorkspaceSubjectManager(props: {
           redirectToLoginWithCurrentLocation();
           return false;
         }
-        absorbLatestRevision(result.body, failure);
+        absorbLatestRevision(result.body, failure, false);
         if (failure.code?.includes("SNAPSHOT") || failure.code?.includes("RETRY")) {
           subjectMergeUndoKeys.current.delete(operation.id);
         }
+        if (failure.kind === "conflict") previews.invalidateUndo(operation, failure.code);
         setError(subjectMergeUndoErrorMessage(failure.code ?? undefined));
         return false;
       }
@@ -336,6 +340,7 @@ export function WorkspaceSubjectManager(props: {
   function absorbLatestRevision(
     body: { latest?: unknown } | null,
     failure: ReturnType<typeof classifyApiFailure>,
+    refresh = true,
   ) {
     const latestRevision = readWorkspaceConflictRevision(body);
     if (latestRevision !== null) setRevision(latestRevision);
@@ -344,7 +349,7 @@ export function WorkspaceSubjectManager(props: {
       router.refresh();
       return;
     }
-    if (failure.kind === "conflict" || failure.code === "WORKSPACE_REVISION_CONFLICT") router.refresh();
+    if (refresh && (failure.kind === "conflict" || failure.code === "WORKSPACE_REVISION_CONFLICT")) router.refresh();
   }
 
   return (
@@ -387,7 +392,9 @@ export function WorkspaceSubjectManager(props: {
       <SubjectDuplicatePreview
         sets={props.duplicateSets}
         mergeOperations={props.mergeOperations}
-        pending={pending}
+        invalidatedMerge={previews.invalidatedMerge}
+        invalidatedUndo={previews.invalidatedUndo}
+        pending={pending || previews.pending}
         onConfirm={mergeSubjects}
         onUndo={undoMerge}
       />
