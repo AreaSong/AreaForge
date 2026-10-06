@@ -25,6 +25,7 @@ import {
   restoreSubjectMergeReferences,
 } from "./subject-merge-undo-migration";
 import {
+  buildSubjectMergeScopeHash,
   isSubjectMergeSerializationFailure,
   isSubjectMergeUniqueConstraintError,
   parseSubjectMergeScope,
@@ -271,6 +272,7 @@ export function buildSubjectMergeUndoSnapshot(input: {
 
 function parseMergeOperation(event: { id: string; createdAt: Date; metadata: Prisma.JsonValue | null }) {
   const metadata = asRecord(event.metadata);
+  const workspaceId = stringField(metadata, "workspaceId");
   const targetSubjectId = stringField(metadata, "targetSubjectId");
   const sourceSubjectIds = stringArrayField(metadata, "sourceSubjectIds");
   const scopeHash = stringField(metadata, "scopeHash");
@@ -278,15 +280,19 @@ function parseMergeOperation(event: { id: string; createdAt: Date; metadata: Pri
   const undoUntil = explicitUndoUntil
     ? new Date(explicitUndoUntil)
     : new Date(event.createdAt.getTime() + SUBJECT_MERGE_UNDO_WINDOW_MS);
-  if (!targetSubjectId || sourceSubjectIds.length === 0 || !scopeHash || Number.isNaN(undoUntil.getTime())) {
+  if (!workspaceId || !targetSubjectId || sourceSubjectIds.length === 0 || !scopeHash || Number.isNaN(undoUntil.getTime())) {
     throw undoConflict("SUBJECT_MERGE_MAPPING_INVALID", ["mergeOperation"]);
+  }
+  const scope = parseSubjectMergeScope(metadata.sourceMapping);
+  if (buildSubjectMergeScopeHash({ workspaceId, targetSubjectId, sourceSubjectIds, scope }) !== scopeHash) {
+    throw undoConflict("SUBJECT_MERGE_MAPPING_INVALID", ["sourceMapping", "scopeHash"]);
   }
   return {
     targetSubjectId,
     sourceSubjectIds,
     scopeHash,
     undoUntil,
-    scope: parseSubjectMergeScope(metadata.sourceMapping),
+    scope,
   };
 }
 

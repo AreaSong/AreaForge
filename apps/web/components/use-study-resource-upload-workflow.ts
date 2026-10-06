@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useReducer, useRef, useState } from "react";
+import { isStudyResourceCategory } from "@areaforge/core";
+import { RESOURCE_CATEGORY_RESELECT_MESSAGE } from "@/components/study-resource-category-select";
 import {
   isUploadResolutionLatest,
   loadPendingUploads,
@@ -53,6 +55,14 @@ export function useStudyResourceUploadWorkflow(input: {
     () => loadPendingUploads(pendingDraftKey).some((item) => item.status === "duplicate"),
   );
   const batchGateRef = useRef(createExclusiveOperationGate());
+
+  function requireSupportedCategory() {
+    if (isStudyResourceCategory(input.draft.category)) return true;
+    setError(RESOURCE_CATEGORY_RESELECT_MESSAGE);
+    setDuplicateDrawerOpen(false);
+    input.draft.setCreateOpen(true);
+    return false;
+  }
 
   useEffect(() => () => {
     batchGateRef.current.invalidate();
@@ -126,6 +136,7 @@ export function useStudyResourceUploadWorkflow(input: {
 
   const [retryingFailed, setRetryingFailed] = useState(false);
   async function uploadBatch(retryFailed = false) {
+    if (batchGateRef.current.isLocked() || !requireSupportedCategory()) return;
     const batchToken = batchGateRef.current.acquire();
     if (!batchToken) return;
     const selected = uploads.filter((item) => item.status === "ready" || (retryFailed && item.status === "failed" && item.file && !item.staging));
@@ -304,6 +315,7 @@ export function useStudyResourceUploadWorkflow(input: {
   }
 
   async function resolveDuplicates() {
+    if (batchGateRef.current.isLocked() || !requireSupportedCategory()) return;
     const targets = uploads.filter((item) => item.status === "duplicate");
     if (!targets.length) return;
     const batchToken = batchGateRef.current.acquire();
@@ -391,7 +403,8 @@ export function useStudyResourceUploadWorkflow(input: {
   }
 
   function continuePendingUpload() {
-    if (batchGateRef.current.isLocked()) return;
+    if (batchGateRef.current.isLocked() || !requireSupportedCategory()) return;
+    setError(null);
     if (uploads.some((item) => item.status === "duplicate")) {
       input.draft.setCreateOpen(false);
       setDuplicateDrawerOpen(true);
@@ -433,11 +446,7 @@ export function useStudyResourceUploadWorkflow(input: {
     uploadBatch: () => void uploadBatch(),
     retryFailedBatch: () => void uploadBatch(true),
     continuePendingUpload,
-    openDuplicates: () => {
-      if (batchGateRef.current.isLocked()) return;
-      input.draft.setCreateOpen(false);
-      setDuplicateDrawerOpen(true);
-    },
+    openDuplicates: continuePendingUpload,
     closeDuplicates: () => {
       if (!batchGateRef.current.isLocked()) setDuplicateDrawerOpen(false);
     },

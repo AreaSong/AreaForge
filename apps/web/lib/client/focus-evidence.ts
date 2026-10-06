@@ -2,7 +2,7 @@ import { archiveNote, getNote } from "@/lib/api/notes";
 import { archiveMistake, getMistake } from "@/lib/api/mistakes";
 import { completeIdempotentCommand, getOrCreateIdempotencyKey } from "./idempotent-command";
 import { redirectToLoginWithCurrentLocation } from "./private-business-drafts";
-import { getBrowserStoragePort } from "./storage-port";
+import { getBrowserStoragePort, readBrowserStorageItem, writeBrowserStorageItem } from "./storage-port";
 import { isUnauthorized } from "./api-errors";
 import { linkStudySessionEvidence } from "@/lib/api/session";
 import type {
@@ -12,8 +12,40 @@ import type {
 } from "@/lib/contracts";
 
 export function isFocusEvidenceFlowOpen(userId: string, sessionId: string): boolean {
-  if (typeof window === "undefined") return false;
-  return getBrowserStoragePort("local")?.getItem(focusEvidenceFlowKey(userId, sessionId)) === "open";
+  return readFocusEvidenceType(userId, sessionId) !== null;
+}
+
+export function readFocusEvidenceType(userId: string, sessionId: string): StudySessionEvidenceTypeDto | null {
+  if (typeof window === "undefined") return null;
+  const value = readBrowserStorageItem("local", focusEvidenceFlowKey(userId, sessionId));
+  if (value === "open") return "note";
+  return value === "open:note" ? "note" : value === "open:mistake" ? "mistake" : value === "open:retest" ? "retest" : null;
+}
+
+export function rememberFocusEvidenceType(userId: string, sessionId: string, type: StudySessionEvidenceTypeDto): void {
+  if (typeof window === "undefined") return;
+  if (isFocusEvidenceFlowOpen(userId, sessionId)) {
+    writeBrowserStorageItem("local", focusEvidenceFlowKey(userId, sessionId), `open:${type}`);
+  }
+}
+
+export function markFocusEvidencePending(userId: string, sessionId: string): void {
+  writeBrowserStorageItem("local", focusEvidenceFlowKey(userId, sessionId), "pending");
+}
+
+export function migrateFocusEvidenceFlow(userId: string, localId: string, serverId: string): void {
+  const value = readBrowserStorageItem("local", focusEvidenceFlowKey(userId, localId));
+  if (value !== "pending" && !isFocusEvidenceFlowOpen(userId, localId)) return;
+  if (writeBrowserStorageItem("local", focusEvidenceFlowKey(userId, serverId), value!)) {
+    setFocusEvidenceFlowOpen(userId, localId, false);
+  }
+}
+
+export function confirmPendingFocusEvidence(userId: string, sessionId: string, lowConversion: boolean): boolean {
+  if (readBrowserStorageItem("local", focusEvidenceFlowKey(userId, sessionId)) === "pending") {
+    setFocusEvidenceFlowOpen(userId, sessionId, !lowConversion);
+  }
+  return isFocusEvidenceFlowOpen(userId, sessionId);
 }
 
 export function setFocusEvidenceFlowOpen(userId: string, sessionId: string, open: boolean): void {
@@ -21,8 +53,10 @@ export function setFocusEvidenceFlowOpen(userId: string, sessionId: string, open
   const key = focusEvidenceFlowKey(userId, sessionId);
   const storage = getBrowserStoragePort("local");
   if (!storage) return;
-  if (open) storage.setItem(key, "open");
-  else storage.removeItem(key);
+  if (open) writeBrowserStorageItem("local", key, `open:${readFocusEvidenceType(userId, sessionId) ?? "note"}`);
+  else {
+    try { storage.removeItem(key); } catch { /* 存储不可用时仍允许结束当前页面的证据流程。 */ }
+  }
 }
 
 export async function linkFocusSessionEvidence(

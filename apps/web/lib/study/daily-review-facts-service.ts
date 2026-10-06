@@ -1,7 +1,8 @@
 import { filterCurrentSessionEvidence, parseSessionEvidenceReceipt } from "./session-evidence-contract";
-import { prisma } from "@areaforge/db";
+import { prisma, type Prisma } from "@areaforge/db";
 import type { DailyReviewFactsDto } from "@/lib/contracts/daily-review";
 import { getStudyDayRange } from "./date";
+import { isStudyActivity } from "./activity-metrics";
 import { resolveSelectedMemberWorkspace } from "./exam-workspace-service";
 import type { StudySessionEvidenceReceiptDto, StudySessionEvidenceTypeDto } from "@/lib/contracts";
 
@@ -14,7 +15,8 @@ export async function getDailyReviewFacts(actorId: string, targetDate = new Date
     prisma.studySession.findMany({
       where: {
         userId: actorId,
-        subject: { workspaceId: workspace.id, archivedAt: null },
+        // 科目归档只停止新学习，不能抹去当天已经发生的学习事实。
+        subject: { workspaceId: workspace.id },
         status: "COMPLETED",
         startedAt: { gte: day.start, lt: day.end },
       },
@@ -24,6 +26,8 @@ export async function getDailyReviewFacts(actorId: string, targetDate = new Date
         effectiveMinutes: true,
         isEffective: true,
         isLowConversion: true,
+        activityKind: true,
+        activityMode: true,
         subject: { select: { name: true, color: true } },
       },
       orderBy: { startedAt: "asc" },
@@ -31,7 +35,7 @@ export async function getDailyReviewFacts(actorId: string, targetDate = new Date
     prisma.studyTask.findMany({
       where: {
         ownerUserId: actorId,
-        subject: { workspaceId: workspace.id, archivedAt: null },
+        subject: { workspaceId: workspace.id },
         plannedDate: { gte: day.start, lt: day.end },
       },
       select: { status: true },
@@ -47,10 +51,11 @@ export async function getDailyReviewFacts(actorId: string, targetDate = new Date
   ]);
 
   const evidence = sessions.length > 0
-    ? await listEvidenceReceipts(actorId, workspace.id, sessions.map((session) => session.id))
+    ? await listCurrentStudySessionEvidenceReceipts(actorId, workspace.id, sessions.map((session) => session.id))
     : [];
+  const studySessions = sessions.filter(isStudyActivity);
   const subjectFacts = new Map<string, DailyReviewFactsDto["subjects"][number]>();
-  for (const session of sessions) {
+  for (const session of studySessions) {
     const current = subjectFacts.get(session.subjectId) ?? {
       id: session.subjectId,
       name: session.subject.name,
@@ -65,10 +70,10 @@ export async function getDailyReviewFacts(actorId: string, targetDate = new Date
 
   return {
     studyDayKey: day.key,
-    totalMinutes: sessions.reduce((sum, session) => sum + session.effectiveMinutes, 0),
-    effectiveMinutes: sessions.filter((session) => session.isEffective).reduce((sum, session) => sum + session.effectiveMinutes, 0),
-    effectiveSessionCount: sessions.filter((session) => session.isEffective).length,
-    lowConversionCount: sessions.filter((session) => session.isLowConversion).length,
+    totalMinutes: studySessions.reduce((sum, session) => sum + session.effectiveMinutes, 0),
+    effectiveMinutes: studySessions.filter((session) => session.isEffective).reduce((sum, session) => sum + session.effectiveMinutes, 0),
+    effectiveSessionCount: studySessions.filter((session) => session.isEffective).length,
+    lowConversionCount: studySessions.filter((session) => session.isLowConversion).length,
     plannedTaskCount: tasks.length,
     completedTaskCount: tasks.filter((task) => task.status === "DONE").length,
     confirmedReviewCount: reviewEvents.length,
@@ -78,12 +83,15 @@ export async function getDailyReviewFacts(actorId: string, targetDate = new Date
   };
 }
 
-async function listEvidenceReceipts(
+// 调用方只传入已按本人、当前工作区和学习日筛选的 session ID。
+export async function listCurrentStudySessionEvidenceReceipts(
   actorId: string,
   workspaceId: string,
   sessionIds: string[],
+  client: Pick<Prisma.TransactionClient, "auditEvent" | "note" | "mistake" | "masteryRetest"> = prisma,
 ): Promise<StudySessionEvidenceReceiptDto[]> {
-  const events = await prisma.auditEvent.findMany({
+  if (sessionIds.length === 0) return [];
+  const events = await client.auditEvent.findMany({
     where: {
       actorId,
       action: "STUDY_SESSION_EVIDENCE_LINKED",
@@ -93,7 +101,7 @@ async function listEvidenceReceipts(
     orderBy: { createdAt: "asc" },
     select: { metadata: true },
   });
-  return filterCurrentSessionEvidence(prisma, actorId, workspaceId, events.flatMap((event) => {
+  return filterCurrentSessionEvidence(client, actorId, workspaceId, events.flatMap((event) => {
     const receipt = parseSessionEvidenceReceipt(event.metadata);
     return receipt ? [receipt] : [];
   }));

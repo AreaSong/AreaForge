@@ -447,6 +447,7 @@ export function WorkspaceSubjectManager(props: {
 
       <GroupManager
         groups={props.groups}
+        workspaceRevision={props.workspace.revision}
         pending={pending}
         newName={newGroupName}
         newKey={newGroupKey}

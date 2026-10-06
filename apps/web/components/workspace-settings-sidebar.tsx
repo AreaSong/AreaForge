@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/feedback";
 import type { ExamWorkspaceDto } from "@/lib/contracts";
+import { isoToShanghaiDateInput } from "@/lib/formatters";
 
 export function WorkspaceSettingsSidebar(props: {
   setupMode: boolean;
@@ -56,7 +57,7 @@ export function WorkspaceSettingsSidebar(props: {
             <div className="space-y-2 rounded-xl border border-white/5 bg-white/[0.02] p-3 text-xs text-zinc-300">
               <div className="flex items-center justify-between">
                 <span className="text-zinc-500">目标考试日</span>
-                <span className="font-medium text-white">{props.activeWorkspace.targetExamDate ? props.activeWorkspace.targetExamDate.slice(0, 10) : "未设置"}</span>
+                <span className="font-medium text-white">{props.activeWorkspace.targetExamDate ? isoToShanghaiDateInput(props.activeWorkspace.targetExamDate) : "未设置"}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-zinc-500">使用中科目</span>

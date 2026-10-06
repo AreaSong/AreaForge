@@ -26,3 +26,13 @@ test("local unsynced state remains recoverable regardless of connectivity", () =
 test("completed snapshots are cleared when offline", () => {
   assert.equal(shouldUseOfflineFocusSnapshot({ ...base, snapshotStatus: "completed", online: false, activeSessionId: null }), "clear-stale");
 });
+
+test("开放的完成快照只提供服务端恢复 ID，活动会话优先且拒绝后不循环", () => {
+  const completed = { ...base, snapshotStatus: "completed" as const, online: true, activeSessionId: null, evidenceFlowOpen: true };
+  assert.equal(shouldUseOfflineFocusSnapshot(completed), "recover-evidence");
+  assert.equal(shouldUseOfflineFocusSnapshot({ ...completed, activeSessionId: "new-session" }), "redirect-active");
+  assert.equal(shouldUseOfflineFocusSnapshot({ ...completed, attemptedRecoveryId: "session-1" }), "keep-evidence");
+  assert.equal(shouldUseOfflineFocusSnapshot({ ...completed, evidenceFlowOpen: false }), "clear-stale");
+  assert.equal(shouldUseOfflineFocusSnapshot({ ...completed, snapshotStatus: "canceled" }), "clear-stale");
+  assert.equal(shouldUseOfflineFocusSnapshot({ ...completed, online: false }), "clear-stale");
+});

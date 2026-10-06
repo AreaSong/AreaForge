@@ -86,7 +86,7 @@ export function StudyResourceWorkbenchView(props: {
         locked={upload.locked || link.pending}
         error={createError}
         onClose={() => {
-          if (!upload.locked && !link.pending) draft.setCreateOpen(false);
+          if (!upload.locked && !link.pending) draft.closeCreate();
         }}
         onModeChange={draft.setMode}
         onSubjectChange={draft.changeSubject}
@@ -107,6 +107,7 @@ export function StudyResourceWorkbenchView(props: {
             {upload.uploads.filter((item) => item.status === "duplicate").map((item) => (
               <li key={item.key} className="space-y-2 rounded-md border border-white/10 p-3">
                 <p className="truncate text-sm text-zinc-100">{item.originalName}</p>
+                {item.error ? <p role="alert" className="text-sm text-rose-300">{item.error}</p> : null}
                 <Select
                   aria-label={`${item.originalName}重复处理`}
                   className="h-9 w-full rounded-md border border-white/10 bg-[#151a20] px-2 text-sm"

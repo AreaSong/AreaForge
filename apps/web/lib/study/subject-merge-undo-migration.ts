@@ -7,6 +7,7 @@ import type {
   SubjectMergeScope,
 } from "./subject-merge-support";
 import { advanceSubjectMergeParentRevisions, buildMergedPlanInboxState } from "./subject-merge-migration";
+import { assertSubjectMergeUndoRelations } from "./subject-merge-undo-relations";
 
 type MergeTx = Prisma.TransactionClient;
 
@@ -67,6 +68,7 @@ export async function assertSubjectMergeScopeStillAtTarget(
       workbench: "/settings/exams",
     });
   }
+  await assertSubjectMergeUndoRelations(tx, scope);
 }
 
 async function countStablePlanInboxItems(

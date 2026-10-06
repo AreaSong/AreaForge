@@ -105,7 +105,7 @@ export function TaskHistory({ detail }: { detail: StudyTaskDetailDto }) {
           <li key={session.id} className="py-2 text-sm text-zinc-300">
             {detail.readOnly
               ? <span>{formatDateTime(session.startedAt)}</span>
-              : <Link className="text-teal-300 hover:underline" href={`/focus?returnTo=${encodeURIComponent(returnTo)}`}>{formatDateTime(session.startedAt)}</Link>}
+              : <Link className="text-teal-300 hover:underline" href={`/focus?resumeSessionId=${encodeURIComponent(session.id)}&returnTo=${encodeURIComponent(returnTo)}`}>{formatDateTime(session.startedAt)}</Link>}
             {` · ${session.status} · ${session.effectiveMinutes} 分钟`}
             {session.minimalOutput ? <p className="mt-1 break-words text-zinc-500">{session.minimalOutput}</p> : null}
           </li>

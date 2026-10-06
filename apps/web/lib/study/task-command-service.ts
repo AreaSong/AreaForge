@@ -199,6 +199,9 @@ export async function updateStudyTask(id: string, input: UpdateTaskInput, actorI
     const workspace = await resolveSelectedMemberWorkspace(actorId, tx);
     await assertTaskUpdateExpectation(tx, workspace.id, existing, input);
     assertTaskSourceStatus(existing, ["TODO", "IN_PROGRESS", "DEFERRED"]);
+    if (input.type === "focus" && existing.type !== "focus") {
+      throw new ApiError("LEGACY_TASK_TYPE_REQUIRES_EXISTING_LEGACY", 400);
+    }
 
     const resolvedSubjectId = input.subjectId ?? existing.subjectId;
     const resolvedSyllabusNodeId = input.syllabusNodeId === undefined ? existing.syllabusNodeId : input.syllabusNodeId;

@@ -18,6 +18,11 @@ export function activityBucket(input: Pick<ActivityMetricSession, "activityKind"
   return "study";
 }
 
+/** 学习分钟与复习/检验分账；沿用缺少活动字段的历史学习记录兼容规则。 */
+export function isStudyActivity(input: Pick<ActivityMetricSession, "activityKind" | "activityMode">): boolean {
+  return activityBucket(input) === "study";
+}
+
 export function emptyActivityBreakdown(): ActivityBreakdown {
   return {
     studyMinutes: 0,

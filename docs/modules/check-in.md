@@ -52,6 +52,7 @@
 - `sourceVersion=2` 时字段完整（含 `reviewCount`/`reviewSeconds`/结果计数/`minimumActionSource`）；旧 `sourceVersion=1` 在触达该学习日写路径时原子升级，不批量回填历史。
 - 最低行动来源可包含已确认复习；当日已确认复习累计至少 300 秒可满足最低行动。
 - 复习秒数计入复习指标，不计入有效学习分钟。
+- 今日与每日复盘的学习指标共同使用 `activity-metrics.ts` 的学习分类；活动 mode 的历史兼容与优先级一致，缺少分类字段的历史记录仍按既有学习规则解释。模拟检验时长不用于满足学习分钟门槛。
 - `GET /api/check-ins?from=&to=` 只读；刷新只由 session / review / task / Inbox 事务触发。
 - 恢复模式演进为 30/60/90 三阶（`/api/recovery/**`），按用户+工作区最多一个 active 状态；保留既有 `/api/recovery-states/**`。
 - 今日行动中心与 App Shell 消费 CheckIn/Recovery 摘要；「我学不下去了」打开公共恢复窗口，不改变当前页面；动机内容仍只作为恢复行动的辅助，不替代学习记录。

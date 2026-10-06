@@ -16,3 +16,19 @@ test("当前回执重验归属、工作区及归档状态，不重放已失效�
   assert.deepEqual(queries.note, { id: { in: ["same", "gone"] }, ownerUserId: "actor", archivedAt: null, subject: { workspaceId: "workspace" } });
   assert.deepEqual(queries.mistake, { id: { in: ["same"] }, ownerUserId: "actor", archivedAt: null, subject: { workspaceId: "workspace" } });
 });
+
+test("不同请求键和学习段中的同一证据只计一次，但不同类型的同 ID 各自保留", async () => {
+  const client = {
+    note: { findMany: async () => [{ id: "same", title: "当前卡片" }] },
+    mistake: { findMany: async () => [{ id: "same", title: "当前错题" }] },
+    masteryRetest: { findMany: async () => [{ id: "retest" }] },
+  } as unknown as Parameters<typeof filterCurrentSessionEvidence>[0];
+  const receipts = [
+    { evidenceType: "note" as const, evidenceId: "same", label: "旧卡片" },
+    { evidenceType: "mistake" as const, evidenceId: "same", label: "旧错题" },
+    { evidenceType: "retest" as const, evidenceId: "retest", label: "复测" },
+  ];
+  assert.deepEqual(await filterCurrentSessionEvidence(client, "actor", "workspace", [...receipts, ...receipts]), [
+    { ...receipts[0], label: "当前卡片" }, { ...receipts[1], label: "当前错题" }, receipts[2],
+  ]);
+});

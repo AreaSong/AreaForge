@@ -15,7 +15,7 @@ import type {
 import { listCheckInSnapshotsInRange } from "./check-in-service";
 import { getStudyDayKey, getStudyDayRange } from "./date";
 import { resolveSelectedMemberWorkspace } from "./exam-workspace-service";
-import { aggregateActivityBreakdown, emptyActivityBreakdown } from "./activity-metrics";
+import { aggregateActivityBreakdown, emptyActivityBreakdown, isStudyActivity } from "./activity-metrics";
 import { summarizeReviewCoverage } from "./study-day-metrics";
 import type { SyllabusNodeStatusDto } from "@/lib/contracts";
 import { resolveMemberSyllabusProgress } from "./syllabus-progress";
@@ -330,7 +330,7 @@ function buildDailySnapshots(
     return {
       ...buildDailyCheckInSnapshot({
         studyDate: day.key,
-        sessions: daySessions.map((session) => ({
+        sessions: daySessions.filter(isStudyActivity).map((session) => ({
           effectiveMinutes: session.effectiveMinutes,
           isEffective: session.isEffective,
           isLowConversion: session.isLowConversion,

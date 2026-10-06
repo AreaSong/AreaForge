@@ -16,6 +16,7 @@ import {
 import { prisma } from "@areaforge/db";
 import { cache } from "react";
 import { getStudyDayRange, optionalDaysUntil } from "./date";
+import { isStudyActivity } from "./activity-metrics";
 import { listCheckInSnapshotsInRange } from "./check-in-service";
 import { resolveSelectedMemberWorkspace } from "./exam-workspace-service";
 import {
@@ -92,7 +93,7 @@ export async function getTodayDashboard(
     prisma.studySession.findMany({
       where: {
         userId: actorId,
-        subject: { workspaceId: workspace.id, archivedAt: null },
+        subject: { workspaceId: workspace.id },
         startedAt: {
           gte: day.start,
           lt: day.end,
@@ -165,7 +166,7 @@ export async function getTodayDashboard(
     prisma.studySession.findMany({
       where: {
         userId: actorId,
-        subject: { workspaceId: workspace.id, archivedAt: null },
+        subject: { workspaceId: workspace.id },
         startedAt: {
           gte: recentStart,
           lt: day.end,
@@ -176,6 +177,8 @@ export async function getTodayDashboard(
       select: {
         startedAt: true,
         effectiveMinutes: true,
+        activityKind: true,
+        activityMode: true,
       },
     }),
     listCheckInSnapshotsInRange(actorId, recentStart, day.end, prisma, workspace.id),
@@ -196,13 +199,15 @@ export async function getTodayDashboard(
   ]);
 
   const sessionDtos = todaySessions.map((session) => serializeSession(session));
+  const studySessions = sessionDtos.filter((session) => session.status === "completed" && isStudyActivity(session));
+  const recentStudySessions = recentSessions.filter(isStudyActivity);
   const taskDtos = tasks.map(serializeTask);
   const debtReorderTaskDtos = overdueTasks.map(serializeTask);
   const debtTaskDtos = debtReorderTaskDtos.slice(0, 5);
-  const todayMinutes = sumTodayMinutes(sessionDtos, activeSession ? serializeSession(activeSession) : null, now);
+  const todayMinutes = sumTodayMinutes(studySessions, activeSession && isStudyActivity(activeSession) ? serializeSession(activeSession) : null, now);
   const derivedDailySnapshot = buildDailyCheckInSnapshot({
     studyDate: day.key,
-    sessions: sessionDtos.map(toCheckInSnapshotSession),
+    sessions: studySessions.map(toCheckInSnapshotSession),
     tasks: taskDtos.map((task) => ({ status: task.status })),
     reviewSubmitted: Boolean(review),
   });
@@ -212,8 +217,8 @@ export async function getTodayDashboard(
   const lowConversionCount = dailySnapshot.lowConversionCount;
   const latestCompletedSession = getLatestCompletedSession(sessionDtos);
   const taskCompletionRate = dailySnapshot.taskCompletionRate;
-  const { streakDays, missedDays } = summarizeStudyContinuity(recentSessions, checkInSnapshots, now);
-  const recentEffectiveMinutes = sumEffectiveMinutesByStudyDay(weeklyStart, 7, recentSessions, checkInSnapshots);
+  const { streakDays, missedDays } = summarizeStudyContinuity(recentStudySessions, checkInSnapshots, now);
+  const recentEffectiveMinutes = sumEffectiveMinutesByStudyDay(weeklyStart, 7, recentStudySessions, checkInSnapshots);
   const syllabusProgress = getOverallSyllabusProgress(subjects);
 
   const dashboardInput: DashboardInput = {
@@ -299,7 +304,11 @@ export async function getTodayDashboard(
     checkIn: {
       completedMinimumAction: dailySnapshot.completedMinimumAction,
       lowEfficiency: dailySnapshot.lowEfficiency,
-      reason: checkIn.reason,
+      reason: dailySnapshot.completedMinimumAction && !checkIn.completedMinimumAction
+        ? dailySnapshot.reviewSubmitted
+          ? "已通过复习完成最低行动，今日复盘已收口。"
+          : "已通过复习完成最低行动，晚间复盘还没有收口。"
+        : checkIn.reason,
       effectiveSessionCount,
       reviewSubmitted: dailySnapshot.reviewSubmitted,
     },

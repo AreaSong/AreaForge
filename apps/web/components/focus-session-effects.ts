@@ -1,7 +1,7 @@
 import { useEffect, useRef, type Dispatch, type MutableRefObject, type SetStateAction } from "react";
 import { publishActivityStatus } from "@/lib/client/activity-status";
 import { getClientDeviceHeaders, getClientDeviceIdentity } from "@/lib/client/device-identity";
-import { isFocusEvidenceFlowOpen, setFocusEvidenceFlowOpen } from "@/lib/client/focus-evidence";
+import { confirmPendingFocusEvidence, isFocusEvidenceFlowOpen, migrateFocusEvidenceFlow, setFocusEvidenceFlowOpen } from "@/lib/client/focus-evidence";
 import {
   isLocalFocusSessionId,
   publishFocusSyncEvent,
@@ -121,18 +121,19 @@ export function useFocusSessionEffects(options: FocusSessionEffectsOptions) {
         && detail.state !== "blocked"
         && detail.session.subjectId === session.subjectId
       )) {
+        if (isLocalFocusSessionId(session.id) && !isLocalFocusSessionId(detail.session.id)) {
+          migrateFocusEvidenceFlow(userId, session.id, detail.session.id);
+        }
         setSession(detail.session);
         if (detail.session.status === "completed") {
+          const evidenceOpen = confirmPendingFocusEvidence(userId, detail.session.id, detail.session.isLowConversion === true);
           if (detail.session.isLowConversion) setPhase("low-conversion");
-          else if (isFocusEvidenceFlowOpen(userId, detail.session.id) || queuedOfflineRef.current) {
+          else if (evidenceOpen || queuedOfflineRef.current) {
+            setFocusEvidenceFlowOpen(userId, detail.session.id, true);
             setPhase("evidence");
           }
         }
         if (isLocalFocusSessionId(session.id) && !isLocalFocusSessionId(detail.session.id)) {
-          if (detail.session.status === "completed" && isFocusEvidenceFlowOpen(userId, session.id)) {
-            setFocusEvidenceFlowOpen(userId, detail.session.id, true);
-            setFocusEvidenceFlowOpen(userId, session.id, false);
-          }
           queuedOfflineRef.current = false;
         }
       }

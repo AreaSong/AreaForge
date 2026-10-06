@@ -1,5 +1,6 @@
 import {
   EXAM_WORKSPACE_LIMITS,
+  findExamTemplateSubjectByLegacyCode,
   getExamTemplate,
   materializeExamTemplate,
 } from "@areaforge/core";
@@ -168,6 +169,22 @@ export function validateFirstUseRows(input: {
   if (configuredGroups.some((group) => !group.name.trim() || !group.stableKey.trim())) {
     return result("每个分组都需要名称和内部标识；不需要的空行可以删除。");
   }
+  for (const [index, subject] of configuredSubjects.entries()) {
+    if (subject.name.trim().length > EXAM_WORKSPACE_LIMITS.subjectNameMaxLength) {
+      return result(`第 ${index + 1} 个科目名称不能超过 ${EXAM_WORKSPACE_LIMITS.subjectNameMaxLength} 个字符。`);
+    }
+    if (subject.stableKey.trim().length > EXAM_WORKSPACE_LIMITS.subjectStableKeyMaxLength) {
+      return result(`第 ${index + 1} 个科目内部标识不能超过 ${EXAM_WORKSPACE_LIMITS.subjectStableKeyMaxLength} 个字符。`);
+    }
+  }
+  for (const [index, group] of configuredGroups.entries()) {
+    if (group.name.trim().length > EXAM_WORKSPACE_LIMITS.groupNameMaxLength) {
+      return result(`第 ${index + 1} 个分组名称不能超过 ${EXAM_WORKSPACE_LIMITS.groupNameMaxLength} 个字符。`);
+    }
+    if (group.stableKey.trim().length > EXAM_WORKSPACE_LIMITS.groupStableKeyMaxLength) {
+      return result(`第 ${index + 1} 个分组内部标识不能超过 ${EXAM_WORKSPACE_LIMITS.groupStableKeyMaxLength} 个字符。`);
+    }
+  }
   if (hasDuplicate(configuredSubjects.map((subject) => subject.stableKey))) {
     return result("科目内部标识不能重复。请修改重复项后继续。");
   }
@@ -213,6 +230,30 @@ export function buildFirstUseGroups(input: {
   return rows;
 }
 
+export function getFirstUseTakeoverGroupImpact(input: {
+  takeoverSubjects: FirstUseTakeoverSubject[];
+  groups: FirstUseGroupDraft[];
+  subjects: FirstUseSubjectDraft[];
+}) {
+  const configured = buildFirstUseGroups(input);
+  const impacts = new Map<string, { stableKey: string; name: string; additional: boolean; subjectNames: string[] }>();
+  for (const subject of input.takeoverSubjects) {
+    const match = findExamTemplateSubjectByLegacyCode(subject.legacyCode);
+    if (!match) continue;
+    // 接管执行器按旧编码对应的精确 stableKey 查找分组；这里展示相同归属。
+    const existing = configured.find((group) => group.stableKey === match.groupStableKey);
+    const impact = impacts.get(match.groupStableKey) ?? {
+      stableKey: match.groupStableKey,
+      name: existing?.name ?? match.groupName,
+      additional: !existing,
+      subjectNames: [],
+    };
+    impact.subjectNames.push(subject.name ?? match.subject.name);
+    impacts.set(match.groupStableKey, impact);
+  }
+  return [...impacts.values()];
+}
+
 export function buildFirstUseSubjectsFromDraft(input: {
   subjects: FirstUseSubjectDraft[];
   templateIds?: string[];
@@ -249,6 +290,7 @@ export function buildFirstUseSubjectsFromDraft(input: {
 }
 
 export function workspaceSetupErrorMessage(code: string | undefined): string {
+  if (code === "INVALID_REQUEST") return "设置字段格式无效，请核对名称、内部标识和日期；当前草稿已保留。";
   if (code === "ACTIVE_SESSION_BLOCKS_WORKSPACE_SWITCH") {
     return "请先结束当前学习活动，再确认新工作区。当前设置草稿已保留。";
   }

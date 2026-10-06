@@ -2,6 +2,7 @@ import { prisma, type Prisma } from "@areaforge/db";
 import { ApiError } from "@/lib/api/responses";
 import { refreshWorkspaceCheckInSnapshotForDate } from "./check-in-service";
 import { getStudyDayKey, getStudyDayRange } from "./date";
+import { isStudyActivity } from "./activity-metrics";
 import { lockSelectedMemberWorkspaceForWrite, resolveSelectedMemberWorkspace } from "./exam-workspace-service";
 import { createPlanInboxItemWithResult } from "./plan-inbox-service";
 import {
@@ -186,11 +187,12 @@ async function getTodaySessionMetrics(
 ): Promise<{ totalMinutes: number; effectiveMinutes: number }> {
   const sessions = await client.studySession.findMany({
     where: { userId: actorId, subject: { workspaceId }, startedAt: { gte: start, lt: end }, status: "COMPLETED" },
-    select: { effectiveMinutes: true, isEffective: true },
+    select: { effectiveMinutes: true, isEffective: true, activityKind: true, activityMode: true },
   });
+  const studySessions = sessions.filter(isStudyActivity);
   return {
-    totalMinutes: sessions.reduce((total, session) => total + session.effectiveMinutes, 0),
-    effectiveMinutes: sessions.filter((session) => session.isEffective).reduce((total, session) => total + session.effectiveMinutes, 0),
+    totalMinutes: studySessions.reduce((total, session) => total + session.effectiveMinutes, 0),
+    effectiveMinutes: studySessions.filter((session) => session.isEffective).reduce((total, session) => total + session.effectiveMinutes, 0),
   };
 }
 

@@ -11,6 +11,7 @@ import {
   HourlyHeatbar,
   StatusDot,
   SubjectProportionBar,
+  type SubjectProportionItem,
 } from "@/components/ui/micro-charts";
 import { Modal } from "@/components/ui/overlays";
 import { SectionHeader } from "@/components/ui/page";
@@ -66,13 +67,14 @@ export function getHourlySlots(today: ActionCenterTodayDto): number[] {
 }
 
 export function getSubjectProportionItems(today: ActionCenterTodayDto) {
-  const colors = ["#2dd4bf", "#38bdf8", "#a78bfa", "#fb7185", "#fbbf24", "#34d399"];
+  const colors = ["bg-teal-400", "bg-sky-400", "bg-violet-400", "bg-rose-400", "bg-amber-400", "bg-emerald-400"];
   const validSubjects = today.subjectTimers.subjects.filter((s) => s.todayEffectiveMinutes > 0);
   return validSubjects.map((subject, index) => ({
-    label: subject.title,
+    subjectId: subject.subjectId,
+    title: subject.title,
     minutes: subject.todayEffectiveMinutes,
-    color: colors[index % colors.length],
-  }));
+    colorClass: colors[index % colors.length],
+  } satisfies SubjectProportionItem));
 }
 
 export function dailyClosureLabel(today: ActionCenterTodayDto): string {

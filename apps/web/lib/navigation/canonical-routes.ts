@@ -49,7 +49,7 @@ export const CANONICAL_ROUTES = [
   }),
   appRoute(WORKBENCH_ROOT_ROUTES.focus, "开始学习", "focus", "primary", "workspace-full", WORKBENCH_ROOT_ROUTES.focus, {
     toolbar: "none",
-    returnQueryKeys: ["returnTo"],
+    returnQueryKeys: ["returnTo", "resumeSessionId"],
   }),
 
   appRoute(WORKBENCH_ROOT_ROUTES.roadmap, "路线总览", "roadmap", "secondary", "dashboard-wide", WORKBENCH_ROOT_ROUTES.roadmap, { secondary: "overview" }),

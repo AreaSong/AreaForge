@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/feedback";
 import type { ExamWorkspaceDto, WorkspaceCapacityMetrics } from "@/lib/contracts";
+import { isoToShanghaiDateInput } from "@/lib/formatters";
 
 export interface SettingsWorkspaceCapacityCardProps {
   workspace: {
@@ -28,9 +29,7 @@ export function SettingsWorkspaceCapacityCard({
   metrics,
 }: SettingsWorkspaceCapacityCardProps) {
   const targetDateStr = workspace?.targetExamDate
-    ? typeof workspace.targetExamDate === "string"
-      ? workspace.targetExamDate.slice(0, 10)
-      : new Date(workspace.targetExamDate).toISOString().slice(0, 10)
+    ? isoToShanghaiDateInput(workspace.targetExamDate)
     : null;
 
   return (

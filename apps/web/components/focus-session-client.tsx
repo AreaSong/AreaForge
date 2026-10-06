@@ -10,6 +10,7 @@ import type {
   FocusEvidenceReceipt,
 } from "@/components/focus-session-panels";
 import { focusRequestErrorMessage } from "@/lib/client/focus-session";
+import { markFocusEvidencePending } from "@/lib/client/focus-evidence";
 import {
   isLocalFocusSessionId,
   type FocusOfflineSyncState,
@@ -285,6 +286,7 @@ export function FocusSessionClient(props: {
         return;
       }
       if (queuedOfflineRef.current || isLocalFocusSessionId(session.id)) {
+        markFocusEvidencePending(props.userId, session.id);
         setError("收口内容已保存在本机，等待服务端确认后才会标记为已保存。");
         setPhase("closeout");
         return;

@@ -1,5 +1,7 @@
 "use client";
 
+import { isStudyResourceCategory } from "@areaforge/core";
+import { StudyResourceCategorySelect, RESOURCE_CATEGORY_RESELECT_MESSAGE } from "@/components/study-resource-category-select";
 import { isConflict, isUnauthorized } from "@/lib/client/api-errors";
 
 import { createReviewSchedule } from "@/lib/api/review-schedule";
@@ -32,7 +34,6 @@ import { withReturnTo } from "@/lib/navigation/app-navigation";
 import type { StudyResourceDto, StudyResourceEditorOptionsDto } from "@/lib/contracts";
 import { shanghaiDateInputToIso } from "@/lib/formatters";
 import {
-  categories,
   Field,
   isStudyResourceDto,
   MultiSelect,
@@ -147,6 +148,10 @@ export function StudyResourceDetailClient(props: {
 
   async function save() {
     if (pending || archived) return;
+    if (!isStudyResourceCategory(category)) {
+      setError(RESOURCE_CATEGORY_RESELECT_MESSAGE);
+      return;
+    }
     if (baseRevision === null || conflict) {
       setError("本机草稿尚未与服务端版本对齐，请先在冲突窗口选择服务端版本或人工合并。");
       if (conflict) setConflictOpen(true);
@@ -371,7 +376,7 @@ export function StudyResourceDetailClient(props: {
           </div>
           <div className="af-content-grid-two grid gap-3">
             <Field label="标题"><Input disabled={archived} className="rounded-xl bg-[#151a20] px-3" value={title} onChange={(event) => setTitle(event.target.value)} /></Field>
-            <Field label="资料类型"><Select disabled={archived} className="rounded-xl bg-[#151a20] px-3" value={category} onChange={(event) => setCategory(event.target.value)}>{categories.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</Select></Field>
+            <Field label="资料类型"><StudyResourceCategorySelect disabled={archived} className="rounded-xl bg-[#151a20] px-3" value={category} onChange={setCategory} /></Field>
             <Field label="主科目"><Select disabled={archived} className="rounded-xl bg-[#151a20] px-3" value={subjectId} onChange={(event) => setSubjectId(event.target.value)}><option value="">未选择</option>{props.options.subjects.map((option) => <option key={option.id} value={option.id}>{option.name}</option>)}</Select></Field>
             <Field label="标签"><Input disabled={archived} className="rounded-xl bg-[#151a20] px-3" value={tags} onChange={(event) => setTags(event.target.value)} placeholder="逗号分隔" /></Field>
           </div>
@@ -384,7 +389,7 @@ export function StudyResourceDetailClient(props: {
           {!archived ? <EditorActionBar
             primaryLabel="保存资料整理"
             primaryIcon={<Save size={16} aria-hidden />}
-            primaryDisabled={Boolean(conflict) || !title.trim()}
+            primaryDisabled={Boolean(conflict) || !title.trim() || !isStudyResourceCategory(category)}
             loading={pending}
             onPrimary={() => void save()}
             secondaryLabel="放弃编辑"

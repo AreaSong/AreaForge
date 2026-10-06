@@ -5,6 +5,7 @@ import {
   buildSimulationRemediationOriginSnapshot,
 } from "../../packages/core/src/index";
 import { prisma, type Prisma } from "../../packages/db/src/index";
+import { assertIsolatedSubjectMergeDatabase } from "./v13-subject-merge-isolation";
 
 export interface SubjectMergePair {
   actorId: string;
@@ -41,6 +42,7 @@ export interface CompleteSubjectMergeFixture extends SubjectMergePair {
 }
 
 export async function resetSubjectMergeFixture(): Promise<void> {
+  await assertIsolatedSubjectMergeDatabase();
   await prisma.$executeRawUnsafe(`
     TRUNCATE TABLE
       "AuditEvent", "Subject", "ExamWorkspace", "User"

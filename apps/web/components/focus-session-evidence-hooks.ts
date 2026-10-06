@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { FocusEvidenceReceipt, FocusEvidenceType } from "@/components/focus-session-panels";
-import { archiveFocusEvidence, linkFocusSessionEvidence, setFocusEvidenceFlowOpen } from "@/lib/client/focus-evidence";
+import { archiveFocusEvidence, linkFocusSessionEvidence, readFocusEvidenceType, rememberFocusEvidenceType, setFocusEvidenceFlowOpen } from "@/lib/client/focus-evidence";
 import { isLocalFocusSessionId } from "@/lib/client/focus-offline-store";
 import { createExclusiveOperationGate } from "@/lib/client/operation-gates";
 import type { StudySessionDto } from "@/lib/contracts";
@@ -27,7 +27,15 @@ export function useFocusEvidenceManager(params: UseFocusEvidenceManagerParams) {
     setError,
   } = params;
 
-  const [activeEvidenceType, setActiveEvidenceType] = useState<FocusEvidenceType>("note");
+  const [activeEvidenceType, setEvidenceType] = useState<FocusEvidenceType>("note");
+  useEffect(() => {
+    const timer = window.setTimeout(() => setEvidenceType(readFocusEvidenceType(userId, session.id) ?? "note"), 0);
+    return () => window.clearTimeout(timer);
+  }, [userId, session.id]);
+  function setActiveEvidenceType(type: FocusEvidenceType) {
+    setEvidenceType(type);
+    rememberFocusEvidenceType(userId, session.id, type);
+  }
   const [evidenceReceipts, setEvidenceReceipts] = useState(initialEvidenceReceipts);
   const [editingReceipt, setEditingReceipt] = useState<FocusEvidenceReceipt | null>(null);
   const archiveGate = useRef(createExclusiveOperationGate());

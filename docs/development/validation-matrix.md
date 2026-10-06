@@ -477,8 +477,10 @@ CI/Release workflow 还必须通过 `pnpm governance:preflight` 的 GitHub Actio
 #### v1.3 科目合并与限定撤销专项
 
 - `pnpm ops:v13:subject-merge:typecheck`、`pnpm --filter @areaforge/web test`、`pnpm --filter @areaforge/web typecheck`、`pnpm check`、`git diff --check`。
-- 全新临时 PostgreSQL 应先执行 `DATABASE_URL=<临时库> pnpm db:migrate:deploy`；数据库名必须含 `v13subjectmerge`，再执行 `DATABASE_URL=<临时库> AREAFORGE_V13_SUBJECT_MERGE_ISOLATED_DB=1 pnpm ops:v13:subject-merge:runtime:selftest`。脚本拒绝缺少 guard 或名称标记的数据库。
+- 全新临时 PostgreSQL 应在精确批准后执行 `DATABASE_URL=<临时库> pnpm db:migrate:deploy`；专属库名须匹配 `areaforge_(test_)?v13subjectmerge_[a-z0-9_]+`，只接受 loopback URL。由获准的 fixture 准备步骤把该库的 PostgreSQL database comment 设为 `subjectMergeFixtureMarker(realpath(repository))`（`scripts/quality/v13-subject-merge-isolation.ts`），禁止给共享库补标记来绕过归属检查。
+- 执行 `DATABASE_URL=<临时库> AREAFORGE_V13_SUBJECT_MERGE_ISOLATED_DB=1 AREAFORGE_V13_SUBJECT_MERGE_DATABASE_NAME=<精确库名> pnpm ops:v13:subject-merge:runtime:selftest`。入口及每次 reset 均重验实际库名和仓库归属标记；运行器会清空专属 fixture 表、创建故障触发器并删除去重关联，不能描述为只读或无物理删除。补跑 `pnpm exec tsx --test scripts/quality/v13-subject-merge-isolation.test.ts`，并对专属库验证缺失/错误 marker 在清空前拒绝。
 - runtime fixture 覆盖全部 13 类引用、知识点关系确定性去重、模拟补救来源重建、来源软归档、24 小时精确撤销、其他字段保留、幂等 replay/fingerprint conflict、跨 Workspace、活动 session、stale snapshot/revision、四类 preview 阻断、故障注入 rollback、撤销映射漂移/过期/唯一冲突 rollback 和损坏审计显式阻断。
+- 撤销关系专项还覆盖合并后新增笔记/已完成 session、主/关联考纲、不同来源交叉关联、里程碑、复习排期、失分来源、归档证据与知识点科目集合；同时验证无关字段、无科目里程碑与跨科目弱关联仍可保留。真实“新笔记与撤销”双提交顺序不得留下不一致引用；合成 completed fixture 不替代真实计时旅程。
 - UI 变更必须复用 `pnpm dev:test:latest -- --json` 返回的共享测试池地址，验证桌面/移动 preview、确认、成功反馈、最近操作四种状态和撤销二次确认；既有旧截图不能证明当前源码。
 - 该专项不新增 Prisma migration，不接触生产或真实用户数据，也不证明受保护 PR/CI、Release 或 production apply。
 

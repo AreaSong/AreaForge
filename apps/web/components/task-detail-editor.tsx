@@ -176,7 +176,9 @@ export function TaskDetailEditor(props: {
         return;
       }
       if (!result.ok) {
-        setError(body?.error ?? "保存失败，本地输入仍保留");
+        setError(body?.error === "LEGACY_TASK_TYPE_REQUIRES_EXISTING_LEGACY"
+          ? "普通任务不能改为历史学习类型，请选择当前任务类型。"
+          : body?.error ?? "保存失败，本地输入仍保留");
         return;
       }
 

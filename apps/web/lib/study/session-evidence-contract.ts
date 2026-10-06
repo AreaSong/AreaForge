@@ -35,6 +35,11 @@ export async function filterCurrentSessionEvidence(
     ...mistakes.map((row) => [`mistake:${row.id}`, row.title] as const),
   ]);
   const visible = new Set([...labels.keys(), ...retests.map((row) => `retest:${row.id}`)]);
-  return receipts.filter((row) => visible.has(`${row.evidenceType}:${row.evidenceId}`))
-    .map((row) => ({ ...row, label: labels.get(`${row.evidenceType}:${row.evidenceId}`) ?? row.label }));
+  // 审计可包含重试或不同 session 的关联；统计与恢复按现存证据身份计数。
+  const unique = new Map<string, StudySessionEvidenceReceiptDto>();
+  for (const row of receipts) {
+    const key = `${row.evidenceType}:${row.evidenceId}`;
+    if (visible.has(key) && !unique.has(key)) unique.set(key, { ...row, label: labels.get(key) ?? row.label });
+  }
+  return [...unique.values()];
 }

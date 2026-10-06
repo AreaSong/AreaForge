@@ -1,4 +1,7 @@
 "use client";
+import { useRouter } from "next/navigation";
+import { isFocusEvidenceFlowOpen } from "@/lib/client/focus-evidence";
+import { withReturnTo } from "@/lib/navigation/app-navigation";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { FocusSessionClient } from "@/components/focus-session-client";
@@ -45,6 +48,7 @@ export function FocusLauncher({
   initialTaskId,
   initialGoalMinutes,
   initialStartSource,
+  attemptedRecoveryId,
 }: {
   subjects: SubjectDto[];
   userId: string;
@@ -58,7 +62,9 @@ export function FocusLauncher({
   initialTaskId?: string;
   initialGoalMinutes?: number;
   initialStartSource?: "RECOVERY";
+  attemptedRecoveryId?: string;
 }) {
+  const router = useRouter();
   const [subjectId, setSubjectId] = useState(initialSubjectId ?? "");
   const [taskId, setTaskId] = useState(initialTaskId ?? "");
   const [durationPreset, setDurationPreset] = useState(initialGoalMinutes ?? 0);
@@ -105,7 +111,13 @@ export function FocusLauncher({
             snapshotSessionId: snapshot.session.id,
             snapshotStatus: snapshot.session.status,
             activeSessionId: active?.id ?? null,
+            evidenceFlowOpen: isFocusEvidenceFlowOpen(userId, snapshot.session.id),
+            attemptedRecoveryId,
           });
+          if (snapshotDecision === "recover-evidence") {
+            router.replace(withReturnTo(`/focus?resumeSessionId=${encodeURIComponent(snapshot.session.id)}`, returnTo));
+            return;
+          }
           if (snapshotDecision === "redirect-active" && active) {
             offlineSnapshotRef.current = null;
             setOfflineSnapshot(null);
@@ -174,7 +186,7 @@ export function FocusLauncher({
       cancelled = true;
       unsubscribe();
     };
-  }, [userId]);
+  }, [attemptedRecoveryId, returnTo, router, userId]);
   const start = useCallback(() => {
     if (!subjectId) {
       setError("开始学习前必须选择科目。");
@@ -344,6 +356,7 @@ export function FocusLauncher({
     return (
       <div className="h-full min-h-0 w-full animate-[fade-in_0.25s_ease-out]">
         <FocusSessionClient
+          key={`${userId}:${inlineSession.id}`}
           userId={userId}
           session={inlineSession}
           activeConflictId={null}
@@ -367,6 +380,7 @@ export function FocusLauncher({
     return (
       <div className="h-full min-h-0 w-full animate-[fade-in_0.25s_ease-out]">
         <FocusSessionClient
+          key={`${userId}:${offlineSnapshot.session.id}`}
           userId={userId}
           session={offlineSnapshot.session}
           activeConflictId={null}

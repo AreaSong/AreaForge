@@ -163,7 +163,7 @@ export async function getAppShellStatus(actorId: string): Promise<AppShellStatus
         },
         orderBy: { updatedAt: "desc" },
       }),
-      listWorkspaceCheckIns(actorId, workspace.id, day.start, day.end).catch(() => []),
+      listWorkspaceCheckIns(actorId, workspace.id, day.start, day.start).catch(() => []),
       prisma.dailyReview.findFirst({
         where: {
           reviewDate: { gte: day.start, lt: day.end },
@@ -215,7 +215,7 @@ export async function getAppShellStatus(actorId: string): Promise<AppShellStatus
     ["STAGE_IMPACT", "PLAN_BREAKING", "stage_impact", "plan_breaking"].includes(task.debtStatus),
   ).length;
 
-  const todayCheckIn = checkIns[0] ?? null;
+  const todayCheckIn = checkIns.find((item) => item.studyDate === day.key) ?? null;
   const hourShanghai = new Date(Date.now() + 8 * 60 * 60 * 1000).getUTCHours();
   const inReminderWindow = hourShanghai >= 20;
 

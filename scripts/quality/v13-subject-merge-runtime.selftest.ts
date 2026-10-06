@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { subjectMergeConcurrencyChecks } from "./v13-subject-merge-concurrency";
+import { assertIsolatedSubjectMergeDatabase } from "./v13-subject-merge-isolation";
+import { subjectMergeRelationChecks } from "./v13-subject-merge-relations";
 import { prisma, type Prisma } from "../../packages/db/src/index";
 import { ApiError } from "../../apps/web/lib/api/responses";
 import { listSubjectDuplicatePreviews } from "../../apps/web/lib/study/subject-duplicate-query-service";
@@ -39,7 +41,9 @@ try {
   await runIsolated("undo_unique_conflict_rollback", verifyUndoUniqueConflictRollback);
   await runIsolated("undo_expiry", verifyUndoExpiry);
   await runIsolated("corrupt_audit_visibility", verifyCorruptAuditVisibility);
+  await runIsolated("scope_hash_integrity", verifyScopeHashIntegrity);
   for (const [id, run] of subjectMergeConcurrencyChecks) await runIsolated(id, run);
+  for (const [id, run] of subjectMergeRelationChecks) await runIsolated(id, run);
 
   console.log(JSON.stringify({
     schemaVersion: "v13-subject-merge-runtime-selftest-v1",
@@ -54,7 +58,8 @@ try {
     safetyFacts: {
       isolatedDatabaseRequired: true,
       productionWriteAttempted: false,
-      physicalDeleteAttempted: false,
+      physicalDeleteAttempted: true,
+      physicalDeleteScope: "owned disposable fixture reset and deduplicated knowledge links only",
       serverCommandAttempted: false,
     },
   }, null, 2));
@@ -64,14 +69,7 @@ try {
 }
 
 async function assertIsolatedDatabase(): Promise<void> {
-  if (process.env.AREAFORGE_V13_SUBJECT_MERGE_ISOLATED_DB !== "1") {
-    throw new Error("v1.3 subject merge selftest requires AREAFORGE_V13_SUBJECT_MERGE_ISOLATED_DB=1");
-  }
-  const rows = await prisma.$queryRaw<Array<{ current_database: string }>>`SELECT current_database()`;
-  const database = rows[0]?.current_database ?? "";
-  if (!database.includes("v13subjectmerge")) {
-    throw new Error("v1.3 subject merge selftest refused a database without the v13subjectmerge marker");
-  }
+  const database = await assertIsolatedSubjectMergeDatabase();
   pass("isolated_database_guard", { database });
 }
 
@@ -333,6 +331,27 @@ async function verifyCorruptAuditVisibility(): Promise<void> {
     .find((item) => item.id === event.id);
   assert.equal(operation?.status, "BLOCKED");
   assert.deepEqual(operation?.blockingFields, ["mergeOperation"]);
+}
+
+async function verifyScopeHashIntegrity(): Promise<void> {
+  for (const damage of ["missing-reference", "changed-source", "changed-hash"]) {
+    const fixture = await seedCompleteSubjectMergeGraph(await seedSubjectMergePair(`hash-${damage}`));
+    const merged = await mergeWorkspaceSubjects(fixture.actorId, commandFor(fixture, await getPreview(fixture), randomUUID()));
+    const original = (await listRecentSubjectMergeOperations(fixture.actorId, fixture.workspaceId))[0]!;
+    const event = await prisma.auditEvent.findUniqueOrThrow({ where: { id: merged.operationId } });
+    const metadata = jsonRecord(event.metadata);
+    const mapping = jsonRecord(metadata.sourceMapping);
+    if (damage === "missing-reference") mapping.studyTasks = [];
+    else if (damage === "changed-source") mapping.studyTasks = [{ id: fixture.sourceIds.task, sourceSubjectId: fixture.targetSubjectId }];
+    else metadata.scopeHash = `sha256:${"0".repeat(64)}`;
+    await prisma.auditEvent.update({ where: { id: event.id }, data: { metadata: { ...metadata, sourceMapping: mapping } as Prisma.InputJsonObject } });
+    const blocked = (await listRecentSubjectMergeOperations(fixture.actorId, fixture.workspaceId))[0]!;
+    assert.equal(blocked.status, "BLOCKED");
+    await expectApiError(() => undoWorkspaceSubjectMerge(fixture.actorId, undoCommand(fixture, original, randomUUID())), "SUBJECT_MERGE_MAPPING_INVALID");
+    await assertCompleteGraphSubject(fixture, fixture.targetSubjectId, false);
+    assert.equal((await sourceSubject(fixture)).archivedAt instanceof Date, true);
+    assert.equal((await prisma.examWorkspace.findUniqueOrThrow({ where: { id: fixture.workspaceId } })).revision, original.workspaceRevision);
+  }
 }
 
 async function getPreview(pair: SubjectMergePair) {

@@ -114,6 +114,7 @@ export function SubjectRow(props: {
 
 export function GroupManager(props: {
   groups: SubjectGroupDto[];
+  workspaceRevision: number;
   pending: boolean;
   newName: string;
   newKey: string;
@@ -125,6 +126,8 @@ export function GroupManager(props: {
 }) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingName, setEditingName] = useState("");
+  const [baseRevision, setBaseRevision] = useState(props.workspaceRevision);
+  const stale = baseRevision !== props.workspaceRevision;
   const activeGroupIds = props.groups.filter((group) => !group.archivedAt).map((group) => group.id);
 
   return (
@@ -136,6 +139,12 @@ export function GroupManager(props: {
         <ul className="divide-y divide-white/10">
           {props.groups.map((group) => (
             <li key={group.id} className="flex flex-wrap items-center justify-between gap-3 py-2 text-sm">
+              {editingId === group.id && (stale || group.archivedAt) ? (
+                <div role="alert" className="w-full space-y-2 break-words text-sm text-amber-200">
+                  <p>{group.archivedAt ? "分组已被归档，你的输入仍保留。请先恢复分组。" : `服务端已更新，你的输入已保留。最新分组名称：${group.name}。`}</p>
+                  {!group.archivedAt ? <Button type="button" variant="secondary" size="sm" disabled={props.pending} onClick={() => setBaseRevision(props.workspaceRevision)}>已核对，保留分组输入继续编辑</Button> : null}
+                </div>
+              ) : null}
               {editingId === group.id ? (
                 <label className="min-w-0 flex-1 text-xs text-zinc-500">
                   分组名称
@@ -157,15 +166,15 @@ export function GroupManager(props: {
                     <IconButton label="取消改名" disabled={props.pending} onClick={() => setEditingId(null)}><X size={15} /></IconButton>
                     <IconButton
                       label="保存分组名称"
-                      disabled={props.pending || !editingName.trim()}
-                      onClick={() => void props.onUpdate(group, { name: editingName }, "分组名称已保存。").then((saved) => {
+                      disabled={props.pending || stale || Boolean(group.archivedAt) || !editingName.trim()}
+                      onClick={() => void props.onUpdate(group, { name: editingName, expectedWorkspaceRevision: baseRevision }, "分组名称已保存。").then((saved) => {
                         if (saved) setEditingId(null);
                       })}
                     ><Save size={15} /></IconButton>
                   </>
                 ) : (
                   <>
-                    <IconButton label={`编辑${group.name}`} disabled={props.pending || Boolean(group.archivedAt)} onClick={() => { setEditingId(group.id); setEditingName(group.name); }}><Pencil size={15} /></IconButton>
+                    <IconButton label={`编辑${group.name}`} disabled={props.pending || Boolean(group.archivedAt)} onClick={() => { setEditingId(group.id); setEditingName(group.name); setBaseRevision(props.workspaceRevision); }}><Pencil size={15} /></IconButton>
                     <IconButton label={`${group.name}上移`} disabled={props.pending || Boolean(group.archivedAt) || activeGroupIds[0] === group.id} onClick={() => void props.onUpdate(group, { move: "UP" }, "分组顺序已更新。")}><ArrowUp size={15} /></IconButton>
                     <IconButton label={`${group.name}下移`} disabled={props.pending || Boolean(group.archivedAt) || activeGroupIds.at(-1) === group.id} onClick={() => void props.onUpdate(group, { move: "DOWN" }, "分组顺序已更新。")}><ArrowDown size={15} /></IconButton>
                     <IconButton

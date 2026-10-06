@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   isResourceFormDraft,
   type ResourceFormDraft,
@@ -20,6 +21,9 @@ export function useStudyResourceDraft(input: {
   initialCreate?: boolean;
   initialSubjectId?: string;
 }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const formDraftKey = `areaforge.resource.draft.form.${input.userId}`;
   const initialSubjectId = input.options.subjects.some((subject) => subject.id === input.initialSubjectId)
     ? input.initialSubjectId as string
@@ -32,6 +36,18 @@ export function useStudyResourceDraft(input: {
   const [linkUrl, setLinkUrl] = useState("");
   const [ready, setReady] = useState(false);
   const [createOpen, setCreateOpen] = useState(Boolean(input.initialCreate));
+  const [observedInitialCreate, setObservedInitialCreate] = useState(Boolean(input.initialCreate));
+  if (observedInitialCreate !== Boolean(input.initialCreate)) {
+    setObservedInitialCreate(Boolean(input.initialCreate));
+    if (input.initialCreate) setCreateOpen(true);
+  }
+  useEffect(() => {
+    if (!input.initialCreate) return;
+    // 创建意图消费一次，上传流程切换抽屉后也能再次从同一入口打开。
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("create");
+    router.replace(`${pathname}${params.size ? `?${params}` : ""}`, { scroll: false });
+  }, [input.initialCreate, pathname, router, searchParams]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -79,6 +95,7 @@ export function useStudyResourceDraft(input: {
     setLinkTitle,
     setLinkUrl,
     setCreateOpen,
+    closeCreate: () => setCreateOpen(false),
     changeSubject,
     resetLinkDraft,
   };

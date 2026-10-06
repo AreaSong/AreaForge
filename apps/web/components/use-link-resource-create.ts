@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { isStudyResourceCategory } from "@areaforge/core";
+import { RESOURCE_CATEGORY_RESELECT_MESSAGE } from "@/components/study-resource-category-select";
 import {
   isStudyResourceDto,
   splitTags,
@@ -26,6 +28,10 @@ export function useLinkResourceCreate(input: {
   async function createLink() {
     const draft = input.draft;
     if (!draft.linkTitle.trim() || !draft.linkUrl.trim()) return;
+    if (!isStudyResourceCategory(draft.category)) {
+      setError(RESOURCE_CATEGORY_RESELECT_MESSAGE);
+      return;
+    }
     const generation = operations.tryBegin("create-link");
     if (generation === null) return;
     const submission = {

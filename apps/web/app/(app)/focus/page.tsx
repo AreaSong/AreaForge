@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { FocusLauncher } from "@/components/focus-launcher";
 import { FocusSessionClient } from "@/components/focus-session-client";
+import { FocusEvidenceRecovery } from "@/components/focus-evidence-recovery";
+import { loadFocusEvidenceRecovery } from "@/lib/study/focus-evidence-recovery";
 import { PageFrame } from "@/components/ui/page";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getRouteMetadata, sanitizeReturnPath, withReturnTo } from "@/lib/navigation/app-navigation";
@@ -13,7 +15,7 @@ import { listSyllabusOptions } from "@/lib/study/syllabus-service";
 export const dynamic = "force-dynamic";
 export const metadata = getRouteMetadata("/focus");
 
-export default async function FocusLandingPage({ searchParams }: { searchParams: Promise<{ returnTo?: string; mode?: string; command?: string; subjectId?: string; taskId?: string; goalMinutes?: string; source?: string }> }) {
+export default async function FocusLandingPage({ searchParams }: { searchParams: Promise<{ returnTo?: string; mode?: string; command?: string; subjectId?: string; taskId?: string; goalMinutes?: string; source?: string; resumeSessionId?: string }> }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   const query = await searchParams;
@@ -48,6 +50,7 @@ export default async function FocusLandingPage({ searchParams }: { searchParams:
     return (
       <PageFrame variant="workspace-full">
         <FocusSessionClient
+          key={`${user.id}:${session.id}`}
           userId={user.id}
           session={session}
           activeConflictId={null}
@@ -60,8 +63,7 @@ export default async function FocusLandingPage({ searchParams }: { searchParams:
       </PageFrame>
     );
   }
-  return (
-    <PageFrame variant="workspace-full">
+  const launcher = (
       <FocusLauncher
         subjects={subjects}
         userId={user.id}
@@ -75,7 +77,22 @@ export default async function FocusLandingPage({ searchParams }: { searchParams:
         initialTaskId={matchingTask?.id}
         initialGoalMinutes={initialGoalMinutes}
         initialStartSource={query.source === "recovery" ? "RECOVERY" : undefined}
+        attemptedRecoveryId={query.resumeSessionId}
       />
+  );
+  const recovery = await loadFocusEvidenceRecovery(user.id, typeof query.resumeSessionId === "string" ? query.resumeSessionId : undefined);
+  return (
+    <PageFrame variant="workspace-full">
+      {recovery ? (
+        <FocusEvidenceRecovery key={`${user.id}:${recovery.session.id}`} userId={user.id} sessionId={recovery.session.id} fallback={launcher}>
+          <FocusSessionClient
+            key={`${user.id}:${recovery.session.id}`}
+            userId={user.id} session={recovery.session} initialEvidenceReceipts={recovery.receipts}
+            activeConflictId={null} returnTo={returnTo} initialNow={new Date().toISOString()}
+            contextOptions={{ tasks, syllabusNodes, knowledgePoints }} embeddedInWorkbench
+          />
+        </FocusEvidenceRecovery>
+      ) : launcher}
     </PageFrame>
   );
 }

@@ -10,7 +10,7 @@ import {
 } from "@areaforge/core";
 import { prisma, type Prisma, type PrismaClient } from "@areaforge/db";
 import { getStudyDayRange } from "./date";
-import { activityBucket } from "./activity-metrics";
+import { isStudyActivity } from "./activity-metrics";
 import type { CheckInV2Dto } from "@/lib/contracts/check-in";
 
 type CheckInDbClient = PrismaClient | Prisma.TransactionClient;
@@ -86,7 +86,7 @@ export async function refreshCheckInSnapshotForDate(
   });
   const snapshot = buildDailyCheckInSnapshot({
     studyDate: day.key,
-    sessions: sessions.filter((session) => activityBucket(session) === "study").map((session) => ({
+    sessions: sessions.filter(isStudyActivity).map((session) => ({
       effectiveMinutes: session.effectiveMinutes,
       isEffective: session.isEffective,
       isLowConversion: session.isLowConversion,
@@ -207,7 +207,7 @@ export async function refreshWorkspaceCheckInSnapshotForDate(
 
   const sessionSnapshot = buildDailyCheckInSnapshot({
     studyDate: day.key,
-    sessions: sessions.filter((session) => activityBucket(session) === "study").map((session) => ({
+    sessions: sessions.filter(isStudyActivity).map((session) => ({
       effectiveMinutes: session.effectiveMinutes,
       isEffective: session.isEffective,
       isLowConversion: session.isLowConversion,

@@ -3,7 +3,7 @@
 import { isUnauthorized } from "@/lib/client/api-errors";
 import { mutationFeedback } from "@/lib/client/mutation-feedback";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import type { TaskType } from "@areaforge/core";
 import { Search } from "lucide-react";
@@ -57,6 +57,7 @@ export function PlanRollingClient(props: {
   detailPanel?: React.ReactNode;
 }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [title, setTitle] = useState(props.createMinimum ? "今天最小任务" : props.sourceResource ? `学习：${props.sourceResource.title}` : "");
@@ -71,6 +72,12 @@ export function PlanRollingClient(props: {
   const [estimatedMinutes, setEstimatedMinutes] = useState(props.createMinimum ? 25 : 45);
   const [creatingTask, setCreatingTask] = useState(false);
   const [createOpen, setCreateOpen] = useState(props.createMinimum || Boolean(props.sourceResource));
+  const createIntent = `${props.createMinimum}:${props.sourceResource?.id ?? ""}`;
+  const [observedCreateIntent, setObservedCreateIntent] = useState(createIntent);
+  if (observedCreateIntent !== createIntent) {
+    setObservedCreateIntent(createIntent);
+    if (props.createMinimum || props.sourceResource) setCreateOpen(true);
+  }
   const [searchQuery, setSearchQuery] = useState(props.query.q ?? "");
   const selectedDate = props.query.date ?? props.initial.days[0]?.date;
   const currentPlanHref = useMemo(() => {
@@ -438,7 +445,15 @@ export function PlanRollingClient(props: {
         pending={pending}
         creatingTask={creatingTask}
         sourceResourceArchived={Boolean(props.sourceResource?.archived)}
-        onClose={() => setCreateOpen(false)}
+        onClose={() => {
+          if (creatingTask || pending) return;
+          setCreateOpen(false);
+          if (!props.createMinimum && !props.sourceResource) return;
+          const params = new URLSearchParams(searchParams.toString());
+          params.delete("createMinimum");
+          params.delete("resourceId");
+          router.replace(`/roadmap/allocation${params.size ? `?${params}` : ""}`, { scroll: false });
+        }}
         onTitleChange={setTitle}
         onSubjectChange={changeCreateSubject}
         onPlanMilestoneChange={setPlanMilestoneId}

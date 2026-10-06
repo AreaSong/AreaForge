@@ -11,6 +11,7 @@ import { PinnedActionBar } from "@/components/ui/pinned-action-bar";
 import type { TakeoverPreviewDto } from "@/lib/contracts";
 import {
   canUseTakeoverPreview,
+  getFirstUseTakeoverGroupImpact,
   materializeFirstUseTemplateSelection,
   nextAvailableGeneratedKey,
   nextFirstUseDraftId,
@@ -195,6 +196,9 @@ function SubjectEditor(props: {
 }
 
 function TakeoverStep(props: WorkspaceSetupSectionProps) {
+  const groupImpacts = getFirstUseTakeoverGroupImpact({
+    takeoverSubjects: props.takeover?.eligibleSubjects ?? [], groups: props.groups, subjects: props.subjects,
+  });
   return (
     <SectionCard variant="master" className="space-y-5">
       <SectionHeader title="确认已有数据处理方式" description="沿用只会接管预览中允许的科目；归属冲突项不会移动。" />
@@ -205,6 +209,14 @@ function TakeoverStep(props: WorkspaceSetupSectionProps) {
             <p className="text-amber-300">另有 {props.takeover.unresolvedCount} 个待确认，{props.takeover.crossOwnerBlockedCount} 个因归属冲突被阻止，本次不会移动。</p>
           ) : null}
           <p className="text-xs text-zinc-500">选择沿用时，已有科目会直接归入新工作区；只有上一步填写或从模板复制的科目才会新增。</p>
+          {groupImpacts.length ? (
+            <div className="space-y-2 border-t border-white/10 pt-3" aria-label="旧科目分组影响">
+              <p>沿用旧科目时，将按旧版编码恢复以下分组归属。即使未选择模板，也会执行这些分组变更；选择不沿用则不执行。</p>
+              <ul className="space-y-1 break-words">
+                {groupImpacts.map((group) => <li key={group.stableKey}>{group.subjectNames.join("、")} → {group.name}（{group.additional ? "额外创建分组" : "使用本次已配置分组"}）</li>)}
+              </ul>
+            </div>
+          ) : null}
         </div>
       ) : (
         <Alert tone="warning">旧数据预览暂时不可用。刷新后再沿用，或明确选择新建工作区且不移动旧数据。</Alert>

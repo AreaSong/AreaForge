@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { SubjectProportionBar } from "./ui/micro-charts";
 import {
   getHourlySlots,
   getSubjectProportionItems,
@@ -166,10 +169,20 @@ test("getSubjectProportionItems: Computes proportional minutes per subject", () 
   const today = createMockTodayDto();
   const items = getSubjectProportionItems(today);
   assert.equal(items.length, 2);
-  assert.equal(items[0].label, "高等数学");
+  assert.equal(items[0].title, "高等数学");
   assert.equal(items[0].minutes, 90);
-  assert.equal(items[1].label, "考研英语");
+  assert.equal(items[1].title, "考研英语");
   assert.equal(items[1].minutes, 45);
+});
+
+test("今日真实科目名称和颜色贯通共享占比图，不回退到编号或透明色", () => {
+  const items = getSubjectProportionItems(createMockTodayDto());
+  const html = renderToStaticMarkup(createElement(SubjectProportionBar, { items }));
+  assert.match(html, /高等数学: 90分钟/);
+  assert.match(html, /考研英语: 45分钟/);
+  assert.match(html, /bg-teal-400/);
+  assert.match(html, /bg-sky-400/);
+  assert.doesNotMatch(html, /科目 [12]|class="[^"]*#[0-9a-fA-F]{6}/);
 });
 
 test("getSubjectProportionItems: Does not invent proportions without actual study", () => {

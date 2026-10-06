@@ -109,7 +109,7 @@ async function verifyStageHistory() {
   assert.equal(plans.length, 51);
 }
 
-async function queueTransactions(
+export async function queueTransactions(
   pair: SubjectMergePair, first: () => Promise<unknown>, second: () => Promise<unknown>, workspaceLock = false,
 ): Promise<PromiseSettledResult<unknown>[]> {
   const ready = barrier();

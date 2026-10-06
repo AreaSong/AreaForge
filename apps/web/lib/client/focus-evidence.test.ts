@@ -1,6 +1,40 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { archiveFocusEvidence } from "./focus-evidence";
+import { archiveFocusEvidence, confirmPendingFocusEvidence, isFocusEvidenceFlowOpen, markFocusEvidencePending, migrateFocusEvidenceFlow, readFocusEvidenceType, rememberFocusEvidenceType, setFocusEvidenceFlowOpen } from "./focus-evidence";
+import { createMemoryStoragePort } from "./storage-port";
+
+test("旧证据标记兼容、标签按用户与会话保存，显式完成后不再恢复", () => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, "window");
+  const storage = createMemoryStoragePort([["areaforge.focus.evidence-flow.v1.actor.session", "open"]]);
+  Object.defineProperty(globalThis, "window", { configurable: true, value: { localStorage: storage } });
+  try {
+    assert.equal(readFocusEvidenceType("actor", "session"), "note");
+    for (const type of ["mistake", "retest", "note"] as const) {
+      rememberFocusEvidenceType("actor", "session", type);
+      assert.equal(readFocusEvidenceType("actor", "session"), type);
+    }
+    assert.equal(isFocusEvidenceFlowOpen("other", "session"), false);
+    assert.equal(isFocusEvidenceFlowOpen("actor", "other"), false);
+    setFocusEvidenceFlowOpen("actor", "session", false);
+    rememberFocusEvidenceType("actor", "session", "mistake");
+    assert.equal(isFocusEvidenceFlowOpen("actor", "session"), false);
+    // start 的 running 回执只转移意图；必须等 completed 回执才开放证据。
+    markFocusEvidencePending("actor", "local-focus-first");
+    migrateFocusEvidenceFlow("actor", "local-focus-first", "server-first");
+    assert.equal(isFocusEvidenceFlowOpen("actor", "server-first"), false);
+    assert.equal(confirmPendingFocusEvidence("actor", "server-first", false), true);
+    assert.equal(isFocusEvidenceFlowOpen("actor", "local-focus-first"), false);
+    markFocusEvidencePending("actor", "low-session");
+    assert.equal(confirmPendingFocusEvidence("actor", "low-session", true), false);
+    storage.getItem = () => { throw new Error("storage blocked"); };
+    storage.setItem = () => { throw new Error("quota exceeded"); };
+    assert.equal(readFocusEvidenceType("actor", "session"), null);
+    assert.doesNotThrow(() => setFocusEvidenceFlowOpen("actor", "session", true));
+  } finally {
+    if (previous) Object.defineProperty(globalThis, "window", previous);
+    else Reflect.deleteProperty(globalThis, "window");
+  }
+});
 
 test("证据归档读取并使用真实版本，且成功响应必须确认归档", async () => {
   for (const evidenceType of ["note", "mistake"] as const) {

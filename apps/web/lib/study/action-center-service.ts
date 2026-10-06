@@ -12,12 +12,15 @@ import { prisma } from "@areaforge/db";
 import { ApiError } from "@/lib/api/responses";
 import { quickReviewRunRoute, studyTaskDetailRoute } from "@/lib/navigation/route-helpers";
 import { getStudyDayRange, parseStudyDayKey } from "./date";
+import { isStudyActivity } from "./activity-metrics";
+import { isoToShanghaiDateTimeInput } from "@/lib/formatters";
 import {
   findSelectedMemberWorkspaceOrNull,
 } from "./exam-workspace-service";
 import { listWorkspaceCheckIns } from "./check-in-service";
 import { getActiveRecoveryV2 } from "./recovery-v2-service";
 import { getActiveStudySession } from "./session-query-service";
+import { listCurrentStudySessionEvidenceReceipts } from "./daily-review-facts-service";
 import { listSyllabusOptions } from "./syllabus-service";
 import type {
   ActionCenterRecommendationFeedbackDto,
@@ -139,7 +142,7 @@ export async function getActionCenterToday(
       prisma.studyTask.findMany({
         where: {
           ownerUserId: actorId,
-          subject: { workspaceId: workspace.id, archivedAt: null },
+          subject: { workspaceId: workspace.id },
           plannedDate: { gte: day.start, lt: day.end },
         },
         select: { status: true },
@@ -169,12 +172,13 @@ export async function getActionCenterToday(
         },
         orderBy: [{ dueDate: "asc" }, { createdAt: "asc" }],
       }),
-      listWorkspaceCheckIns(actorId, workspace.id, day.start, day.end),
+      listWorkspaceCheckIns(actorId, workspace.id, day.start, day.start),
       getActiveRecoveryV2(actorId).catch(() => null),
       prisma.studySession.findMany({
         where: {
           userId: actorId,
-          subject: { workspaceId: workspace.id, archivedAt: null },
+          // 与 CheckIn/每日复盘一致，历史学习不因科目归档而消失。
+          subject: { workspaceId: workspace.id },
           startedAt: { gte: day.start, lt: day.end },
           status: "COMPLETED",
         },
@@ -187,8 +191,8 @@ export async function getActionCenterToday(
           effectiveMinutes: true,
           isEffective: true,
           isLowConversion: true,
-          producedNote: true,
-          producedMistake: true,
+          activityKind: true,
+          activityMode: true,
           startedAt: true,
         },
       }),
@@ -223,7 +227,7 @@ export async function getActionCenterToday(
       }),
     ]);
 
-  const sessionsLast7 = await prisma.studySession.findMany({
+  const [sessionsLast7, currentEvidence] = await Promise.all([prisma.studySession.findMany({
     where: {
       userId: actorId,
       status: "COMPLETED",
@@ -231,12 +235,12 @@ export async function getActionCenterToday(
       subjectId: { in: subjects.map((subject) => subject.id) },
       isEffective: true,
     },
-    select: { subjectId: true, effectiveMinutes: true, startedAt: true },
-  });
+    select: { subjectId: true, effectiveMinutes: true, startedAt: true, activityKind: true, activityMode: true },
+  }), listCurrentStudySessionEvidenceReceipts(actorId, workspace.id, completedSessions.map((session) => session.id))]);
 
   const todayMinutesBySubject = new Map<string, number>();
   const last7MinutesBySubject = new Map<string, number>();
-  for (const session of sessionsLast7) {
+  for (const session of sessionsLast7.filter(isStudyActivity)) {
     last7MinutesBySubject.set(
       session.subjectId,
       (last7MinutesBySubject.get(session.subjectId) ?? 0) + session.effectiveMinutes,
@@ -423,7 +427,7 @@ export async function getActionCenterToday(
   );
   const queues = partitionActionCenterQueues(candidates);
   const empty = queuesAreEmpty(queues);
-  const checkIn = checkIns[0] ?? null;
+  const checkIn = checkIns.find((item) => item.studyDate === day.key) ?? null;
 
   let statusBar: ActionCenterTodayDto["statusBar"] = null;
   if (activeSession?.status === "paused") statusBar = "paused_activity";
@@ -453,16 +457,14 @@ export async function getActionCenterToday(
   const snapshot = checkIn ?? null;
   const completedTaskCount = dayTasks.filter((task) => task.status === "DONE").length;
   const deferredTaskCount = dayTasks.filter((task) => task.status === "DEFERRED" || task.status === "SKIPPED").length;
-  const fallbackTotalMinutes = completedSessions.reduce((sum, session) => sum + session.effectiveMinutes, 0);
-  const fallbackEffectiveMinutes = completedSessions
+  const studySessions = completedSessions.filter(isStudyActivity);
+  const fallbackTotalMinutes = studySessions.reduce((sum, session) => sum + session.effectiveMinutes, 0);
+  const fallbackEffectiveMinutes = studySessions
     .filter((session) => session.isEffective)
     .reduce((sum, session) => sum + session.effectiveMinutes, 0);
-  const fallbackEffectiveSessionCount = completedSessions.filter((session) => session.isEffective).length;
-  const fallbackLowConversionCount = completedSessions.filter((session) => session.isLowConversion).length;
-  const evidenceCount = completedSessions.reduce(
-    (total, session) => total + Number(session.producedNote) + Number(session.producedMistake),
-    0,
-  );
+  const fallbackEffectiveSessionCount = studySessions.filter((session) => session.isEffective).length;
+  const fallbackLowConversionCount = studySessions.filter((session) => session.isLowConversion).length;
+  const evidenceCount = currentEvidence.length;
   const continuationTask = latestContinuationSession?.task
     && latestContinuationSession.task.ownerUserId === actorId
     && latestContinuationSession.task.subjectId === latestContinuationSession.subjectId
@@ -489,9 +491,9 @@ export async function getActionCenterToday(
     : null;
 
   const hourlyMinutes = Array(24).fill(0);
-  for (const session of completedSessions) {
+  for (const session of studySessions) {
     if (session.isEffective && session.startedAt) {
-      const hour = new Date(session.startedAt).getHours();
+      const hour = Number(isoToShanghaiDateTimeInput(session.startedAt).slice(11, 13));
       if (hour >= 0 && hour < 24) {
         hourlyMinutes[hour] += session.effectiveMinutes;
       }

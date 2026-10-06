@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { isStudyResourceCategory } from "@areaforge/core";
+import { StudyResourceCategorySelect } from "@/components/study-resource-category-select";
 
 import { FileUp, Link2 } from "lucide-react";
 import { Button, buttonClassName } from "@/components/ui/button";
@@ -8,7 +10,6 @@ import { Input, Select } from "@/components/ui/field";
 import { Drawer } from "@/components/ui/overlays";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import {
-  resourceCategories,
   statusLabel,
   type UploadItem,
 } from "@/components/study-resource-workbench-support";
@@ -40,6 +41,7 @@ export function StudyResourceCreateDrawer(props: {
   onOpenDuplicates: () => void;
   onCreateLink: () => void;
 }) {
+  const categoryValid = isStudyResourceCategory(props.category);
   const retryButton = useRef<HTMLButtonElement>(null);
   const retryWasPending = useRef(false);
   useEffect(() => {
@@ -70,9 +72,7 @@ export function StudyResourceCreateDrawer(props: {
             </Select>
           </CreateField>
           <CreateField label="资料类型">
-            <Select disabled={props.locked} value={props.category} onChange={(event) => props.onCategoryChange(event.target.value)}>
-              {resourceCategories.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-            </Select>
+            <StudyResourceCategorySelect disabled={props.locked} value={props.category} onChange={props.onCategoryChange} />
           </CreateField>
           <CreateField label="标签"><Input disabled={props.locked} value={props.tags} onChange={(event) => props.onTagsChange(event.target.value)} placeholder="逗号分隔" /></CreateField>
         </div>
@@ -83,15 +83,15 @@ export function StudyResourceCreateDrawer(props: {
               <input className="sr-only" type="file" disabled={props.locked} multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.zip,.md,application/pdf,image/png,image/jpeg,image/webp,application/zip,text/markdown" onChange={(event) => props.onSelectFiles(event.target.files)} />
             </label>
             {props.uploads.length ? <ul className="space-y-2">{props.uploads.map((item) => <UploadResult key={item.key} item={item} />)}</ul> : null}
-            {props.uploads.some((item) => item.status === "ready") ? <Button type="button" variant="primary" size="lg" loading={props.pending} disabled={props.locked} onClick={props.onUpload}>上传并逐项检查</Button> : null}
-            {props.retryingFailed || props.uploads.some((item) => item.status === "failed" && item.file && !item.staging) ? <Button ref={retryButton} type="button" variant="secondary" disabled={props.locked} onClick={props.onRetryFailed}>重试失败文件</Button> : null}
+            {props.uploads.some((item) => item.status === "ready") ? <Button type="button" variant="primary" size="lg" loading={props.pending} disabled={props.locked || !categoryValid} onClick={props.onUpload}>上传并逐项检查</Button> : null}
+            {props.retryingFailed || props.uploads.some((item) => item.status === "failed" && item.file && !item.staging) ? <Button ref={retryButton} type="button" variant="secondary" disabled={props.locked || !categoryValid} onClick={props.onRetryFailed}>重试失败文件</Button> : null}
             {props.uploads.some((item) => item.status === "duplicate") ? <Button type="button" variant="secondary" disabled={props.pending} onClick={props.onOpenDuplicates}>处理重复项</Button> : null}
           </div>
         ) : (
           <div className="space-y-4 border-t border-white/10 pt-4">
             <CreateField label="标题"><Input disabled={props.locked} value={props.linkTitle} onChange={(event) => props.onLinkTitleChange(event.target.value)} /></CreateField>
             <CreateField label="HTTPS 地址"><Input disabled={props.locked} value={props.linkUrl} onChange={(event) => props.onLinkUrlChange(event.target.value)} placeholder="https://" /></CreateField>
-            <Button type="button" variant="primary" size="lg" loading={props.pending} disabled={props.locked || !props.linkTitle.trim() || !props.linkUrl.trim()} onClick={props.onCreateLink}><Link2 size={16} aria-hidden />创建外链资料</Button>
+            <Button type="button" variant="primary" size="lg" loading={props.pending} disabled={props.locked || !categoryValid || !props.linkTitle.trim() || !props.linkUrl.trim()} onClick={props.onCreateLink}><Link2 size={16} aria-hidden />创建外链资料</Button>
           </div>
         )}
         {props.error ? <Alert tone="danger" role="alert">{props.error}</Alert> : null}
