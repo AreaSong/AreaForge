@@ -1,0 +1,1 @@
+async page=>{await page.getByRole('button',{name:'撤销合并',exact:true}).click();const p=page.waitForResponse(r=>r.request().method()==='POST'&&r.url().endsWith('/undo'));await page.getByRole('button',{name:'确认撤销合并',exact:true}).click();const r=await p;const body=await r.json();await page.getByText('已撤销',{exact:true}).first().waitFor();return{status:r.status(),body};}

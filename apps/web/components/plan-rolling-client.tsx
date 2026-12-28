@@ -27,6 +27,7 @@ import type { StagePlanDto, SyllabusOptionNodeDto, TaskPriorityDto } from "@/lib
 import type { KnowledgePointDto } from "@/lib/contracts";
 import { withReturnTo } from "@/lib/navigation/app-navigation";
 import { useKeyedDraftHydration } from "@/lib/client/use-keyed-draft-hydration";
+import { usePlanRollingFilters, type PlanRollingQuery } from "@/components/use-plan-rolling-filters";
 import { PlanRollingCreateDrawer } from "@/components/plan-rolling-create-drawer";
 import { DayTaskList, formatPlanDay, formatShortDate } from "@/components/plan-rolling-day-list";
 import {
@@ -51,7 +52,7 @@ export function PlanRollingClient(props: {
     syllabusNodeId: string | null;
     archived: boolean;
   } | null;
-  query: { date?: string; subjectId?: string; status?: string; q?: string; resourceId?: string; syllabusNodeId?: string };
+  query: PlanRollingQuery;
   detailTaskId?: string;
   closeDetailHref: string;
   detailPanel?: React.ReactNode;
@@ -78,7 +79,7 @@ export function PlanRollingClient(props: {
     setObservedCreateIntent(createIntent);
     if (props.createMinimum || props.sourceResource) setCreateOpen(true);
   }
-  const [searchQuery, setSearchQuery] = useState(props.query.q ?? "");
+  const { filters, pushQuery, searchQuery, setSearchQuery, submitSearch } = usePlanRollingFilters(props.query);
   const selectedDate = props.query.date ?? props.initial.days[0]?.date;
   const currentPlanHref = useMemo(() => {
     const params = new URLSearchParams();
@@ -164,15 +165,6 @@ export function PlanRollingClient(props: {
   const selectedDayTasks = useMemo(() => {
     return props.initial.days.find((day) => day.date === selectedDate)?.tasks ?? props.initial.tasks;
   }, [props.initial.days, props.initial.tasks, selectedDate]);
-
-  function pushQuery(next: Record<string, string | undefined>) {
-    const params = new URLSearchParams();
-    const merged = { ...props.query, ...next };
-    for (const [key, value] of Object.entries(merged)) {
-      if (value) params.set(key, value);
-    }
-    startTransition(() => router.push(`/roadmap/allocation?${params.toString()}`));
-  }
 
   function toggleStagePlan(stagePlanId: string) {
     setStagePlanIds((current) => current.includes(stagePlanId)
@@ -283,7 +275,7 @@ export function PlanRollingClient(props: {
           role="search"
           onSubmit={(event) => {
             event.preventDefault();
-            pushQuery({ q: searchQuery.trim() || undefined });
+            submitSearch();
           }}
         >
           <label className="relative min-w-0">
@@ -299,14 +291,14 @@ export function PlanRollingClient(props: {
           </label>
           <label>
             <span className="sr-only">科目筛选</span>
-            <Select className="h-10 w-full px-3 text-sm text-zinc-200" value={props.query.subjectId ?? ""} onChange={(event) => pushQuery({ subjectId: event.target.value || undefined })}>
+            <Select className="h-10 w-full px-3 text-sm text-zinc-200" value={filters.subjectId} onChange={(event) => pushQuery({ subjectId: event.target.value })}>
               <option value="">全部科目</option>
               {props.subjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.name}</option>)}
             </Select>
           </label>
           <label>
             <span className="sr-only">状态筛选</span>
-            <Select className="h-10 w-full px-3 text-sm text-zinc-200" value={props.query.status ?? ""} onChange={(event) => pushQuery({ status: event.target.value || undefined })}>
+            <Select className="h-10 w-full px-3 text-sm text-zinc-200" value={filters.status} onChange={(event) => pushQuery({ status: event.target.value })}>
               <option value="">全部状态</option>
               <option value="todo">待开始</option>
               <option value="in_progress">进行中</option>

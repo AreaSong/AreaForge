@@ -1,0 +1,17 @@
+{
+  "activeSessions": 0,
+  "sessions": [
+    {
+      "id": "cmuv536vw000601nt10g82pq8",
+      "status": "COMPLETED",
+      "effectiveMinutes": 8,
+      "producedNote": true
+    },
+    {
+      "id": "cmuv6455o003301ntwakd6jii",
+      "status": "COMPLETED",
+      "effectiveMinutes": 4,
+      "producedNote": false
+    }
+  ]
+}

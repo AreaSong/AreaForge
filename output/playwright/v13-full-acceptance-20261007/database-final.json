@@ -1,0 +1,106 @@
+{
+  "accounts": [
+    {
+      "id": "v13-full-20261007-empty"
+    },
+    {
+      "id": "v13-full-20261007-journey"
+    },
+    {
+      "id": "v13-full-20261007-longname"
+    },
+    {
+      "id": "v13-full-20261007-merge"
+    },
+    {
+      "id": "v13-full-20261007-templates"
+    }
+  ],
+  "workspaces": [
+    {
+      "id": "cmuxjislf006b01o2im5wb1x0",
+      "userId": "v13-full-20261007-empty",
+      "name": "单科空态验收",
+      "revision": 2
+    },
+    {
+      "id": "cmuxin428000501o2ev3gma7v",
+      "userId": "v13-full-20261007-journey",
+      "name": "本次自定义学习验收",
+      "revision": 17
+    },
+    {
+      "id": "cmuxixmnq001p01o2406dz2ng",
+      "userId": "v13-full-20261007-templates",
+      "name": "模板和分类验收",
+      "revision": 4
+    }
+  ],
+  "subjects": [
+    {
+      "workspaceId": null,
+      "total": 1,
+      "archived": 0
+    },
+    {
+      "workspaceId": "cmuxin428000501o2ev3gma7v",
+      "total": 4,
+      "archived": 0
+    },
+    {
+      "workspaceId": "cmuxjislf006b01o2im5wb1x0",
+      "total": 2,
+      "archived": 0
+    },
+    {
+      "workspaceId": "cmuxixmnq001p01o2406dz2ng",
+      "total": 8,
+      "archived": 0
+    }
+  ],
+  "sessions": [
+    {
+      "userId": "v13-full-20261007-templates",
+      "status": "COMPLETED",
+      "count": 2,
+      "minutes": 32
+    },
+    {
+      "userId": "v13-full-20261007-journey",
+      "status": "COMPLETED",
+      "count": 1,
+      "minutes": 25
+    }
+  ],
+  "review": [
+    {
+      "ownerUserId": "v13-full-20261007-journey",
+      "count": 1
+    },
+    {
+      "ownerUserId": "v13-full-20261007-templates",
+      "count": 1
+    }
+  ],
+  "evidence": [
+    {
+      "actorId": "v13-full-20261007-journey",
+      "entityId": "cmuxisfqh000k01o2v8tq68pw",
+      "action": "STUDY_SESSION_EVIDENCE_LINKED",
+      "count": 2
+    },
+    {
+      "actorId": "v13-full-20261007-templates",
+      "entityId": "cmuxje5fr005i01o2az3sgul1",
+      "action": "SUBJECT_MERGE_UNDONE",
+      "count": 1
+    },
+    {
+      "actorId": "v13-full-20261007-templates",
+      "entityId": "cmuxjjvau006j01o2msdfl7zs",
+      "action": "STUDY_SESSION_EVIDENCE_LINKED",
+      "count": 1
+    }
+  ],
+  "schedules": []
+}

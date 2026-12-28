@@ -1,0 +1,1 @@
+async page=>{const errors=[];const listener=e=>errors.push(e.message);page.on('pageerror',listener);const r=await page.goto('http://127.0.0.1:43171/today');await page.getByRole('heading',{name:'今日',exact:true}).waitFor();await page.waitForLoadState('networkidle');page.off('pageerror',listener);return{status:r.status(),url:page.url(),errors};}

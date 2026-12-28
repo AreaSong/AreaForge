@@ -1,0 +1,1 @@
+async page=>{await page.goto('http://127.0.0.1:43171/knowledge/resources?create=1');await page.getByRole('tab',{name:'HTTPS 外链',exact:true}).waitFor();return{snapshot:await page.getByRole('dialog').ariaSnapshot()};}

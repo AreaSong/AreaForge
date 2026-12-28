@@ -1,0 +1,120 @@
+{
+  "accounts": [
+    {
+      "id": "v13-full-20261006-empty"
+    },
+    {
+      "id": "v13-full-20261006-journey"
+    },
+    {
+      "id": "v13-full-20261006-longname"
+    },
+    {
+      "id": "v13-full-20261006-merge"
+    },
+    {
+      "id": "v13-full-20261006-templates"
+    }
+  ],
+  "workspaces": [
+    {
+      "id": "cmuwboikc005101n5f5n9wyq7",
+      "userId": "v13-full-20261006-empty",
+      "name": "单科空态验收",
+      "revision": 1
+    },
+    {
+      "id": "cmuwas8zh000501n5nyjrvanz",
+      "userId": "v13-full-20261006-journey",
+      "name": "本次自定义学习验收",
+      "revision": 19
+    },
+    {
+      "id": "cmuwbw5rr00006krtf2gsju7w",
+      "userId": "v13-full-20261006-merge",
+      "name": "重复集合边界合成夹具",
+      "revision": 1
+    },
+    {
+      "id": "cmuwayhhk001501n5egb55rix",
+      "userId": "v13-full-20261006-templates",
+      "name": "模板和分类验收",
+      "revision": 4
+    }
+  ],
+  "subjects": [
+    {
+      "workspaceId": "cmuwas8zh000501n5nyjrvanz",
+      "total": 5,
+      "archived": 0
+    },
+    {
+      "workspaceId": "cmuwbw5rr00006krtf2gsju7w",
+      "total": 52,
+      "archived": 0
+    },
+    {
+      "workspaceId": null,
+      "total": 1,
+      "archived": 0
+    },
+    {
+      "workspaceId": "cmuwboikc005101n5f5n9wyq7",
+      "total": 1,
+      "archived": 0
+    },
+    {
+      "workspaceId": "cmuwayhhk001501n5egb55rix",
+      "total": 8,
+      "archived": 0
+    }
+  ],
+  "sessions": [
+    {
+      "userId": "v13-full-20261006-templates",
+      "status": "COMPLETED",
+      "count": 2,
+      "minutes": 32
+    },
+    {
+      "userId": "v13-full-20261006-journey",
+      "status": "COMPLETED",
+      "count": 1,
+      "minutes": 2
+    }
+  ],
+  "review": [
+    {
+      "ownerUserId": "v13-full-20261006-journey",
+      "count": 1
+    }
+  ],
+  "evidence": [
+    {
+      "actorId": "v13-full-20261006-journey",
+      "entityId": "cmuwawif3000k01n5lkomjesi",
+      "action": "STUDY_SESSION_EVIDENCE_LINKED",
+      "count": 2
+    },
+    {
+      "actorId": "v13-full-20261006-templates",
+      "entityId": "cmuwb4c6r003001n5dvzv7a60",
+      "action": "SUBJECT_MERGE_UNDONE",
+      "count": 1
+    },
+    {
+      "actorId": "v13-full-20261006-templates",
+      "entityId": "cmuwbs9nc005601n5vbjda359",
+      "action": "STUDY_SESSION_EVIDENCE_LINKED",
+      "count": 1
+    }
+  ],
+  "schedules": [
+    {
+      "targetType": "NOTE",
+      "status": "ACTIVE",
+      "pausedReason": null,
+      "count": 1
+    }
+  ]
+}

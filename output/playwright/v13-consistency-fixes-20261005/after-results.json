@@ -1,0 +1,122 @@
+[
+  {
+    "id": "post_merge_note_undo",
+    "pass": true,
+    "listStatus": "BLOCKED",
+    "undoError": "SUBJECT_MERGE_UNDO_SCOPE_CHANGED",
+    "subjectsEqual": true
+  },
+  {
+    "id": "normal_task_cannot_become_legacy",
+    "pass": true,
+    "typeError": "LEGACY_TASK_TYPE_REQUIRES_EXISTING_LEGACY"
+  },
+  {
+    "id": "legacy_type_edit_and_upgrade",
+    "pass": true
+  },
+  {
+    "id": "deduplicated_evidence",
+    "pass": true,
+    "notes": 1,
+    "realWaitMilliseconds": 65209
+  },
+  {
+    "id": "today_archive_history",
+    "pass": true,
+    "todayBefore": {
+      "plannedTaskCount": 1,
+      "completedTaskCount": 0,
+      "deferredTaskCount": 0,
+      "effectiveMinutes": 1,
+      "totalMinutes": 1,
+      "effectiveSessionCount": 1,
+      "evidenceCount": 1,
+      "lowConversionCount": 0,
+      "reviewSubmitted": false,
+      "nextAction": "对照归档前后复盘统计",
+      "hourlyMinutes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ]
+    },
+    "todayAfter": {
+      "plannedTaskCount": 1,
+      "completedTaskCount": 0,
+      "deferredTaskCount": 0,
+      "effectiveMinutes": 1,
+      "totalMinutes": 1,
+      "effectiveSessionCount": 1,
+      "evidenceCount": 1,
+      "lowConversionCount": 0,
+      "reviewSubmitted": false,
+      "nextAction": "对照归档前后复盘统计",
+      "hourlyMinutes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "id": "archived_subject_history",
+    "pass": true,
+    "before": {
+      "minutes": 1,
+      "sessions": 1,
+      "evidence": 1
+    },
+    "after": {
+      "minutes": 1,
+      "sessions": 1,
+      "evidence": 1
+    }
+  },
+  {
+    "id": "restored_subject_history",
+    "pass": true
+  }
+]

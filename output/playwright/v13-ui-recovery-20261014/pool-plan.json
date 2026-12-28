@@ -1,0 +1,9 @@
+{
+  "action": "refresh",
+  "dryRun": true,
+  "slot": 1,
+  "port": 43171,
+  "reason": "refresh-selected",
+  "evicts": "areaforge-dev-test-1",
+  "sourceFingerprint": "sha256:19b7f14a16e1765333bd702e985fddf706eec2e85c45d7c1005e1f6513f61350"
+}

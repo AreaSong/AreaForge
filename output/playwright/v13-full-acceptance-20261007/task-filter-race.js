@@ -1,0 +1,7 @@
+async page=>{
+ await page.goto('http://127.0.0.1:43171/roadmap/allocation');const subject=page.getByRole('combobox',{name:'科目筛选',exact:true}),status=page.getByRole('combobox',{name:'状态筛选',exact:true});await subject.waitFor();
+ let release,captured;const held=new Promise(r=>release=r),ready=new Promise(r=>captured=r);let delayedUrl,finish,fulfillError;const done=new Promise(r=>finish=r);
+ await page.route('**/roadmap/allocation?**',async route=>{const u=new URL(route.request().url());if(!u.searchParams.get('subjectId')||u.searchParams.has('status'))return route.continue();const response=await route.fetch();delayedUrl=u.pathname+'?'+u.searchParams.toString();captured();await held;try{await route.fulfill({response});}catch(e){fulfillError=e.message;}finally{finish();}},{times:1});
+ await subject.selectOption({label:'计算机网络'});await ready;const statusEnabled=await status.isEnabled();await status.selectOption('done');await page.waitForURL(u=>u.searchParams.get('status')==='done');release();await done;await page.unroute('**/roadmap/allocation?**');
+ await page.getByRole('combobox',{name:'状态筛选',exact:true}).waitFor();const result={delayedUrl,fulfillError,statusEnabled,finalUrl:page.url(),subjectAfter:await subject.inputValue(),statusAfter:await status.inputValue(),expectedSubject:'计算机网络'};await page.reload();await subject.waitFor();return {...result,afterReloadSubject:await subject.inputValue(),chosenSubjectLost:!(new URL(page.url())).searchParams.has('subjectId')};
+}

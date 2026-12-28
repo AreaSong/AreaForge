@@ -1,0 +1,1 @@
+async page=>{await page.goto('http://127.0.0.1:43171/roadmap/stages');await page.getByRole('textbox',{name:'阶段名称',exact:true}).waitFor();return{snapshot:await page.locator('main').first().ariaSnapshot()};}

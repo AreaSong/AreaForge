@@ -1,0 +1,47 @@
+{
+  "checkins": [
+    {
+      "studyDate": "2026-10-06 16:00:00",
+      "completedMinimumAction": true,
+      "totalMinutes": 25,
+      "effectiveMinutes": 25,
+      "effectiveSessionCount": 1,
+      "taskCompletionRate": 1,
+      "reviewSubmitted": true
+    }
+  ],
+  "evidence": [
+    {
+      "entityId": "cmuxisfqh000k01o2v8tq68pw",
+      "type": "note",
+      "id": "cmuxjtcf2009a01o2jozabg8v"
+    },
+    {
+      "entityId": "cmuxisfqh000k01o2v8tq68pw",
+      "type": "note",
+      "id": "cmuxjtcib009d01o2n0ofqzvb"
+    }
+  ],
+  "inbox": [
+    {
+      "id": "cmuxjtgss009l01o2hbkiihqi",
+      "originType": "DAILY_REVIEW_MINIMUM",
+      "status": "OPEN",
+      "convertedTaskId": null,
+      "title": "用一个新案例检验观察与推断的区别。"
+    }
+  ],
+  "closeouts": [
+    {
+      "sessionId": "cmuxisfqh000k01o2v8tq68pw",
+      "revision": 1
+    }
+  ],
+  "stages": [
+    {
+      "id": "cmuxir57n000d01o2xmovj90d",
+      "name": "自定义研究阶段"
+    }
+  ],
+  "pass": true
+}

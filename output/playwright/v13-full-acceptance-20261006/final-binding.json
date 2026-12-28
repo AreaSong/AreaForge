@@ -1,0 +1,72 @@
+{
+  "at": "2026-10-06T07:37:09.776Z",
+  "head": "a0ea85c8dd4423bf6372de731bea523f720f8f2e",
+  "sourceFingerprint": "sha256:c6b1aebf9fdebb0df6cbcb6802ac6e63e88e6b8ffc608353f36fe2703c1df67b",
+  "sourceMatchesRuntime": true,
+  "latest": {
+    "slot": 1,
+    "container": "areaforge-dev-test-1",
+    "port": 43171,
+    "url": "http://127.0.0.1:43171",
+    "status": "running",
+    "note": "v1.3 independent full acceptance 20261006",
+    "generation": 1791267956750,
+    "commit": "a0ea85c8dd4423bf6372de731bea523f720f8f2e",
+    "sourceFingerprint": "sha256:c6b1aebf9fdebb0df6cbcb6802ac6e63e88e6b8ffc608353f36fe2703c1df67b",
+    "buildId": "sha256:08e268dbccd31283d68ca3fda7b074c25154d5d94e853174b7569b31ba9c8bea",
+    "fixtureId": null
+  },
+  "indexStatusChanged": [
+    "M  apps/web/components/action-center-today-density.test.ts",
+    "M  apps/web/components/action-center-today-support.tsx",
+    "A  apps/web/components/study-resource-category-select.test.ts",
+    "A  apps/web/components/study-resource-category-select.tsx",
+    "M  apps/web/components/study-resource-create-drawer.tsx",
+    "M  apps/web/components/study-resource-detail-client.tsx",
+    "M  apps/web/components/study-resource-detail-draft.test.ts",
+    "M  apps/web/components/study-resource-workbench-view.tsx",
+    "M  apps/web/components/use-link-resource-create.ts",
+    "M  apps/web/components/use-study-resource-upload-workflow.ts",
+    "A  apps/web/components/workspace-setup-section.test.ts",
+    "M  apps/web/components/workspace-setup-section.tsx",
+    "M  apps/web/lib/workspace/first-use.test.ts",
+    "M  apps/web/lib/workspace/first-use.ts",
+    "M  docs/guide/user-guide.md",
+    "M  docs/modules/dashboard.md",
+    "M  docs/modules/exam-workspace.md",
+    "M  tasks/active/0039-personal-dynamic-foundation.md",
+    "M  workflow/versions/v1.3-v2.0-platform-evolution.md"
+  ],
+  "browserAttempts": 80,
+  "browserReturnedResult": 66,
+  "browserToolErrors": 13,
+  "containerTimezone": "UTC",
+  "resources": [
+    "areaforge-dev-test-1 Up About an hour",
+    "areaforge-v13-local-20261005-db Up 19 hours",
+    "areaforge-v13-acceptance-20261005-db Exited (255) 25 hours ago",
+    "areaforge-dev-test-3 Exited (255) 40 hours ago",
+    "areaforge-preview-postgres-20261004 Exited (0) 2 days ago",
+    "areaforge-dev-test-2 Exited (255) 3 weeks ago",
+    "areaforge-postgres Exited (255) 40 hours ago"
+  ],
+  "safety": {
+    "productLogicChanged": false,
+    "gitWritesPerformed": false,
+    "productionTouched": false,
+    "uploadsWritten": false,
+    "databasesPreserved": true
+  },
+  "browserCleanup": {
+    "retained": "v13-full-20261006 (journey)",
+    "closed": [
+      "v13-full-templates",
+      "v13-full-empty",
+      "v13-full-merge",
+      "v13-full-filter",
+      "v13-full-filter-check"
+    ],
+    "databaseCleanup": false
+  },
+  "browserInterruptedWithoutResult": 1
+}

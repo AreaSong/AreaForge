@@ -1,0 +1,266 @@
+### Page
+- Page URL: http://127.0.0.1:43171/settings/exams
+- Page Title: 考试与科目 | AreaForge
+### Snapshot
+```yaml
+- generic [active] [ref=f1e1]:
+  - generic [ref=f1e19]:
+    - link "跳到主要内容" [ref=f1e20] [cursor=pointer]:
+      - /url: "#main-content"
+    - generic [ref=f1e21]:
+      - complementary "一级导航" [ref=f1e22]:
+        - generic [ref=f1e23]:
+          - generic [ref=f1e24]: AreaForge
+          - button "收起一级导航" [expanded] [ref=f1e27]
+        - navigation "主导航" [ref=f1e31]:
+          - link "开始学习" [ref=f1e32] [cursor=pointer]:
+            - /url: /focus
+          - link "今日" [ref=f1e37] [cursor=pointer]:
+            - /url: /today
+          - link "知识" [ref=f1e42] [cursor=pointer]:
+            - /url: /knowledge
+          - link "检验" [ref=f1e46] [cursor=pointer]:
+            - /url: /test/retests
+          - link "路线" [ref=f1e52] [cursor=pointer]:
+            - /url: /roadmap
+        - generic [ref=f1e58]:
+          - link "设置" [ref=f1e59] [cursor=pointer]:
+            - /url: /settings
+          - paragraph [ref=f1e64]: v13-2006-merge@example.test
+          - button "退出" [ref=f1e66]
+      - generic [ref=f1e71]:
+        - banner [ref=f1e72]:
+          - generic [ref=f1e73]:
+            - button "今日状态：可处理欠账 21 项" [ref=f1e76]:
+              - generic [ref=f1e79]: 今日状态
+              - generic [ref=f1e80]: 可处理欠账 21 项
+            - generic [ref=f1e82]:
+              - button "打开全局搜索" [ref=f1e83]
+              - generic [ref=f1e87] [cursor=pointer]:
+                - generic [ref=f1e88]:
+                  - generic "晚间复盘待收口，点击展开" [ref=f1e89]: 🌙 晚间复盘待收口
+                  - textbox "全局灵动岛搜索与命令输入框" [ref=f1e97]:
+                    - /placeholder: 搜索或输入命令…
+                  - link "去收口" [ref=f1e99]:
+                    - /url: /today
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - button "全局搜索"
+                          - button "督战全景 1":
+                            - generic: 督战全景
+                            - generic: "1"
+                          - button "专注心流"
+                          - button "晚间指引 !":
+                            - generic: 晚间指引
+                            - generic: "!"
+                        - generic:
+                          - generic:
+                            - option "打开今日行动 回到今天的下一行动与闭环 跳转" [selected]:
+                              - generic:
+                                - generic: 打开今日行动
+                                - generic: 回到今天的下一行动与闭环
+                              - generic: 跳转
+                            - option "开始学习 进入选科目并开始专注计时":
+                              - generic:
+                                - generic: 开始学习
+                                - generic: 进入选科目并开始专注计时
+                            - option "打开知识工作台 查看知识点、考纲、卡片、错题和复习":
+                              - generic:
+                                - generic: 打开知识工作台
+                                - generic: 查看知识点、考纲、卡片、错题和复习
+                            - option "打开检验工作台 进入专项复测和模拟考试":
+                              - generic:
+                                - generic: 打开检验工作台
+                                - generic: 进入专项复测和模拟考试
+                            - option "打开路线工作台 查看投入安排、阶段和周期复盘":
+                              - generic:
+                                - generic: 打开路线工作台
+                                - generic: 查看投入安排、阶段和周期复盘
+                            - option "打开设置 管理考试工作区、偏好、AI 和系统":
+                              - generic:
+                                - generic: 打开设置
+                                - generic: 管理考试工作区、偏好、AI 和系统
+                            - option "打开 AI 与隐私设置 查看 AI provider、开关和数据边界":
+                              - generic:
+                                - generic: 打开 AI 与隐私设置
+                                - generic: 查看 AI provider、开关和数据边界
+                            - option "打开确认中心 处理报告、建议和检验结果":
+                              - generic:
+                                - generic: 打开确认中心
+                                - generic: 处理报告、建议和检验结果
+                            - option "打开 AI 助手 基于当前页面内容生成建议或草稿":
+                              - generic:
+                                - generic: 打开 AI 助手
+                                - generic: 基于当前页面内容生成建议或草稿
+                            - option "打开恢复帮助 学习遇到阻力时查看最小恢复行动":
+                              - generic:
+                                - generic: 打开恢复帮助
+                                - generic: 学习遇到阻力时查看最小恢复行动
+                            - option "快捷创建 创建任务、考纲节点、卡片、错题或资料":
+                              - generic:
+                                - generic: 快捷创建
+                                - generic: 创建任务、考纲节点、卡片、错题或资料
+            - generic [ref=f1e104]:
+              - button "确认中心，当前没有待确认事项" [ref=f1e105]
+              - button "打开 AI 助手" [ref=f1e110]
+              - button "我学不下去了" [ref=f1e114]
+              - button "快捷创建" [ref=f1e117]
+        - generic [ref=f1e119]:
+          - navigation "面包屑" [ref=f1e120]:
+            - link "设置" [ref=f1e122] [cursor=pointer]:
+              - /url: /settings
+            - generic [ref=f1e123]: 考试与科目
+          - link "今日行动：返回当前学习闭环" [ref=f1e129] [cursor=pointer]:
+            - /url: /today
+            - generic [ref=f1e132]: 今日行动
+        - main [ref=f1e135]:
+          - generic [ref=f1e138]:
+            - generic [ref=f1e139]:
+              - generic [ref=f1e140]:
+                - paragraph [ref=f1e141]: 设置 / 考试与科目
+                - heading "考试与科目" [level=1] [ref=f1e142]
+                - generic [ref=f1e143]: 管理当前考试目标、科目归属和可切换的工作区。
+                - generic [ref=f1e145]:
+                  - generic [ref=f1e146]: 当前：本轮合并界面验证
+                  - generic [ref=f1e147]: 2 个科目
+              - link "新建工作区" [ref=f1e149] [cursor=pointer]:
+                - /url: /settings/exams?setup=1
+            - generic [ref=f1e150]:
+              - complementary [ref=f1e151]:
+                - generic [ref=f1e152]:
+                  - generic [ref=f1e153]:
+                    - generic [ref=f1e154]:
+                      - generic [ref=f1e155]: 当前工作区
+                      - generic [ref=f1e156]: 生效中
+                    - heading "本轮合并界面验证" [level=3] [ref=f1e157]
+                  - generic [ref=f1e159]:
+                    - generic [ref=f1e160]:
+                      - generic [ref=f1e161]: 目标考试日
+                      - generic [ref=f1e162]: 未设置
+                    - generic [ref=f1e163]:
+                      - generic [ref=f1e164]: 使用中科目
+                      - generic [ref=f1e165]: 2 个
+                - generic [ref=f1e166]:
+                  - generic [ref=f1e168]:
+                    - heading "其他工作区" [level=3] [ref=f1e169]
+                    - generic [ref=f1e170]: 1 个
+                  - list [ref=f1e172]:
+                    - listitem [ref=f1e173]:
+                      - generic [ref=f1e174]: 本轮合并界面验证
+                      - generic [ref=f1e175]: 使用中
+              - main [ref=f1e176]:
+                - generic [ref=f1e177]:
+                  - generic [ref=f1e179]:
+                    - heading "当前考试目标" [level=2] [ref=f1e181]
+                    - generic [ref=f1e182]: 调整名称、目标日期和当前阶段摘要。
+                  - generic [ref=f1e183]:
+                    - generic [ref=f1e184]:
+                      - text: 名称
+                      - textbox "名称" [ref=f1e185]: 本轮合并界面验证
+                    - generic [ref=f1e186]:
+                      - text: 目标考试日
+                      - textbox "目标考试日" [ref=f1e187]
+                  - generic [ref=f1e188]:
+                    - text: 阶段摘要
+                    - textbox "阶段摘要" [ref=f1e189]
+                  - button "保存考试目标" [ref=f1e191]
+                - region [ref=f1e196]:
+                  - generic [ref=f1e197]:
+                    - generic [ref=f1e198]:
+                      - heading "科目与分组" [level=2] [ref=f1e199]
+                      - paragraph [ref=f1e200]: 管理学习内容的归属。归档会保留历史记录，并暂停相关复习排期。
+                    - generic [ref=f1e201]: 2 个使用中
+                  - generic [ref=f1e202]:
+                    - generic [ref=f1e203]:
+                      - generic [ref=f1e205]:
+                        - paragraph [ref=f1e206]: 数学
+                        - paragraph [ref=f1e207]: 未分组
+                      - generic [ref=f1e208]:
+                        - button "数学上移" [disabled] [ref=f1e209]
+                        - button "数学下移" [ref=f1e212]
+                        - button "编辑数学" [ref=f1e215]
+                        - button "归档数学" [ref=f1e219]
+                    - generic [ref=f1e223]:
+                      - generic [ref=f1e225]:
+                        - paragraph [ref=f1e226]: 数学
+                        - paragraph [ref=f1e227]: 未分组
+                      - generic [ref=f1e228]:
+                        - button "数学 上移" [ref=f1e229]
+                        - button "数学 下移" [disabled] [ref=f1e232]
+                        - button "编辑 数学" [ref=f1e235]
+                        - button "归档 数学" [ref=f1e239]
+                  - region [ref=f1e243]:
+                    - generic [ref=f1e244]:
+                      - generic [ref=f1e245]:
+                        - heading "重复科目检查" [level=3] [ref=f1e246]
+                        - paragraph [ref=f1e247]: 只按相同名称、等价内部标识或旧版编码识别；这里只做影响预览，不会自动迁移或删除记录。
+                      - generic [ref=f1e248]: 1 组待检查
+                    - generic [ref=f1e250]:
+                      - generic [ref=f1e254]:
+                        - paragraph [ref=f1e255]: 数学 / 数学
+                        - paragraph [ref=f1e256]: 规范化名称相同。建议保留“数学”。
+                      - generic [ref=f1e257]:
+                        - generic [ref=f1e258]:
+                          - generic [ref=f1e259]:
+                            - generic [ref=f1e260]: 数学
+                            - generic [ref=f1e261]: 23 条引用
+                          - paragraph [ref=f1e262]: math-main
+                          - paragraph [ref=f1e263]: 任务 20、主知识点 2、关联知识点 1
+                        - generic [ref=f1e264]:
+                          - generic [ref=f1e265]:
+                            - generic [ref=f1e266]: 数学
+                            - generic [ref=f1e267]: 15 条引用
+                          - paragraph [ref=f1e268]: math-old
+                          - paragraph [ref=f1e269]: 任务 1、学习记录 1、考纲节点 1、笔记 1、错题 1、模拟成绩 1、计划里程碑 1、计划收件箱 2、学习资料 1、主知识点 1、关联知识点 2、知识分组 1、学习安排 1
+                      - generic [ref=f1e270]:
+                        - paragraph [ref=f1e271]: 阻断冲突：考纲键 0 处、同场模拟成绩 0 处、 模拟补救来源键 0 处、无效来源快照 0 项。
+                        - paragraph [ref=f1e272]: 可安全处理：知识点重复关联 1 处会确定性去重。
+                        - paragraph [ref=f1e273]: 来源科目作为主科目的知识点 1 个，需要显式迁移到保留科目。
+                        - paragraph [ref=f1e274]: 模拟补救来源 1 项会同步重建来源键和快照。
+                      - group [ref=f1e275]:
+                        - generic "核对关联明细（本人及共享考纲 38 条）" [ref=f1e276] [cursor=pointer]
+                      - paragraph [ref=f1e281]: 自动应用已关闭。真实转换会迁移全部引用并软归档来源科目，不做物理删除。
+                      - generic [ref=f1e282]:
+                        - paragraph [ref=f1e283]: 当前预览可进入显式确认。
+                        - button "合并到“数学”" [ref=f1e284]
+                  - generic [ref=f1e285]:
+                    - generic [ref=f1e286]:
+                      - text: 新科目名称
+                      - textbox "新科目名称" [ref=f1e287]:
+                        - /placeholder: 例如：线性代数
+                    - generic [ref=f1e288]:
+                      - text: 分组
+                      - combobox "分组" [ref=f1e289]:
+                        - option "不分组" [selected]
+                    - button "添加科目" [disabled] [ref=f1e290]
+                    - group "科目颜色" [ref=f1e292]:
+                      - 'button "选择颜色 #35d7c5" [pressed] [ref=f1e293]'
+                      - 'button "选择颜色 #22c55e" [ref=f1e296]'
+                      - 'button "选择颜色 #f59e0b" [ref=f1e297]'
+                      - 'button "选择颜色 #3b82f6" [ref=f1e298]'
+                      - 'button "选择颜色 #ef4444" [ref=f1e299]'
+                      - 'button "选择颜色 #a78bfa" [ref=f1e300]'
+                    - group [ref=f1e301]:
+                      - generic "高级选项" [ref=f1e302] [cursor=pointer]
+                  - group [ref=f1e305]:
+                    - generic "管理分组（0）" [ref=f1e306] [cursor=pointer]
+        - contentinfo [ref=f1e307]:
+          - generic [ref=f1e308]:
+            - generic [ref=f1e309]:
+              - button "本机：Mac" [ref=f1e310]:
+                - generic [ref=f1e313]: 本机 · Mac
+              - link "返回刚才的页面：今日" [ref=f1e314] [cursor=pointer]:
+                - /url: /today
+                - generic [ref=f1e317]: 刚才：今日
+            - generic "后台窗口"
+            - generic [ref=f1e318]:
+              - button "查看状态提醒，共 2 条" [ref=f1e319]:
+                - generic [ref=f1e322]: "2"
+              - button "同步状态：已同步" [ref=f1e323]:
+                - generic [ref=f1e328]: 已同步
+  - alert [ref=f1e18]
+```
+

@@ -1,0 +1,52 @@
+{
+  "workspace": [
+    {
+      "id": "cmuxin428000501o2ev3gma7v",
+      "name": "本次自定义学习验收",
+      "targetExamDate": "2027-12-17 16:00:00",
+      "revision": 17
+    }
+  ],
+  "tasks": [
+    {
+      "id": "cmuxis9yu000f01o2mwvnjwps",
+      "title": "从证据区分观察与推断",
+      "status": "DONE",
+      "actualMinutes": 25,
+      "subjectId": "cmuxin43j000901o24sj842a3"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "cmuxisfqh000k01o2v8tq68pw",
+      "taskId": "cmuxis9yu000f01o2mwvnjwps",
+      "subjectId": "cmuxin43j000901o24sj842a3",
+      "status": "COMPLETED",
+      "startedAt": "2026-10-07 03:00:23.841",
+      "endedAt": "2026-10-07 03:26:08.669",
+      "effectiveMinutes": 25,
+      "isEffective": true,
+      "accumulatedPauseSeconds": 1
+    }
+  ],
+  "notes": [
+    {
+      "id": "cmuxjtcf2009a01o2jozabg8v",
+      "title": "观察与推断的区别",
+      "taskId": "cmuxis9yu000f01o2mwvnjwps",
+      "subjectId": "cmuxin43j000901o24sj842a3"
+    },
+    {
+      "id": "cmuxjtcib009d01o2n0ofqzvb",
+      "title": "如何设计可反驳预测",
+      "taskId": "cmuxis9yu000f01o2mwvnjwps",
+      "subjectId": "cmuxin43j000901o24sj842a3"
+    }
+  ],
+  "reviews": [
+    {
+      "id": "cmuxjtgsa009k01o2q6gezewq",
+      "reviewDate": "2026-10-06 16:00:00"
+    }
+  ]
+}

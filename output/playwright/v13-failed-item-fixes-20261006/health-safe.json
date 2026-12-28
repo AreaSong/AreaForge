@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "service": "AreaForge",
+  "version": "1.2.0",
+  "runtimeIdentity": {
+    "schemaVersion": 1,
+    "status": "verified",
+    "appVersion": "1.2.0",
+    "gitCommit": "3df1cdd6acb5c017623c2e41388c28e54a8b6db3",
+    "sourceFingerprintSchema": "ux-source-v2",
+    "productExperienceSourceHash": "sha256:abd46d3d9ae6767c8a450fc1575920b0897aa09853203f7989f270219efd88d0",
+    "buildId": "sha256:ef26239e27ca696f6e80df218591cf64ab1294729811ecae541bb5e4c8733f82",
+    "runtimeMode": "production-build",
+    "identityHash": "sha256:3a7076199d867f65d2be1315311e6101fa507ca6fdbfd357e6419269a5e07196",
+    "observedAt": "2026-10-06T14:23:49.662Z",
+    "reasonCode": "NONE"
+  }
+}

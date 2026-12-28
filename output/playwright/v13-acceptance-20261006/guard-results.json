@@ -1,0 +1,22 @@
+[
+  {
+    "marker": null,
+    "status": 1,
+    "before": {
+      "users": 1
+    },
+    "after": {
+      "users": 1
+    }
+  },
+  {
+    "marker": "wrong-owner-marker",
+    "status": 1,
+    "before": {
+      "users": 1
+    },
+    "after": {
+      "users": 1
+    }
+  }
+]

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useOptimistic, useState, useTransition } from "react";
+import { useCallback, useLayoutEffect, useOptimistic, useRef, useState, useTransition } from "react";
 
 type FilterRecord = Record<string, string>;
 
@@ -29,15 +29,19 @@ export function useUrlSyncedFilters<Filters extends FilterRecord>(input: {
     canonicalFilters,
     mergeUrlSyncedFilters,
   );
-  const [, startTransition] = useTransition();
+  const [pending, startTransition] = useTransition();
+  const latestIntent = useRef(filters);
+  useLayoutEffect(() => { latestIntent.current = filters; }, [filters]);
 
   const commit = useCallback((patch: Partial<Filters>) => {
-    const next = mergeUrlSyncedFilters(filters, patch);
+    // 同一渲染内也可能连续提交；不能等下一次乐观渲染才累积条件。
+    const next = mergeUrlSyncedFilters(latestIntent.current, patch);
+    latestIntent.current = next;
     startTransition(() => {
       applyOptimisticPatch(patch);
       input.onCommit(next);
     });
-  }, [applyOptimisticPatch, filters, input, startTransition]);
+  }, [applyOptimisticPatch, input, startTransition]);
 
-  return { filters, commit };
+  return { filters, commit, pending };
 }

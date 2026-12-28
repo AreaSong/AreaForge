@@ -1,0 +1,376 @@
+{
+  "schemaVersion": "v13-subject-merge-runtime-selftest-v1",
+  "status": "pass",
+  "checks": [
+    {
+      "id": "isolated_database_guard",
+      "status": "pass",
+      "details": {
+        "database": "areaforge_test_v13subjectmerge_20261005_2006"
+      }
+    },
+    {
+      "id": "complete_merge_and_exact_undo",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "active_session_blocks",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "ownership_and_stale_snapshot",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "previewed_unique_conflicts",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "merge_transaction_rollback",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "undo_scope_drift",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "undo_unique_conflict_rollback",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "undo_expiry",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "corrupt_audit_visibility",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "scope_hash_integrity",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "personal_task_before_merge",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "personal_merge_before_task",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "member_task_before_merge",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "member_merge_before_task",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "session_before_merge",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "merge_before_session",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "session_before_undo",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "undo_before_session",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "same_key_concurrent_merge",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "different_key_concurrent_merge",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "current_stage_outside_history_limit",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "undo_relation_new_note_task",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "undo_relation_new_completed_session_task",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "undo_relation_task_primary_node",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "undo_relation_session_primary_node",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "undo_relation_note_primary_node",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "undo_relation_mistake_primary_node",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "undo_relation_syllabus_parent",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "undo_relation_task_related_node",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "undo_relation_note_related_node",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "undo_relation_inbox_primary_node",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "undo_relation_inbox_related_node",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "undo_relation_loss_node",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "undo_relation_loss_mistake",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "undo_relation_task_milestone",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "undo_relation_inbox_milestone",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "undo_relation_review_note",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "undo_relation_review_mistake",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "undo_relation_review_resource",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "undo_relation_review_syllabusNode",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "undo_relation_evidence_note",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "undo_relation_evidence_mistake",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "undo_relation_archived_evidence_note",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "undo_relation_archived_evidence_mistake",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "undo_related_only_knowledge",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "undo_keeps_other_knowledge_subject",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "undo_allows_unrelated_edits_and_weak_links",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "undo_rejects_cross_source_relation",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "note_before_undo",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    },
+    {
+      "id": "undo_before_note",
+      "status": "pass",
+      "details": {
+        "verified": true
+      }
+    }
+  ],
+  "doesNotProve": [
+    "production migration or production data safety",
+    "browser experience",
+    "signed Release readiness",
+    "v1.3 release or production completion"
+  ],
+  "safetyFacts": {
+    "isolatedDatabaseRequired": true,
+    "productionWriteAttempted": false,
+    "physicalDeleteAttempted": true,
+    "physicalDeleteScope": "owned disposable fixture reset and deduplicated knowledge links only",
+    "serverCommandAttempted": false
+  }
+}

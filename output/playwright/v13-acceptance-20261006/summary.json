@@ -1,0 +1,18 @@
+{
+  "completeBrowserRecords": 34,
+  "recordsWithInjectedOrObservedProductFailures": [
+    "legacy-confirm.js",
+    "unknown-resource.js",
+    "chart-ui.js"
+  ],
+  "layoutCases": 24,
+  "browserScriptErrors": 7,
+  "runtimeChecks": 51,
+  "fullCheckNodeTests": 1417,
+  "fullCheckNodeFailures": 0,
+  "fullCheckNodeSkipped": 0,
+  "extraChartRegressionPass": 0,
+  "extraChartRegressionFail": 1,
+  "newMigrationDatabases": 2,
+  "migrationsPerDatabase": 55
+}

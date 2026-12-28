@@ -1,0 +1,112 @@
+[
+  [
+    {
+      "actor": "v13-current-emptyreview",
+      "workspaces": 1,
+      "subjects": 1,
+      "tasks": 0,
+      "reviews": 1,
+      "notes": 0
+    },
+    {
+      "actor": "v13-current-journey",
+      "workspaces": 1,
+      "subjects": 4,
+      "tasks": 1,
+      "reviews": 1,
+      "notes": 2
+    },
+    {
+      "actor": "v13-current-longname",
+      "workspaces": 0,
+      "subjects": 0,
+      "tasks": 0,
+      "reviews": 0,
+      "notes": 0
+    },
+    {
+      "actor": "v13-current-templates",
+      "workspaces": 1,
+      "subjects": 8,
+      "tasks": 30,
+      "reviews": 0,
+      "notes": 3
+    }
+  ],
+  [
+    {
+      "id": "cmuuu5wf0000k01lidhhe432m",
+      "userId": "v13-current-journey",
+      "status": "COMPLETED",
+      "effectiveMinutes": 26,
+      "isEffective": true,
+      "startedAt": "2026-10-05 05:55:29.241",
+      "endedAt": "2026-10-05 06:25:53.186",
+      "taskId": "cmuuu340a000f01li4orw75iu",
+      "subjectId": "cmuutsyyz000901lilc07u5tu",
+      "producedNote": false,
+      "producedMistake": false
+    },
+    {
+      "id": "cmuuwf0vk001201p9trsvz8rt",
+      "userId": "v13-current-journey",
+      "status": "COMPLETED",
+      "effectiveMinutes": 1,
+      "isEffective": true,
+      "startedAt": "2026-10-05 06:58:34.108",
+      "endedAt": "2026-10-05 06:59:42.899",
+      "taskId": null,
+      "subjectId": "cmuutsyyz000901lilc07u5tu",
+      "producedNote": true,
+      "producedMistake": false
+    }
+  ],
+  [
+    {
+      "id": "cmuuu340a000f01li4orw75iu",
+      "title": "从证据区分观察与推断",
+      "status": "DONE",
+      "actualMinutes": 26,
+      "subject": "科学推理"
+    }
+  ],
+  [
+    {
+      "ownerUserId": "v13-current-emptyreview",
+      "reviewDate": "2026-10-04 16:00:00",
+      "count": 1
+    },
+    {
+      "ownerUserId": "v13-current-journey",
+      "reviewDate": "2026-10-04 16:00:00",
+      "count": 1
+    }
+  ],
+  [
+    {
+      "ownerUserId": "v13-current-journey",
+      "originType": "DAILY_REVIEW_MINIMUM",
+      "count": 1
+    }
+  ],
+  [
+    {
+      "completed_migrations": 55
+    }
+  ],
+  [
+    {
+      "active_sessions": 0
+    }
+  ],
+  [
+    {
+      "action": "SUBJECT_MERGE_CONFIRMED",
+      "count": 1
+    },
+    {
+      "action": "SUBJECT_MERGE_UNDONE",
+      "count": 1
+    }
+  ]
+]

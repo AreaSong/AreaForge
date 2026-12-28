@@ -1,0 +1,17 @@
+{
+  "withdrawn": {
+    "id": "post_merge_completed_session_undo",
+    "reason": "Original assertion assumed historical session must always match current task subject; current exact-undo contract and task edit behavior do not require that.",
+    "rawEvidencePreserved": true
+  },
+  "confirmedFindingGroups": 7,
+  "acceptance": "FAIL",
+  "claimScope": "local runtime/browser; explicit coverage gaps",
+  "productionTouched": false,
+  "productLogicModified": false,
+  "counts": {
+    "calls": 43,
+    "result": 33,
+    "errors": 10
+  }
+}

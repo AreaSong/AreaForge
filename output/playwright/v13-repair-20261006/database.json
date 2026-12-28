@@ -1,0 +1,44 @@
+{
+  "pass": true,
+  "at": "2026-10-06T05:48:14.204Z",
+  "database": "areaforge_test_v13journey_20261006_acceptance",
+  "groups": [
+    {
+      "actor": "v13-20261006-empty",
+      "workspace": "cmuw90j1i000d01o4av9aekoe",
+      "id": "cmuw90j1q000e01o4qjxkxfo8",
+      "name": "408",
+      "stableKey": "408",
+      "subject": "v13-repair-empty-legacy",
+      "legacyCode": "COMPUTER_ORGANIZATION",
+      "groupId": "cmuw90j1q000e01o4qjxkxfo8"
+    },
+    {
+      "actor": "v13-20261006-merge",
+      "workspace": "cmuw90k4n000h01o4zb1e062g",
+      "id": "cmuw90k4z000i01o4q189iqf4",
+      "name": "手动命名的计算研究",
+      "stableKey": "408",
+      "subject": "v13-repair-merge-legacy",
+      "legacyCode": "OPERATING_SYSTEM",
+      "groupId": "cmuw90k4z000i01o4q189iqf4"
+    }
+  ],
+  "facts": {
+    "tasks": 1,
+    "sessions": 1,
+    "notes": 2,
+    "attachments": 0,
+    "migrations": 55
+  },
+  "resources": [
+    {
+      "title": "分类恢复修复验证",
+      "category": "SUMMARY"
+    },
+    {
+      "title": "创建草稿恢复复验",
+      "category": "COURSE"
+    }
+  ]
+}

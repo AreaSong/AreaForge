@@ -1,0 +1,34 @@
+{
+  "latest": {
+    "slot": 1,
+    "container": "areaforge-dev-test-1",
+    "port": 43171,
+    "url": "http://127.0.0.1:43171",
+    "status": "running",
+    "note": "v1.3 three findings and pending recovery repaired 20261006",
+    "generation": 1791264798400,
+    "commit": "a0ea85c8dd4423bf6372de731bea523f720f8f2e",
+    "sourceFingerprint": "sha256:c6b1aebf9fdebb0df6cbcb6802ac6e63e88e6b8ffc608353f36fe2703c1df67b",
+    "buildId": "sha256:7fbcd9ad08c87ea6acb873a890e112639b919ad81db07efe300ddff1e4fec943",
+    "fixtureId": null
+  },
+  "source": "sha256:c6b1aebf9fdebb0df6cbcb6802ac6e63e88e6b8ffc608353f36fe2703c1df67b",
+  "health": {
+    "ok": true,
+    "service": "AreaForge",
+    "version": "1.2.0",
+    "runtimeIdentity": {
+      "schemaVersion": 1,
+      "status": "verified",
+      "appVersion": "1.2.0",
+      "gitCommit": "a0ea85c8dd4423bf6372de731bea523f720f8f2e",
+      "sourceFingerprintSchema": "ux-source-v2",
+      "productExperienceSourceHash": "sha256:c6b1aebf9fdebb0df6cbcb6802ac6e63e88e6b8ffc608353f36fe2703c1df67b",
+      "buildId": "sha256:7fbcd9ad08c87ea6acb873a890e112639b919ad81db07efe300ddff1e4fec943",
+      "runtimeMode": "production-build",
+      "identityHash": "sha256:4ebe336b4f151f0c4f482257f8bd67881b4833bd0d83d98d523307513cd99632",
+      "observedAt": "2026-10-06T05:36:44.901Z",
+      "reasonCode": "NONE"
+    }
+  }
+}

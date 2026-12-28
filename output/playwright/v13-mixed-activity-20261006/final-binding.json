@@ -1,0 +1,33 @@
+{
+  "checkedAt": "2026-10-06T02:22:06.885Z",
+  "head": "a0ea85c8dd4423bf6372de731bea523f720f8f2e",
+  "sourceFingerprint": "sha256:bffe399c2d9da35177e2845f5ed79084d0327a1044519d614048125738f0b3c6",
+  "latest": {
+    "slot": 1,
+    "container": "areaforge-dev-test-1",
+    "port": 43171,
+    "url": "http://127.0.0.1:43171",
+    "status": "running",
+    "note": "v1.3 mixed activity statistics 20261006",
+    "generation": 1791252975200,
+    "commit": "a0ea85c8dd4423bf6372de731bea523f720f8f2e",
+    "sourceFingerprint": "sha256:bffe399c2d9da35177e2845f5ed79084d0327a1044519d614048125738f0b3c6",
+    "buildId": "sha256:53bae16db574bd680f73d00c816b4318b4f72ee645667cb06ad59f816bec5173",
+    "fixtureId": null
+  },
+  "healthStatus": 200,
+  "runtime": {
+    "schemaVersion": 1,
+    "status": "verified",
+    "appVersion": "1.2.0",
+    "gitCommit": "a0ea85c8dd4423bf6372de731bea523f720f8f2e",
+    "sourceFingerprintSchema": "ux-source-v2",
+    "productExperienceSourceHash": "sha256:bffe399c2d9da35177e2845f5ed79084d0327a1044519d614048125738f0b3c6",
+    "buildId": "sha256:53bae16db574bd680f73d00c816b4318b4f72ee645667cb06ad59f816bec5173",
+    "runtimeMode": "production-build",
+    "identityHash": "sha256:3aedef70645baedaf2795285442307cea48cb4b4ee855a19cf71c13baf288738",
+    "observedAt": "2026-10-06T02:22:06.817Z",
+    "reasonCode": "NONE"
+  },
+  "matches": true
+}

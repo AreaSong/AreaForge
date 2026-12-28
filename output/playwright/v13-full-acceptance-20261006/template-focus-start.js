@@ -1,0 +1,1 @@
+async page=>{await page.getByRole('combobox',{name:'科目',exact:true}).selectOption({label:'计算机网络'});await page.getByRole('button',{name:'开始【计算机网络】专注',exact:true}).click();await page.getByRole('button',{name:'暂停 Space',exact:true}).waitFor();return{startedAt:new Date().toISOString(),ui:await page.locator('main').innerText()};}

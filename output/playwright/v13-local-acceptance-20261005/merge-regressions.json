@@ -1,0 +1,25 @@
+[
+  {
+    "id": "post_merge_completed_session_undo",
+    "pass": false,
+    "undoError": null,
+    "realWaitMilliseconds": 65273,
+    "taskSubjectId": "cmuuu9iow000390rtw3471wtk",
+    "sessionSubjectId": "cmuuu9io8000290rtfbb5tnpw",
+    "sessionStatus": "COMPLETED",
+    "taskId": "cmuuu9iu0000790rts87yzqd8"
+  },
+  {
+    "id": "mapping_hash_integrity",
+    "pass": false,
+    "listedStatus": "AVAILABLE",
+    "undoError": null,
+    "originalScopeHash": "sha256:78a0e06df3f9377dc5c17ea69f3c7595d80ad2a4007c7c4ffdadafafe17e770a",
+    "modifiedScopeHash": "sha256:78a0e06df3f9377dc5c17ea69f3c7595d80ad2a4007c7c4ffdadafafe17e770a",
+    "originalTaskMappingCount": 1,
+    "modifiedTaskMappingCount": 0,
+    "sourceArchived": false,
+    "taskStillTarget": true,
+    "evidenceClass": "isolated database corruption fixture; no browser attack path"
+  }
+]

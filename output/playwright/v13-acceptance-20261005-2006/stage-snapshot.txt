@@ -1,0 +1,165 @@
+### Page
+- Page URL: http://127.0.0.1:43171/roadmap/stages
+- Page Title: 阶段 | AreaForge
+### Snapshot
+```yaml
+- generic [active] [ref=f10e1]:
+  - generic [ref=f10e19]:
+    - link "跳到主要内容" [ref=f10e20] [cursor=pointer]:
+      - /url: "#main-content"
+    - generic [ref=f10e22]:
+      - banner [ref=f10e23]:
+        - generic [ref=f10e24]:
+          - generic [ref=f10e25]:
+            - generic [ref=f10e26]: AreaForge
+            - button "今日状态：阶段进行中" [ref=f10e30]:
+              - generic [ref=f10e32]: 今日状态
+              - generic: 阶段进行中
+          - generic [ref=f10e34]:
+            - button "打开全局搜索" [ref=f10e35]
+            - generic [ref=f10e39] [cursor=pointer]:
+              - generic [ref=f10e41]:
+                - textbox "全局灵动岛搜索与命令输入框" [ref=f10e45]:
+                  - /placeholder: 搜索或输入命令… ⌘K
+                - generic [ref=f10e46]: K
+              - generic:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - button "全局搜索"
+                        - button "督战全景"
+                        - button "专注心流"
+                        - button "晚间指引"
+                      - generic:
+                        - generic:
+                          - option "打开今日行动 跳转" [selected]:
+                            - generic: 打开今日行动
+                            - generic: 跳转
+                          - option "开始学习"
+                          - option "打开知识工作台"
+                          - option "打开检验工作台"
+                          - option "打开路线工作台"
+                          - option "打开设置"
+                          - option "打开 AI 与隐私设置"
+                          - option "打开确认中心"
+                          - option "打开 AI 助手"
+                          - option "打开恢复帮助"
+                          - option "快捷创建"
+          - generic [ref=f10e49]:
+            - button "确认中心，2 项待确认" [ref=f10e50]:
+              - generic [ref=f10e55]: "2"
+            - button "打开 AI 助手" [ref=f10e56]
+            - button "我学不下去了" [ref=f10e60]
+            - button "快捷创建" [ref=f10e63]
+      - navigation "路线子导航" [ref=f10e65]:
+        - generic [ref=f10e66]:
+          - link "路线总览" [ref=f10e67] [cursor=pointer]:
+            - /url: /roadmap
+          - link "投入安排" [ref=f10e68] [cursor=pointer]:
+            - /url: /roadmap/allocation
+          - link "阶段" [ref=f10e69] [cursor=pointer]:
+            - /url: /roadmap/stages
+          - link "周期复盘" [ref=f10e70] [cursor=pointer]:
+            - /url: /roadmap/reviews
+      - generic [ref=f10e71]:
+        - navigation "面包屑" [ref=f10e72]:
+          - link "路线" [ref=f10e74] [cursor=pointer]:
+            - /url: /roadmap
+          - generic [ref=f10e75]: 阶段
+        - generic [ref=f10e80]:
+          - link "新建里程碑：为长期计划建立可观察节点" [ref=f10e81] [cursor=pointer]:
+            - /url: /roadmap/stages?createMilestone=1
+            - generic [ref=f10e84]: 新建里程碑
+          - link "阶段趋势：查看风险和投入变化" [ref=f10e85] [cursor=pointer]:
+            - /url: /roadmap/stages/trend
+            - generic [ref=f10e88]: 阶段趋势
+      - main [ref=f10e91]:
+        - generic [ref=f10e92]:
+          - generic [ref=f10e94]:
+            - paragraph [ref=f10e95]: 阶段
+            - heading "阶段总览" [level=1] [ref=f10e96]
+            - generic [ref=f10e97]: 区分当前生效计划、待确认建议和已经处理的结果，持续跟踪下一周期。
+            - generic [ref=f10e98]: 当前计划生效中
+          - generic [ref=f10e100]:
+            - generic [ref=f10e101]:
+              - paragraph [ref=f10e102]: 当前唯一下一行动
+              - heading "查看周期趋势" [level=2] [ref=f10e103]
+              - paragraph [ref=f10e104]: 当前没有待确认建议或进行中里程碑，先用趋势判断是否需要调整。
+            - link "查看周期趋势" [ref=f10e105] [cursor=pointer]:
+              - /url: /roadmap/stages/trend?window=7
+          - generic [ref=f10e108]:
+            - generic [ref=f10e109]:
+              - generic [ref=f10e110]:
+                - heading "当前生效计划" [level=2] [ref=f10e112]
+                - generic [ref=f10e113]: 这是阶段源事实；待确认建议只有在你确认后才会更新这里。
+              - button "生成调整建议" [ref=f10e116]
+            - generic [ref=f10e117]:
+              - generic [ref=f10e118]:
+                - paragraph [ref=f10e119]: 自定义研究阶段
+                - paragraph [ref=f10e120]: 以知识证据验证语言学与科学推理
+              - generic [ref=f10e121]:
+                - generic [ref=f10e122]:
+                  - paragraph [ref=f10e123]: 剩余时间
+                  - paragraph [ref=f10e128]: 31 天
+                - generic [ref=f10e129]:
+                  - paragraph [ref=f10e130]: 进行中里程碑
+                  - paragraph [ref=f10e133]: 0 项
+                - generic [ref=f10e134]:
+                  - paragraph [ref=f10e135]: 阶段周期
+                  - paragraph [ref=f10e140]: 10/5 - 11/5
+          - region [ref=f10e141]:
+            - generic [ref=f10e143]:
+              - generic [ref=f10e144]:
+                - heading "里程碑" [level=2] [ref=f10e145]
+                - generic [ref=f10e146]: 0 项进行中
+              - generic [ref=f10e147]: 用关键日期把当前阶段拆成可检查的小目标。
+            - generic [ref=f10e148]: 当前阶段还没有里程碑。
+            - generic [ref=f10e149]:
+              - generic [ref=f10e150]:
+                - generic [ref=f10e151]: 标题
+                - textbox "标题" [ref=f10e153]:
+                  - /placeholder: 例如：完成高数基础复习
+              - generic [ref=f10e154]:
+                - generic [ref=f10e155]: 目标日期
+                - textbox "目标日期" [ref=f10e157]
+              - group [ref=f10e158]:
+                - generic "高级选项" [ref=f10e159] [cursor=pointer]
+              - button "创建里程碑" [ref=f10e161]
+          - generic [ref=f10e162]:
+            - generic [ref=f10e164]:
+              - heading "继续判断阶段状态" [level=2] [ref=f10e166]
+              - generic [ref=f10e167]: 趋势和报告提供证据，模拟考试提供结构化失分；它们不会自动改写当前计划。
+            - navigation "阶段相关入口" [ref=f10e168]:
+              - link "模拟与失分" [ref=f10e169] [cursor=pointer]:
+                - /url: /test/simulations
+              - link "学习趋势" [ref=f10e178] [cursor=pointer]:
+                - /url: /roadmap/stages/trend?window=7
+              - link "周期复盘" [ref=f10e186] [cursor=pointer]:
+                - /url: /roadmap/reviews
+      - contentinfo [ref=f10e195]:
+        - generic [ref=f10e196]:
+          - generic [ref=f10e197]:
+            - button "本机：Mac" [ref=f10e198]:
+              - generic [ref=f10e201]: 本机 · Mac
+            - link "返回刚才的页面：考试与科目" [ref=f10e202] [cursor=pointer]:
+              - /url: /settings/exams?setup=1
+          - generic "后台窗口"
+          - button "同步状态：已同步" [ref=f10e206]:
+            - generic [ref=f10e211]: 已同步
+      - navigation "移动导航" [ref=f10e212]:
+        - generic [ref=f10e213]:
+          - link "开始学习" [ref=f10e214] [cursor=pointer]:
+            - /url: /focus
+          - link "今日" [ref=f10e219] [cursor=pointer]:
+            - /url: /today
+          - link "知识" [ref=f10e224] [cursor=pointer]:
+            - /url: /knowledge
+          - link "检验" [ref=f10e228] [cursor=pointer]:
+            - /url: /test/retests
+          - link "路线" [ref=f10e234] [cursor=pointer]:
+            - /url: /roadmap
+          - button "打开工具与设置" [ref=f10e240]:
+            - generic [ref=f10e242]: 更多
+  - alert [ref=f10e18]
+```

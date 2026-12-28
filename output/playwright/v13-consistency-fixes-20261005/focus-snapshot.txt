@@ -1,0 +1,151 @@
+### Page
+- Page URL: http://127.0.0.1:43171/focus?returnTo=%2Froadmap%2Fallocation
+- Page Title: 开始学习 | AreaForge
+### Snapshot
+```yaml
+- generic [active] [ref=f8e1]:
+  - generic [ref=f8e19]:
+    - link "跳到主要内容" [ref=f8e20] [cursor=pointer]:
+      - /url: "#main-content"
+    - generic [ref=f8e21]:
+      - complementary "一级导航" [ref=f8e22]:
+        - generic [ref=f8e23]:
+          - generic [ref=f8e24]: AreaForge
+          - button "收起一级导航" [expanded] [ref=f8e27]
+        - navigation "主导航" [ref=f8e31]:
+          - link "开始学习" [ref=f8e32] [cursor=pointer]:
+            - /url: /focus
+          - link "今日" [ref=f8e37] [cursor=pointer]:
+            - /url: /today
+          - link "知识" [ref=f8e42] [cursor=pointer]:
+            - /url: /knowledge
+          - link "检验" [ref=f8e46] [cursor=pointer]:
+            - /url: /test/retests
+          - link "路线" [ref=f8e52] [cursor=pointer]:
+            - /url: /roadmap
+        - generic [ref=f8e58]:
+          - link "设置" [ref=f8e59] [cursor=pointer]:
+            - /url: /settings
+          - paragraph [ref=f8e64]: v13-2006-journey@example.test
+          - button "退出" [ref=f8e66]
+      - generic [ref=f8e71]:
+        - banner [ref=f8e72]:
+          - generic [ref=f8e73]:
+            - button "今日状态：最低行动尚未完成" [ref=f8e76]:
+              - generic [ref=f8e79]: 今日状态
+              - generic [ref=f8e80]: 最低行动尚未完成
+            - generic [ref=f8e82]:
+              - button "打开全局搜索" [ref=f8e83]
+              - generic [ref=f8e87] [cursor=pointer]:
+                - generic [ref=f8e88]:
+                  - generic "晚间复盘待收口，点击展开" [ref=f8e89]: 🌙 晚间复盘待收口
+                  - textbox "全局灵动岛搜索与命令输入框" [ref=f8e97]:
+                    - /placeholder: 搜索或输入命令…
+                  - link "去收口" [ref=f8e99]:
+                    - /url: /today
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - button "全局搜索"
+                          - button "督战全景 1":
+                            - generic: 督战全景
+                            - generic: "1"
+                          - button "专注心流"
+                          - button "晚间指引 !":
+                            - generic: 晚间指引
+                            - generic: "!"
+                        - generic:
+                          - generic:
+                            - option "打开今日行动 回到今天的下一行动与闭环 跳转" [selected]:
+                              - generic:
+                                - generic: 打开今日行动
+                                - generic: 回到今天的下一行动与闭环
+                              - generic: 跳转
+                            - option "开始学习 进入选科目并开始专注计时":
+                              - generic:
+                                - generic: 开始学习
+                                - generic: 进入选科目并开始专注计时
+                            - option "打开知识工作台 查看知识点、考纲、卡片、错题和复习":
+                              - generic:
+                                - generic: 打开知识工作台
+                                - generic: 查看知识点、考纲、卡片、错题和复习
+                            - option "打开检验工作台 进入专项复测和模拟考试":
+                              - generic:
+                                - generic: 打开检验工作台
+                                - generic: 进入专项复测和模拟考试
+                            - option "打开路线工作台 查看投入安排、阶段和周期复盘":
+                              - generic:
+                                - generic: 打开路线工作台
+                                - generic: 查看投入安排、阶段和周期复盘
+                            - option "打开设置 管理考试工作区、偏好、AI 和系统":
+                              - generic:
+                                - generic: 打开设置
+                                - generic: 管理考试工作区、偏好、AI 和系统
+                            - option "打开 AI 与隐私设置 查看 AI provider、开关和数据边界":
+                              - generic:
+                                - generic: 打开 AI 与隐私设置
+                                - generic: 查看 AI provider、开关和数据边界
+                            - option "打开确认中心 处理报告、建议和检验结果":
+                              - generic:
+                                - generic: 打开确认中心
+                                - generic: 处理报告、建议和检验结果
+                            - option "打开 AI 助手 基于当前页面内容生成建议或草稿":
+                              - generic:
+                                - generic: 打开 AI 助手
+                                - generic: 基于当前页面内容生成建议或草稿
+                            - option "打开恢复帮助 学习遇到阻力时查看最小恢复行动":
+                              - generic:
+                                - generic: 打开恢复帮助
+                                - generic: 学习遇到阻力时查看最小恢复行动
+                            - option "快捷创建 创建任务、考纲节点、卡片、错题或资料":
+                              - generic:
+                                - generic: 快捷创建
+                                - generic: 创建任务、考纲节点、卡片、错题或资料
+            - generic [ref=f8e104]:
+              - button "确认中心，2 项待确认" [ref=f8e105]:
+                - generic [ref=f8e110]: "2"
+              - button "打开 AI 助手" [ref=f8e111]
+              - button "我学不下去了" [ref=f8e115]
+              - button "快捷创建" [ref=f8e118]
+        - main [ref=f8e176]:
+          - generic [ref=f8e284]:
+            - generic [ref=f8e285]:
+              - button "闪念便签" [ref=f8e286]
+              - button "进入全屏" [ref=f8e291]
+            - generic [ref=f8e298]:
+              - generic [ref=f8e299]:
+                - heading "开始学习 · 科学推理" [level=1] [ref=f8e300]
+                - generic [ref=f8e301]:
+                  - generic [ref=f8e303]: 深度专注中
+                  - generic [ref=f8e304]: ·
+                  - generic [ref=f8e305]: 正计时
+              - paragraph [ref=f8e309]: 00:00:05
+              - generic [ref=f8e310]:
+                - generic [ref=f8e311]:
+                  - button "暂停 Space" [ref=f8e312]:
+                    - generic [ref=f8e316]: 暂停
+                    - generic [ref=f8e317]: Space
+                  - button "结束并收口 Enter" [ref=f8e318]:
+                    - generic [ref=f8e321]: 结束并收口
+                    - generic [ref=f8e322]: Enter
+                - paragraph [ref=f8e323]: 快捷键：Space 暂停/继续 · Enter 收口 · F 全屏禅定 · N 记闪念
+        - contentinfo [ref=f8e255]:
+          - generic [ref=f8e256]:
+            - generic [ref=f8e257]:
+              - button "本机：Mac" [ref=f8e258]:
+                - generic [ref=f8e261]: 本机 · Mac
+              - link "返回刚才的页面：行动详情" [ref=f8e324] [cursor=pointer]:
+                - /url: /roadmap/allocation/tasks/cmuvahhv6000f01n0u7xqkddp?returnTo=%2Froadmap%2Fallocation
+                - generic [ref=f8e265]: 刚才：行动详情
+            - generic "后台窗口"
+            - generic [ref=f8e266]:
+              - button "查看状态提醒，共 1 条" [ref=f8e267]:
+                - generic [ref=f8e270]: "1"
+              - button "同步状态：已同步" [ref=f8e271]:
+                - generic [ref=f8e276]: 已同步
+              - time [ref=f8e281]: 21:34:26.415
+  - alert [ref=f8e18]: 开始学习 | AreaForge
+```
+

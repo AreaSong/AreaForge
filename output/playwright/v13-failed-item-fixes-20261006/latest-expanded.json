@@ -1,0 +1,16 @@
+{
+  "pool": "areaforge-dev-test",
+  "latest": {
+    "slot": 1,
+    "container": "areaforge-dev-test-1",
+    "port": 43171,
+    "url": "http://127.0.0.1:43171",
+    "status": "running",
+    "note": "v1.3 all seven verified fixes; full-set merge max 200",
+    "generation": 1791302524308,
+    "commit": "3df1cdd6acb5c017623c2e41388c28e54a8b6db3",
+    "sourceFingerprint": "sha256:95112032c44171be3828398622aaa0876b2b075105d26c02740e1fe85bb9a421",
+    "buildId": "sha256:9e12c61832655f1825c0cd8793dc620bbd3ce9d12dbf7d29fb37f6a8c9ecf8bc",
+    "fixtureId": null
+  }
+}

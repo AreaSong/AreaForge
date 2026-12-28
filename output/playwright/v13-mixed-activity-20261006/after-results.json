@@ -1,0 +1,465 @@
+{
+  "phase": "after",
+  "cases": [
+    {
+      "name": "mixed",
+      "expected": {
+        "totalMinutes": 29,
+        "effectiveMinutes": 24,
+        "effectiveSessionCount": 2,
+        "lowConversionCount": 1
+      },
+      "facts": {
+        "totalMinutes": 29,
+        "effectiveMinutes": 24,
+        "effectiveSessionCount": 2,
+        "lowConversionCount": 1
+      },
+      "today": {
+        "totalMinutes": 29,
+        "effectiveMinutes": 24,
+        "effectiveSessionCount": 2,
+        "lowConversionCount": 1
+      },
+      "snapshot": {
+        "totalMinutes": 29,
+        "effectiveMinutes": 24,
+        "effectiveSessionCount": 2,
+        "lowConversionCount": 1
+      },
+      "withSnapshot": {
+        "totalMinutes": 29,
+        "effectiveMinutes": 24,
+        "effectiveSessionCount": 2,
+        "lowConversionCount": 1
+      },
+      "hadSnapshot": false,
+      "hourlyTotal": 24,
+      "hourly": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        24,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "subjectMinutes": 20,
+      "reviews": 1,
+      "reviewSeconds": 300,
+      "minimum": true
+    },
+    {
+      "name": "review-only",
+      "expected": {
+        "totalMinutes": 0,
+        "effectiveMinutes": 0,
+        "effectiveSessionCount": 0,
+        "lowConversionCount": 0
+      },
+      "facts": {
+        "totalMinutes": 0,
+        "effectiveMinutes": 0,
+        "effectiveSessionCount": 0,
+        "lowConversionCount": 0
+      },
+      "today": {
+        "totalMinutes": 0,
+        "effectiveMinutes": 0,
+        "effectiveSessionCount": 0,
+        "lowConversionCount": 0
+      },
+      "snapshot": {
+        "totalMinutes": 0,
+        "effectiveMinutes": 0,
+        "effectiveSessionCount": 0,
+        "lowConversionCount": 0
+      },
+      "withSnapshot": {
+        "totalMinutes": 0,
+        "effectiveMinutes": 0,
+        "effectiveSessionCount": 0,
+        "lowConversionCount": 0
+      },
+      "hadSnapshot": false,
+      "hourlyTotal": 0,
+      "hourly": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "subjectMinutes": 0,
+      "reviews": 0,
+      "reviewSeconds": 0,
+      "minimum": false
+    },
+    {
+      "name": "test-only",
+      "expected": {
+        "totalMinutes": 0,
+        "effectiveMinutes": 0,
+        "effectiveSessionCount": 0,
+        "lowConversionCount": 0
+      },
+      "facts": {
+        "totalMinutes": 0,
+        "effectiveMinutes": 0,
+        "effectiveSessionCount": 0,
+        "lowConversionCount": 0
+      },
+      "today": {
+        "totalMinutes": 0,
+        "effectiveMinutes": 0,
+        "effectiveSessionCount": 0,
+        "lowConversionCount": 0
+      },
+      "snapshot": {
+        "totalMinutes": 0,
+        "effectiveMinutes": 0,
+        "effectiveSessionCount": 0,
+        "lowConversionCount": 0
+      },
+      "withSnapshot": {
+        "totalMinutes": 0,
+        "effectiveMinutes": 0,
+        "effectiveSessionCount": 0,
+        "lowConversionCount": 0
+      },
+      "hadSnapshot": false,
+      "hourlyTotal": 0,
+      "hourly": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "subjectMinutes": 0,
+      "reviews": 0,
+      "reviewSeconds": 0,
+      "minimum": false
+    },
+    {
+      "name": "study-only",
+      "expected": {
+        "totalMinutes": 12,
+        "effectiveMinutes": 10,
+        "effectiveSessionCount": 1,
+        "lowConversionCount": 1
+      },
+      "facts": {
+        "totalMinutes": 12,
+        "effectiveMinutes": 10,
+        "effectiveSessionCount": 1,
+        "lowConversionCount": 1
+      },
+      "today": {
+        "totalMinutes": 12,
+        "effectiveMinutes": 10,
+        "effectiveSessionCount": 1,
+        "lowConversionCount": 1
+      },
+      "snapshot": {
+        "totalMinutes": 12,
+        "effectiveMinutes": 10,
+        "effectiveSessionCount": 1,
+        "lowConversionCount": 1
+      },
+      "withSnapshot": {
+        "totalMinutes": 12,
+        "effectiveMinutes": 10,
+        "effectiveSessionCount": 1,
+        "lowConversionCount": 1
+      },
+      "hadSnapshot": false,
+      "hourlyTotal": 10,
+      "hourly": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        10,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "subjectMinutes": 10,
+      "reviews": 0,
+      "reviewSeconds": 0,
+      "minimum": false
+    },
+    {
+      "name": "empty",
+      "expected": {
+        "totalMinutes": 0,
+        "effectiveMinutes": 0,
+        "effectiveSessionCount": 0,
+        "lowConversionCount": 0
+      },
+      "facts": {
+        "totalMinutes": 0,
+        "effectiveMinutes": 0,
+        "effectiveSessionCount": 0,
+        "lowConversionCount": 0
+      },
+      "today": {
+        "totalMinutes": 0,
+        "effectiveMinutes": 0,
+        "effectiveSessionCount": 0,
+        "lowConversionCount": 0
+      },
+      "snapshot": {
+        "totalMinutes": 0,
+        "effectiveMinutes": 0,
+        "effectiveSessionCount": 0,
+        "lowConversionCount": 0
+      },
+      "withSnapshot": {
+        "totalMinutes": 0,
+        "effectiveMinutes": 0,
+        "effectiveSessionCount": 0,
+        "lowConversionCount": 0
+      },
+      "hadSnapshot": false,
+      "hourlyTotal": 0,
+      "hourly": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "subjectMinutes": 0,
+      "reviews": 0,
+      "reviewSeconds": 0,
+      "minimum": false
+    },
+    {
+      "name": "boundary-before",
+      "expected": {
+        "totalMinutes": 3,
+        "effectiveMinutes": 3,
+        "effectiveSessionCount": 1,
+        "lowConversionCount": 0
+      },
+      "facts": {
+        "totalMinutes": 3,
+        "effectiveMinutes": 3,
+        "effectiveSessionCount": 1,
+        "lowConversionCount": 0
+      },
+      "today": {
+        "totalMinutes": 3,
+        "effectiveMinutes": 3,
+        "effectiveSessionCount": 1,
+        "lowConversionCount": 0
+      },
+      "snapshot": {
+        "totalMinutes": 3,
+        "effectiveMinutes": 3,
+        "effectiveSessionCount": 1,
+        "lowConversionCount": 0
+      },
+      "withSnapshot": {
+        "totalMinutes": 3,
+        "effectiveMinutes": 3,
+        "effectiveSessionCount": 1,
+        "lowConversionCount": 0
+      },
+      "hadSnapshot": false,
+      "hourlyTotal": 3,
+      "hourly": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3
+      ],
+      "subjectMinutes": 3,
+      "reviews": 0,
+      "reviewSeconds": 0,
+      "minimum": false
+    },
+    {
+      "name": "boundary-after",
+      "expected": {
+        "totalMinutes": 6,
+        "effectiveMinutes": 6,
+        "effectiveSessionCount": 1,
+        "lowConversionCount": 0
+      },
+      "facts": {
+        "totalMinutes": 6,
+        "effectiveMinutes": 6,
+        "effectiveSessionCount": 1,
+        "lowConversionCount": 0
+      },
+      "today": {
+        "totalMinutes": 6,
+        "effectiveMinutes": 6,
+        "effectiveSessionCount": 1,
+        "lowConversionCount": 0
+      },
+      "snapshot": {
+        "totalMinutes": 6,
+        "effectiveMinutes": 6,
+        "effectiveSessionCount": 1,
+        "lowConversionCount": 0
+      },
+      "withSnapshot": {
+        "totalMinutes": 6,
+        "effectiveMinutes": 6,
+        "effectiveSessionCount": 1,
+        "lowConversionCount": 0
+      },
+      "hadSnapshot": false,
+      "hourlyTotal": 6,
+      "hourly": [
+        6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "subjectMinutes": 6,
+      "reviews": 0,
+      "reviewSeconds": 0,
+      "minimum": false
+    }
+  ],
+  "frozenBefore": {
+    "totalMinutes": 29,
+    "effectiveMinutes": 24
+  },
+  "savePathsVerified": true
+}

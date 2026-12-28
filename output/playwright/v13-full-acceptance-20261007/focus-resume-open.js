@@ -1,0 +1,1 @@
+async page=>{await page.goto('http://127.0.0.1:43171/focus');await page.setViewportSize({width:1440,height:900});await page.getByRole('button',{name:/^结束并收口/}).waitFor();return{at:new Date().toISOString(),body:await page.locator('main').innerText()};}

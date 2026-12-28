@@ -1,0 +1,16 @@
+{
+  "pass": true,
+  "rows": [
+    {
+      "marker": "missing",
+      "exitCode": 1,
+      "rejectedBeforeReset": true
+    },
+    {
+      "marker": "wrong-marker",
+      "exitCode": 1,
+      "rejectedBeforeReset": true
+    }
+  ],
+  "markerRestored": true
+}

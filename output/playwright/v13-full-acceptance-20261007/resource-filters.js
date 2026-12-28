@@ -1,0 +1,7 @@
+async page=>{
+ await page.goto('http://127.0.0.1:43171/knowledge/resources');const filter=page.getByRole('combobox',{name:'筛选资料科目',exact:true});await filter.waitFor();
+ const api=await page.evaluate(async()=>{const r=await fetch('/api/study-resources');return (await r.json()).resources});const options=await filter.locator('option').evaluateAll(ns=>ns.map(n=>({id:n.value,label:n.textContent})));const states=[];
+ for(const opt of [options.find(x=>x.label==='计算机网络'),options.find(x=>x.label==='可编辑算法结构'),options.find(x=>x.id==='')]){const expected=api.filter(r=>!opt.id||r.subjectId===opt.id).length;await filter.selectOption(opt.id);await page.waitForURL(u=>(u.searchParams.get('subjectId')||'')===opt.id);await page.getByText(expected+' 份当前资料',{exact:true}).waitFor();const count=await page.getByRole('link',{name:'打开详情',exact:true}).count();if(count!==expected)throw Error('Filtered UI disagrees with API');states.push({label:opt.label,expected,count});}
+ const categoryControls=await page.getByRole('combobox',{name:/类别|分类|资料类型/}).count();const categoryQuery=await page.evaluate(async()=>{const r=await fetch('/api/study-resources?category=TEXTBOOK');const b=await r.json();return {status:r.status,categories:[...new Set(b.resources.map(x=>x.category))],count:b.resources.length}});
+ await page.goto('http://127.0.0.1:43171/roadmap/allocation');await page.getByRole('heading',{level:1}).first().waitFor();return {states,categoryControls,categoryQuery,taskListSnapshot:await page.locator('main').first().ariaSnapshot()};
+}

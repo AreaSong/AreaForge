@@ -94,9 +94,25 @@ async function main() {
     process.env.AREAFORGE_V13_SUBJECT_MERGE_ISOLATED_DB = '1';
     return command(config, databases[1], ['ops:v13:subject-merge:runtime:selftest'], 'merge-runtime.log');
   }
+  if (mode === 'merge-extra') {
+    process.env.TSX_TSCONFIG_PATH='apps/web/tsconfig.json';
+    return command(config, databases[1], ['exec','tsx','output/playwright/v13-local-acceptance-20261005/merge-regressions.ts'], 'merge-regressions.log');
+  }
+  if (mode === 'merge-browser-fixture') {
+    process.env.TSX_TSCONFIG_PATH='apps/web/tsconfig.json';
+    return command(config, databases[0], ['exec','tsx','output/playwright/v13-local-acceptance-20261005/merge-browser-fixture.ts'], 'merge-browser-fixture.log');
+  }
+  if (mode === 'merge-browser-assert') {
+    process.env.TSX_TSCONFIG_PATH='apps/web/tsconfig.json';
+    return command(config, databases[0], ['exec','tsx','output/playwright/v13-local-acceptance-20261005/merge-browser-assert.ts',process.argv[3]], 'merge-browser-assert.log');
+  }
+  if (mode === 'legacy-fixture') {
+    process.env.TSX_TSCONFIG_PATH='apps/web/tsconfig.json';
+    return command(config, databases[0], ['exec','tsx','output/playwright/v13-local-acceptance-20261005/legacy-fixture.ts'], 'legacy-fixture.log');
+  }
   if (mode === 'query') {
     const client = await connect(config, databases[0]);
-    try { console.log(JSON.stringify((await client.query(fs.readFileSync(0, 'utf8'))).rows, null, 2)); }
+    try { const result=await client.query(fs.readFileSync(0, 'utf8')); console.log(JSON.stringify(Array.isArray(result)?result.map(x=>x.rows):result.rows, null, 2)); }
     finally { await client.end(); }
     return;
   }

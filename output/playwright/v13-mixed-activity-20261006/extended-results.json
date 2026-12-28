@@ -1,0 +1,88 @@
+[
+  {
+    "name": "dashboard-analytics-mixed",
+    "total": 11,
+    "effective": 9,
+    "count": 2,
+    "withoutAndWithSnapshot": true,
+    "activity": {
+      "studyMinutes": 11,
+      "reviewMinutes": 15,
+      "testMinutes": 25,
+      "totalMinutes": 51,
+      "effectiveStudyMinutes": 9,
+      "effectiveReviewMinutes": 15,
+      "effectiveTestMinutes": 25,
+      "studySessionCount": 3,
+      "reviewSessionCount": 1,
+      "testSessionCount": 1
+    }
+  },
+  {
+    "name": "dashboard-analytics-review",
+    "total": 0,
+    "effective": 0,
+    "count": 0,
+    "withoutAndWithSnapshot": true,
+    "activity": {
+      "studyMinutes": 0,
+      "reviewMinutes": 30,
+      "testMinutes": 0,
+      "totalMinutes": 30,
+      "effectiveStudyMinutes": 0,
+      "effectiveReviewMinutes": 30,
+      "effectiveTestMinutes": 0,
+      "studySessionCount": 0,
+      "reviewSessionCount": 1,
+      "testSessionCount": 0
+    }
+  },
+  {
+    "name": "dashboard-analytics-test",
+    "total": 0,
+    "effective": 0,
+    "count": 0,
+    "withoutAndWithSnapshot": true,
+    "activity": {
+      "studyMinutes": 0,
+      "reviewMinutes": 0,
+      "testMinutes": 35,
+      "totalMinutes": 35,
+      "effectiveStudyMinutes": 0,
+      "effectiveReviewMinutes": 0,
+      "effectiveTestMinutes": 35,
+      "studySessionCount": 0,
+      "reviewSessionCount": 0,
+      "testSessionCount": 1
+    }
+  },
+  {
+    "name": "frozen-read-and-create-update-replay",
+    "frozen": 11,
+    "currentFacts": 18,
+    "explicitUpdated": 18
+  },
+  {
+    "name": "save-today-replay",
+    "total": 29,
+    "effective": 24
+  },
+  {
+    "name": "review-test-evidence-preserved",
+    "evidence": 1,
+    "effectiveMinutes": 24
+  },
+  {
+    "name": "shell-does-not-borrow-next-day",
+    "closure": {
+      "kind": "todayClosure",
+      "tone": "amber",
+      "label": "今日闭环",
+      "summary": "最低行动尚未完成",
+      "action": {
+        "label": "开始最低行动",
+        "href": "/today"
+      }
+    }
+  }
+]

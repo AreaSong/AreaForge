@@ -1,98 +1,191 @@
-# v1.3 本地功能验收检查点（待合成资源批准）
+# v1.3「个人版完全动态化」本地功能验收
 
-当前结论：**不能通过 v1.3 完整本地功能验收。** 本次已执行范围内存在首次设置输入边界的自动化失败；当前源码的数据库运行态、真实产品浏览器提交、空白学习旅程与合并/撤销仍未验证。本文件是 partial 检查点，不是完整验收报告。
+**结论：不通过。主要功能已经接通并可实际使用，但本次确认 7 组问题；仍有明确列出的边界覆盖缺口，整体验收状态为 partial，不能宣布 v1.3 全面验收完成。**
 
-## 源码、环境与授权
+本次包含源码调用链审阅、新建隔离数据库、55 条 migration 实际部署、production-build 测试池刷新、真实浏览器创建/编辑/确认、实际计时、针对性自动化、数据库读回、失败复现和独立只读复核。未修改产品业务逻辑，未发布或操作生产。
 
-- 日期：2026-10-05，用户时区 Asia/Shanghai。
-- 分支：`codex/v13-learning-loop-hardening`；HEAD：`9302ed86858dcac07d2ec6b9eeca314cfeebdf0d`。
-- 当前产品源码指纹：`sha256:3338fbdd3b6b3dc7cb74370c821d178428dabe10c125ffd35a3445f921eb48d8`。
-- 已有 24 个 tracked 修改及多个 untracked 代码/旧证据文件，完整状态与逐文件哈希保存在 `baseline.json`。未提交差异是本次待验收源码的一部分，不恢复到 HEAD，也不采用旧证据证明它通过。
-- Node v25.1.0、pnpm 11.7.0、Docker Server 29.4.0 可用。Playwright CLI 独立会话已打开 `about:blank`；只证明浏览器工具启动，未操作产品页面。
-- 当前源码 migration 实际为 55 条，来自 `prisma/migrations/*/migration.sql`，未依赖历史文档计数。
-- 现有 latest：槽 1，`http://127.0.0.1:43171`，旧提交 `3c35f917a9eb9501114627f1e5dbec8c4839c28b`，源码指纹 `sha256:7e39dd285828b187fcc0278bfb0998c11c805b21e29b17d6ad0cb41218533643`，build ID `sha256:77c685a9dcb94a8cf77657a6c5ebb3feb2b1e11672453e9626278e8d05564c04`，fixtureId=null。**本次未更新，源码不匹配，不可用作当前验收通过证据。**
-- 槽 2 属 DATA-EXPORT 专项，槽 3 属 STORAGE 专项，均保留。普通槽 1 挂载共享 `areaforge-dev-test-uploads`，本次不会把共享文件作为可任意修改的合成数据。
-- 已向用户提出本次资源包，尚未收到批准：新建 `areaforge-v13-local-20261005-db` 与同名 `-data` 卷；在 `areaforge_test_v13journey_20261005_current` 和 `areaforge_test_v13subjectmerge_20261005_current` 新库应用 55 条 migration、创建合成账号；仅刷新槽 1；新库内运行合并、精确撤销、并发和专项 fixture reset。旧库/卷及槽 2/3 保留，AI/SMTP 关闭。
-- 原因：`docs/development/high-risk-confirmation-packets.md:7-10` 明确临时库 migration、合成账号持久化仍需具体确认，历史已执行记录不是新任务授权。用户原始请求也要求未覆盖的高风险动作先准备再确认。
+## 1. 当前源码与测试环境
 
-## V13-01 至 V13-10
+| 项目 | 本次事实 |
+|---|---|
+| 需求来源 | `workflow/versions/v1.3-v2.0-platform-evolution.md` 的 v1.3 范围与验收条款；旧完成记录只作线索 |
+| 分支 | `codex/v13-learning-loop-hardening` |
+| 开始 HEAD | `9302ed86858dcac07d2ec6b9eeca314cfeebdf0d`，包含原有未提交修改；完整状态与逐文件哈希见 `baseline.json` |
+| 最终 HEAD | `a0ea85c8dd4423bf6372de731bea523f720f8f2e`。执行期间发生外部提交，包含原有修改及部分本次证据；本代理未执行 stage/commit/push |
+| 产品源码指纹 | `sha256:3338fbdd3b6b3dc7cb74370c821d178428dabe10c125ffd35a3445f921eb48d8`，开始、外部提交后和收尾一致；原有文件内容均未被本次改写，见 `final-source-state.json` |
+| 本次最新槽位 | **槽 1 / 43171 / http://127.0.0.1:43171**，本次实际刷新两次：首次部署与环境重启后的重新绑定 |
+| 最终 build ID | `sha256:db9e75fe32a96ba8dc6cd0063f41c64831abcb246b76628e1429f097a97697f1`；health verified，HEAD/指纹与最终实例匹配 |
+| APP_VERSION | `1.2.0`，来自当前 package metadata；本次验收的是当前代码中的 v1.3 规划能力，不代表已发布 v1.3 |
+| fixture / 运行配置 | 普通测试池正式入口，fixtureId=null；显式绑定本次新合成库。`AUTH_MULTI_USER_ENABLED=false`、`AUTH_RBAC_ENABLED=false`、`AI_ENABLED=false`；SMTP 未配置，未运行真实 AI/邮件或后台消费者 |
+| 数据库 | 本次专属 `areaforge-v13-local-20261005-db` / 同名 `-data` 卷，PostgreSQL 17.11；旅程库 `areaforge_test_v13journey_20261005_current`；专项库 `areaforge_test_v13subjectmerge_20261005_current` |
+| 数据库端口 | 初始 32769；Docker 重启后动态映射变为 32768，已重新核验同容器/卷并刷新 Web 绑定；没有重建、清空或恢复旅程库 |
+| 迁移 | 两个新库各部署当前实际 **55 条**，旅程库最终再次确认 55 条完成 |
+| 合成账户 | `v13-current-journey`：无模板主旅程；`v13-current-templates`：模板/分类/合并；`v13-current-emptyreview`：空态保护；`v13-current-longname`：预留未使用。均为个人 Workspace owner，不是真实用户 |
+| 文件边界 | 普通池挂载共享 uploads volume；本次仅使用外链资料，没有向共享 uploads 写入、移动或删除文件 |
+| 工具 | Node25.1.0 / pnpm11.7.0 / Docker29.4.0 / 已安装的 Playwright CLI；未升级依赖或安装系统工具 |
 
-“无法验证”表示本次缺少必需运行证据，不等同于未实现。表中静态调用链和原有测试均不得替代浏览器操作。
+用户已明确批准本次新容器/卷、两个新库迁移、合成账号、槽 1 刷新、真实合并/撤销/并发和独立专项库 reset。专项运行器有 `TRUNCATE ... CASCADE`，只连接独立专项库；旅程库没有被该运行器清空。运行器输出的 `physicalDeleteAttempted:false` 不代表 fixture 没有清空数据，报告不采用这一宽泛表述。
 
-| 检验项 | 当前状态 | 本次实际操作/检查 | 自动化 | 预期与实际 | 位置/证据 | 剩余缺口 |
-|---|---|---|---|---|---|---|
-| V13-01 空白首次设置 | 失败（纯函数边界）；整体无法验证 | 阅读表单→client→POST→事务/恢复；执行超长名称/标识与错误映射检查；未创建账号或工作区 | 新增 5 个边界断言全部失败；既有 first-use 检查在 check 中通过 | 前端应阻断违反 API 上限的输入并给可读提示；当前前端 valid=true、错误提示原样机器码 | `first-use-boundary.test.ts`、`first-use-boundary.log`；`first-use.ts:145`；route `:16` | 真空账户、2 分组/3 科目、重复/丢响应、刷新持久化及无模板污染 |
-| V13-02 科目与分组管理 | 无法验证 | 阅读 CRUD/排序/归档恢复、revision 与消费者；静态发现分组改名冲突恢复待核验 | Core/Web 套件通过；不等同双标签操作通过 | 服务有 revision 拒绝；分组编辑草稿未绑定编辑起始版本，重试可能覆盖新名 | `workspace-subject-manager.tsx:209`；`workspace-subject-manager-sections.tsx:126` | 桌面/窄屏增改排归档恢复、真实引用影响、重复点击/版本冲突 |
-| V13-03 408 去特殊化 | 无法验证 | 定向搜索 408/旧科目编码，沿模板→普通 Subject 与学习查询核验；区分 showcase/下载示例/兼容字段 | Core 模板与 runtime-facts 结构测试通过 | 检查范围内模板落库 `legacyCode:null`、消费者读用户科目；未发现对应业务特判，不能据此全仓判通过 | `packages/core/src/exam-templates.ts`；`exam-workspace-service.ts:305`；`subject-serializer.ts:15` | 自定义与模板科目的同等真实学习操作、未确认不落库 |
-| V13-04 通用模板 | 无法验证 | 阅读两个考试模板及六个阶段模板、版本、填表和提交链 | Core 目录/模板、Web 结构/规则测试通过 | 模板种子接入表单，提交才创建；取消选择保留已复制可编辑行是界面明确契约 | `stage-plan-create-form.tsx:129,220`；`workspace-settings-client.tsx:224` | 实际选择/切换/取消/编辑/确认，查库证明预览无副作用 |
-| V13-05 任务类型与资料分类 | 无法验证 | 阅读 Core 闭集、schema、编辑兼容与列表；确认五类新任务、legacy focus 编辑、八类资料 | Core/Web 套件和动态目录测试通过，其中部分为源码结构断言 | 目录接通；未知任务类型有重选恢复路径；当前列表未提供任务类型/资料分类专用筛选，版本原文未明确要求新增该筛选 | `task-types.ts:3`；`study-resource-categories.ts:3`；`task-detail-editor.tsx:135`；resources route `:11` | 真实创建/编辑/读回，各类型与资料分类浏览器验证；筛选能力单独记录 |
-| V13-06 重复识别与预览 | 无法验证 | 阅读完整重复集合/推荐目标、13 类引用、结构冲突、分页和刷新失效逻辑 | Web 预览测试通过，部分只验证谓词/HTML；专项 typecheck 通过 | 代码中有预览与 revision/snapshot；慢网/RSC 更新是否正确尚无当前运行证据 | `subject-duplicate-query-service.ts:51`；`use-subject-preview-refresh.ts:15` | 实际引用计数对照、活动 session、乱序、关闭重开、连续冲突 |
-| V13-07 合并与精确撤销 | 无法验证 | 阅读事务/锁/幂等/映射/undo 与专项 runner；识别两个静态一致性候选 | runtime runner 未执行；其 typecheck 通过 | 21 组专项存在但不能称通过；两项额外候选需独立库执行 | `subject-merge-undo-service.ts:272,341`；`subject-merge-undo-migration.ts:18,109` | 全部真实合并/撤销/事务/并发；必须先批准独立库 reset，不能使用浏览器旅程库 |
-| V13-08 硬编码与示例隔离 | 无法验证 | 定向核验 workspace 日期、模板、showcase、学习日及统计数据来源；发现证据计数口径候选 | runtime-facts 源码结构断言、日期/Core 测试通过 | 静态未发现所查页面固定考试日进入真实结果；今日证据计数布尔汇总与复盘实体计数不同 | `dashboard-query-service.ts:220`；`action-center-service.ts:462`；`daily-review-facts-service.ts:49` | 真空/自定义账户实际统计、模板污染、日期/单位/归档后证据读回 |
-| V13-09 完整学习旅程 | 无法验证 | 已核对页面/服务路径和实际计时门槛；未提交任一步产品操作 | Core/Web 规则及 mock 通过，非完整旅程 | 每日最小动作需要有效 session 且累计 ≥25 分钟，不能回填时间冒充实际等待 | `check-in-service.ts:228`；`session-command-service.ts:173,221` | 空白设置→阶段任务→实际专注→收口→知识证据→复盘→今日，一步不省 |
-| V13-10 桌面手机与失败恢复 | 无法验证 | Playwright 独立会话启动；读取中文、主题/草稿/失败恢复实现 | 既有 mock/HTML/源码测试通过；本次没有产品浏览器截图或提交 | 工具可启动不等于产品交互通过 | `focus-session-draft.ts`；`review-form.tsx`；CLI 启动记录 | 桌面/手机主要入口真实交互、当前主题/语言、网络失败/丢回执/焦点/键盘/溢出 |
+## 2. V13-01 至 V13-10 验收表
 
-## 已复现问题：首次设置输入边界与错误提示
+下表的“通过”只对应明确操作与覆盖范围；源码、mock、数据库专项、浏览器证据分开标注。F1–F7 的复现和根因见后文。
 
-- 证据等级：**纯函数自动化复现；尚未浏览器复现**。未使用账号、数据库或登录配置。
-- 触发：科目/分组名称为 121 字符，或内部标识为 81 字符；调用真实 `validateFirstUseRows`。另调用真实 `workspaceSetupErrorMessage("INVALID_REQUEST")`。
-- 最小复现命令：`pnpm exec tsx --test output/playwright/v13-local-acceptance-20261005/first-use-boundary.test.ts`。
-- 预期：前端预检查与 API 的 120/80 上限一致，并提供可读字段/恢复提示。
-- 实际：四种超长值全部 `valid:true`；错误映射原样返回 `INVALID_REQUEST`，五个断言失败。
-- 根因：`apps/web/lib/workspace/first-use.ts:145-190` 无长度检查，`:267` 未映射错误直接返回 code；输入控件 `workspace-setup-section.tsx:117,121,163,181` 无 maxLength；API `apps/web/app/api/exam-workspaces/route.ts:16-26` 有上限。
-- 影响：非法输入可进入确认，提交后难定位原因。API 仍拒绝越界输入；未发现或证明数据被部分写入。
-- 建议修复范围：只统一首次设置的共享长度校验与中文字段提示，保留草稿，再执行真实浏览器失败恢复回归。本次未修改业务逻辑。
+| 项目 | 状态 | 实际操作与自动化 | 预期 / 实际 | 证据与剩余缺口 |
+|---|---|---|---|---|
+| **V13-01 空白首次设置** | **失败** | 新库初始业务表为零；页面不选模板，创建2分组3科目，改科目名称与分组，刷新草稿，确认创建；注入成功回执丢失并原样重试；空输入/重名/121字输入测试 | 普通设置贯通，重试201返回同一工作区，库内没有重复工作区/组/科目或408数据。超长输入进入确认后400，仅显示机器码 **F6** | `empty-baseline.json`、`setup*.js`、`templates.js`、`database-evidence.json`；新增边界测试0/5通过。未穷尽所有非法字符组合 |
+| **V13-02 科目与分组管理** | **失败** | 手机390px新增、改名/分组、长名称、上移、归档/恢复；新增/排序/归档/恢复分组；真实活动session归档拒绝；320px最后科目和全部分组边界；双标签同时改分组 | 正常管理持久化；活动计时/最后科目均409保护；归档组内3科目变未分组，恢复不自动重挂符合提示。分组冲突重试缺少新值核对，覆盖另一标签名称 **F7** | `manage-*.js`、`subject-archive.js`、`group-*.js`、`empty-boundaries.js`；科目编辑发现版本变化会保留输入并要求显式核对，属正确保护 |
+| **V13-03 408去特殊化** | **通过** | 无模板自定义科目完成计时/收口/卡片/复盘；另一账号选择408，改名为“可编辑算法结构”，创建任务并完成收口/证据；定向追踪408/legacyCode/模板和showcase消费者 | 自定义与模板科目使用同一业务路径，模板数据写成普通Subject且legacyCode=null；所检路径未发现408业务特判 | `exam-templates.ts`、`subject-serializer.ts`、`templates.js`、`closeout.js`、`evidence-cards.js`。非全仓所有未来消费者的形式化去特殊化证明 |
+| **V13-04 通用模板** | **通过** | 页面显示两套考试目录及版本；选择/取消/切换，修改复制行；确认前查库仍无模板工作区；阶段目录六项可见，载入系统强化模板改名称/目标后创建 | 取消只清模板标记并保留已编辑行符合页面明示；模板预览不生成业务记录。阶段模板确实填表并创建，不只是卡片 | `template-submit.js`、`task-types.js`；模板阶段提交前0、提交后201。六个阶段模板未逐一重复完整创建，其他模板内容由Core目录测试覆盖 |
+| **V13-05 任务类型/资料分类** | **失败（入口）** | 浏览器逐一创建5种任务、8类外链资料；编辑任务和资料类别；focus历史任务原类型编辑；未知历史类型保留输入并重选成功；非法新建类型/资料分类400 | 共享闭集、显示与保存贯通；新建入口软导航不打开抽屉 **F3**，硬刷新可继续。资料分类存储为受控枚举；系统状态未开放CRUD | `task-types.js`、`resource-types.js`、`legacy-types.js`、`legacy-negative.js`、`drawer-regression.js`。现有列表无任务类型/资料分类专用筛选，原版本范围未明确要求新增该筛选；未上传文件体 |
+| **V13-06 重复识别/预览** | **通过（限定覆盖）** | UI创建重复科目，给其准备显式合成引用图；真实页面列出13类15条来源引用和54条总明细；修改引用后旧预览409；关闭重开；暂扣真实RSC刷新响应，再新增引用后提交迟到预览 | 引用类别/数量与fixture相符；刷新未完成时入口禁用，迟到快照再次409，没有执行迁移；preview前后原映射只读断言通过 | `merge-browser-fixture.ts`、`merge-stale.js`、`preview-late-response.js`；结构冲突/活动session由21组数据库专项覆盖。没有执行两个同时RSC刷新倒序完成的完整矩阵，不将“迟到响应”混称该矩阵 |
+| **V13-07 确认合并/精确撤销** | **失败** | 手机页面确认→真实API→事务；同命令重放；13类引用逐ID验证；浏览器修改任务标题后UI撤销；独立库21组事务/冲突/并发；额外审计损坏注入 | 正常合并/撤销各200，重放同operation；来源软归档/恢复、去重链接恢复、任务新标题保留。合法结构但缺项的审计映射仍能撤销 **F2** | `merge-confirm.js`、`merge-undo.js`、`merge-browser-assert.log`、`merge-runtime.log`、`merge-regressions.json`。未执行双undo竞争、全消费者并发；浏览器图校验不证明全部非映射对象或所有副作用 |
+| **V13-08 硬编码/示例隔离** | **失败** | 定向沿模板、showcase、兼容编码、workspace日期、学习日与统计来源；实际空账户0统计、自定义账户27分钟、模板账户记录读回 | 没有把登录showcase/未确认模板计入主旅程；发现考试侧栏日期早一天 **F4**、今日与复盘证据数口径不同 **F5** | `database-evidence.json`、`daily-review.js`、`evidence-reload.js`、日期截图；不是以关键词检索认领全仓清查通过。跨午夜复盘另列静态风险 |
+| **V13-09 完整个人旅程** | **失败（恢复与显示）** | 真空无模板设置→自定义阶段任务→实际26分钟→收口任务DONE；环境中断后原证据入口不可恢复，另实际1分钟继续证据接力→2卡片→每日复盘→今日；回执丢失重试与库读回 | 所有业务步骤可提交并持久化；最终27分钟/2段/任务1/1/复盘1，日复盘最低行动仅1条。不是无故障完整通过：原证据恢复 **F1**，证据数量显示 **F5** | `closeout.js`、`evidence-cards.js`、`daily-review.js`、`database-evidence.json`。26分钟主session在环境中断前完成；没有改库/回填时间伪造计时；第二段确实经过68秒 |
+| **V13-10 桌面手机/失败恢复** | **失败** | 标准深色1440/390px、高对比320px，7页面×3配置=21检查；真实手机科目/合并/撤销；空态/长文/禁用；Escape关闭确认框；网络失败、重复重试、关闭重开和刷新 | 无横向溢出；主要已检控件可操作。F1/F3/F6/F7仍影响恢复与反馈；语言实际为zh-CN，两套主题通过页面设置切换 | `layout.js`、`empty-boundaries.js`、`today-settled.png`、`contrast-settled.png`。未做全量键盘/读屏、真实手机硬件、全部页面/主题组合或双RSC倒序矩阵 |
 
-## 静态发现，未做运行复现
+## 3. 已确认问题与最小复现
 
-1. **撤销后任务与后建完成 session 可能跨科目。** 条件为同一合成 owner/Workspace，先合并有任务的来源，再从任务开始并真实完成 session，随后撤销。原任务在映射内、后建 session 不在映射内；`subject-merge-undo-migration.ts:18,109` 只处理旧映射，`subject-merge-undo-service.ts:341` 仅阻断活动 session。需断言撤销后 task.subjectId 与关联 session.subjectId 一致。建议明确后建关联对象的拒绝或迁移契约并补专项；目前仅静态风险。
-2. **审计映射损坏未校验 scopeHash。** 在独立可重置库合法合并后，只将审计 `sourceMapping.studyTasks=[]`，保留原 hash；预期拒绝，源码可能仍列 AVAILABLE 并漏恢复任务。`subject-merge-undo-service.ts:272-289` 未重新计算 `subject-merge-support.ts:64` 的 hash。仅针对损坏恢复，没有证明浏览器可篡改审计或存在越权路径。建议补完整性校验及合法结构损坏 fixture。
-3. **分组名称版本冲突后重试可能覆盖另一标签改动。** 两标签同时编辑，B 保存，再 A 保存得到409，再 A 重试。`workspace-subject-manager.tsx:215,224` 吸收最新 revision，`workspace-subject-manager-sections.tsx:126` 未记录起始版本或要求核对新值。科目编辑已有显式 stale 核对。建议对齐分组编辑的版本快照与冲突恢复；尚未浏览器复现。
-4. **今日证据计数可能与复盘不同。** 同一完成 session 关联两张卡片，今日按 producedNote 布尔最多计1，而复盘按实体计2；归档后今日仍可能保留1。`action-center-service.ts:462`、`session-command-service.ts:461`、`daily-review-facts-service.ts:49`。建议先定义界面指标再统一消费者，真实浏览器和数据库计数待核验。
-5. **跨上海零点的新建复盘可能落到提交日。** 页面加载日固定，POST 只传 fields/idempotencyKey，服务使用 new Date。`daily-review-page.tsx:37`、`review-form.tsx:118,141`、`daily-review-service.ts:86`。建议绑定目标学习日；需时间可控服务测试和对应浏览器边界，不修改系统时间。
-6. **零学习仅提交复盘也可能显示“今日已闭环”。** `action-center-today-support.tsx:78` 只看 reviewSubmitted。需先核对产品定义，再决定是文案范围还是业务缺陷。未作缺陷定论。
+共同配置：本机合成资源、个人Workspace owner、AUTH_MULTI_USER/RBAC=false、AI=false、无SMTP。下列建议均未实施。
 
-## 功能缺失与覆盖缺口
+### F1 — P1：证据接力刷新后不能恢复
 
-- 当前未发现足以直接认定整项 v1.3 规划功能未实现的证据；“未验收”不能写成“未实现”。
-- 任务类型及资料分类的专用筛选当前未接入 UI/API；原 v1.3 规划要求共享目录，未明确要求独立筛选，故记录能力边界，不擅自扩大版本标准。
-- 本次没有产品浏览器成功操作，没有真实数据库事务/并发证据，没有真实空库闭环，不存在可宣称“浏览器通过”的项目。
-- 独立审阅覆盖上述三组范围；未重新审计整个 v1.4–v2.0，也未声称穷尽所有硬编码或并发消费者。
+- 账号：templates；journey在环境中断后也出现同类结果。
+- 最小复现：完成一次专注并保存收口 → 创建2张卡片 → 在第三张标题中输入文本 → 刷新 `/focus`。
+- 预期：恢复尚未显式结束的证据接力和表单草稿。`docs/ux/focus-timer.md:57` 明确承诺此行为。
+- 实际：回到“今天先学什么？”，原已完成session的证据接力无正常UI入口。已保存两张卡片仍存在；没有证据证明草稿被物理删除，问题是流程/草稿不可达。
+- 根因：[focus/page.tsx](/Users/as/Ai-Project/project/AreaForge/apps/web/app/(app)/focus/page.tsx:44)仅为active session挂载客户端；[session-query-service.ts](/Users/as/Ai-Project/project/AreaForge/apps/web/lib/study/session-query-service.ts:27)排除COMPLETED；[focus-session-effects.ts](/Users/as/Ai-Project/project/AreaForge/apps/web/components/focus-session-effects.ts:83)的恢复逻辑因此不可执行。任务历史链接也未携带sessionId。
+- 影响：核心学习闭环中的刷新、重新进入及恢复路径。
+- 建议范围：增加受所有权校验的“尚未结束证据流程”恢复入口，接通既有阶段标记与草稿恢复；补刷新/离开重入/登录恢复浏览器回归。
+- 证据：`evidence-reload.js`、`browser-results.json`对应结果、`evidence-reload-lost.png`。
 
-## 命令与结果
+### F2 — P2：损坏审计映射仍被当作可撤销
 
-| 命令 | 结果 | 证据类别 |
+- 账号/环境：独立专项库的合成owner，不是浏览器可直接实施的攻击场景。
+- 最小复现：合法合并含任务的来源科目 → 故障注入仅把审计 `sourceMapping.studyTasks` 改成空数组，保持原scopeHash → 查询最近操作 → 撤销。
+- 预期：按 `docs/modules/exam-workspace.md:23` 的审计损坏条款拒绝并整体回滚。
+- 实际：列表AVAILABLE，撤销成功；来源恢复活动，但被遗漏任务仍在目标。
+- 根因：[subject-merge-undo-service.ts](/Users/as/Ai-Project/project/AreaForge/apps/web/lib/study/subject-merge-undo-service.ts:272)只检查hash非空，不用[scope hash算法](/Users/as/Ai-Project/project/AreaForge/apps/web/lib/study/subject-merge-support.ts:64)重算；撤销按删减映射执行。
+- 影响：审计损坏后的恢复完整性和成功回执可信度；**未证明外部越权或可远程篡改审计**。
+- 建议范围：解析时验证映射与scopeHash绑定，损坏记录不可自动撤销；增加结构合法但内容缺项/变更的故障fixture。
+- 证据：`merge-regressions.ts`、`merge-regressions.json`第二项、独立只读复核。
+
+### F3 — P2：两处新建入口只改URL，不打开表单
+
+- 账号：journey、templates，标准主题桌面。
+- 最小复现：先进入 `/roadmap/allocation`，点击页头“新建投入”；或进入 `/knowledge/resources`，点击“添加学习资料”。
+- 预期：打开创建抽屉。实际：query已改变，抽屉仍关；硬刷新同一URL后抽屉出现，创建API本身正常。
+- 根因：[plan-rolling-client.tsx](/Users/as/Ai-Project/project/AreaForge/apps/web/components/plan-rolling-client.tsx:73)和[use-study-resource-draft.ts](/Users/as/Ai-Project/project/AreaForge/apps/web/components/use-study-resource-draft.ts:34)只在useState初始化读取创建参数，没有同步同路由query变更。
+- 影响：两处明显创建入口，普通用户可能以为按钮无效；存在刷新绕行。
+- 建议范围：让创建意图与客户端导航状态同步，保留已有草稿/关闭语义；补两处软导航回归，不修改业务API。
+- 证据：`drawer-regression.js`两个真实复现均softNavigationOpened=false、reloadOpened=true；对应截图。
+
+### F4 — P2：考试侧栏日期显示早一天
+
+- 账号：journey；目标日输入 `2027-12-18`。
+- 最小复现：首次设置填写该日期并保存 → 重进考试与科目。
+- 预期：编辑框与侧栏都显示12月18日。实际：输入框18日、侧栏17日；数据库 `2027-12-17 16:00:00` 为正确的上海18日零点，**不是数据库日期被改错**。
+- 根因：[workspace-settings-sidebar.tsx](/Users/as/Ai-Project/project/AreaForge/apps/web/components/workspace-settings-sidebar.tsx:59)直接对UTC ISO执行slice(0,10)。
+- 影响：考试目标摘要及用户对保存结果的理解。
+- 建议范围：复用已有上海日期格式化函数，覆盖日期字段生产者/展示消费者。
+- 证据：`manage-subjects.js`、`exam-date-disagreement.png`及原始SQL文本日期。
+
+### F5 — P2：今日与复盘的“证据”不是同一量纲
+
+- 账号：journey与templates都复现。
+- 最小复现：同一完成session创建并关联两张知识卡片 → 看证据接力、今日、每日复盘。
+- 预期：同名“条证据”指标有一致含义，或明确说明不同口径。
+- 实际：接力2条、复盘2项、今日1条；两张实体和关联均存在，不是数据丢失。
+- 根因：[action-center-service.ts](/Users/as/Ai-Project/project/AreaForge/apps/web/lib/study/action-center-service.ts:462)汇总session的producedNote/producedMistake布尔标记，页面却标“条证据”；复盘统计实际有效回执。
+- 影响：今日闭环与复盘的反馈一致性。
+- 建议范围：明确指标量纲后统一展示或重命名。`docs/ux/focus-timer.md:72`要求保留历史产出标记，不能为了归档后的实体数量而清零这些标记。
+- 证据：`evidence-reload.js`、`daily-review.js`及`database-evidence.json`。
+
+### F6 — P2：首次设置越界输入仅返回机器码
+
+- 账号：templates实际浏览器；另有无数据库纯函数测试。
+- 最小复现：科目名填121字符 → 下一步 → 确认建立。
+- 预期：确认前发现越界，并指出字段及恢复方法。
+- 实际：允许进入确认；API400后只显示 `INVALID_REQUEST`；返回修改仍保留121字符。四种科目/分组名称或标识越界与错误映射，共5个新增断言失败。
+- 根因：[first-use.ts](/Users/as/Ai-Project/project/AreaForge/apps/web/lib/workspace/first-use.ts:145)缺少API已有的120/80长度校验，[:267](/Users/as/Ai-Project/project/AreaForge/apps/web/lib/workspace/first-use.ts:267)原样返回未映射code；输入控件未限制长度。
+- 影响：首次设置的输入契约与错误恢复体验；API仍正确拒绝非法写入，没有部分创建。
+- 建议范围：统一共享长度约束及中文字段提示，保留草稿并补真实失败恢复检查。
+- 证据：`first-use-boundary.test.ts/.log`、`templates.js`、`setup-invalid-request.png`。
+
+### F7 — P2：分组改名冲突恢复缺少新值核对
+
+- 账号：journey，同一owner两个真实标签页。
+- 最小复现：A、B同时编辑“科学方法” → B保存名称B → A保存名称A收到409 → A再保存。
+- 预期：展示新值并显式核对后，才允许用旧草稿覆盖；同页面科目编辑已有此保护。
+- 实际：B200、A409、A重试200，最终名称A；A仍保留旧输入，没有科目编辑那样的“已核对”环节。
+- 根因：[workspace-subject-manager-sections.tsx](/Users/as/Ai-Project/project/AreaForge/apps/web/components/workspace-subject-manager-sections.tsx:126)只保存编辑文字，未保存起始revision；[workspace-subject-manager.tsx](/Users/as/Ai-Project/project/AreaForge/apps/web/components/workspace-subject-manager.tsx:215)重试采用已吸收的新revision。
+- 影响：并发编辑下用户不能充分辨识即将覆盖的修改；不是越权，也不是没有409保护。
+- 建议范围：给分组编辑绑定基线与新值比较，复用科目冲突恢复交互。
+- 证据：`group-conflict.js`、`browser-actions.log`的200/409/200及读回。日志中的createStatus=201曾是测试脚本占位值，已专门更正并排除，不用它证明分组创建HTTP状态；创建本身由页面与数据库确认。
+
+## 4. 不应算作产品缺陷的结果
+
+- **已撤回的一项错误断言**：合并后新建并完成的session不在原迁移映射内，撤销后仍保留目标科目符合“只恢复本次迁移”的契约。普通任务改科目也不迁移历史session。`merge-regressions.json`第一项确实观察到task/session科目不同，但原测试把未经确认的永久等式当作不变量；保留原日志，**不计入缺陷或数据损坏**。
+- 最后一个活动科目归档409、活动计时科目归档409、未知新建类型400、group恢复不自动重挂科目，均为合理保护/明示契约。
+- 无学习的账号可以保存每日复盘，今日同时显示“行动等待开始”和复盘“今日已闭环”。已实际观察，但未把“已完成复盘”认定为伪造学习；文案范围可后续澄清。
+- 旧实例源码不匹配、测试执行器缺AUTH_SESSION_SECRET、错误字段/定位器、page.request未带当前浏览器会话、Fetch Response.status误当函数，均为工具/fixture问题。已定位后使用正确契约继续，不作为功能缺失。
+- 初始截图捕获到入场动画，文字偏暗；已在动画结束态重新截图并视觉检查，见 `today-settled.png`、`contrast-settled.png`，不把过渡帧当主题缺陷。
+
+## 5. 自动化命令、数量与证据类型
+
+以下均为本次执行，日志在本目录；历史验收结果没有替代本次运行。
+
+| 命令/执行入口 | 实际结果 | 证明范围 |
 |---|---|---|
-| `CI=true pnpm check` | PASS；Core190、Web1070、config7、storage43、auth20、ai25、db49，合计1404包级测试通过、0失败、0跳过；另 capacity fixture3/3。lint0 error/197 warning；Prisma validate/typecheck/production build通过 | 纯规则、mock、结构与工程门禁；无真实业务数据库/浏览器 |
-| `pnpm dev:test:selftest` | PASS，脚本未输出数字总数 | 测试池选择/锁/静态护栏 |
-| `pnpm dev:test:typecheck` | PASS | 类型检查 |
-| `pnpm ops:v13:subject-merge:typecheck` | PASS | 类型检查，不是21组runtime通过 |
-| `pnpm dev:test:refresh -- --slot 1 --dry-run --json` | PASS，计划替换槽1、43171；未实际替换 | 只读选择计划 |
-| `pnpm dev:test:doctor -- --json` | PASS | 当前池投影与Docker容量 |
-| `pnpm dev:test:latest -- --json` | PASS，旧实例，不匹配当前源码 | 身份查询 |
-| `node --check output/playwright/v13-local-acceptance-20261005/environment.cjs` | PASS | 新执行器语法，未执行 provision |
-| `pnpm exec tsx --test output/playwright/v13-local-acceptance-20261005/first-use-boundary.test.ts` | FAIL，0通过/5失败/0跳过 | 真实纯函数输入边界复现 |
-| `git diff --check` | PASS | 差异空白检查 |
-| `playwright-cli ... open about:blank --headed` | PASS | 工具启动，非产品验收 |
+| `CI=true pnpm check` | **PASS**；Core190、Web1070、config7、storage43、auth20、ai25、db49，共1404包级测试，0失败/0跳过；另capacity fixture3/3；lint0 error/197 warning；类型、Prisma validate及production build通过 | 纯规则、mock、结构断言、工程门禁。Web测试中有源码正则/HTML断言，不等于浏览器 |
+| `pnpm dev:test:selftest`、`pnpm dev:test:typecheck` | PASS；selftest未输出数字总数 | 池选择、锁与护栏、类型 |
+| `pnpm ops:v13:subject-merge:typecheck` | PASS | 专项类型检查 |
+| `pnpm exec tsx --test .../first-use-boundary.test.ts` | **FAIL：0通过/5失败/0跳过** | 首次设置真实纯函数边界，不是mock浏览器 |
+| `node .../environment.cjs provision` 内两次 `pnpm exec prisma migrate deploy` | 两个新库各55条PASS | 实际PostgreSQL迁移；不覆盖真实历史生产数据升级 |
+| `node .../environment.cjs refresh` → `pnpm dev:test:refresh -- --slot 1 ... --json` | 两次成功 | 真实production-build容器及运行身份 |
+| `pnpm dev:test:refresh -- --slot 1 --dry-run --json`、doctor、latest | PASS；最终latest已更新 | dry-run不冒充部署，最终身份见latest/health |
+| `node .../environment.cjs merge-runtime` | 首次配置缺失失败；补齐合成配置后 **21/21 PASS** | 实库guard、完整图/精确undo、活动session、权限/快照、唯一冲突、事务故障、过期/映射漂移及11组并发/阶段边界 |
+| `node .../environment.cjs merge-extra` | 原始2个候选断言均FAIL；独立复核后 **1个确认产品缺陷、1个错误判据撤回** | 实库故障注入与65秒真实计时；原失败日志保留，不改成虚假全绿 |
+| `merge-browser-assert before / merged / undone` | **3阶段PASS** | fixture13类映射逐ID、去重关系删除/恢复、来源归档、撤销标题保留。不是全数据库非干扰或全部副作用证明 |
+| `browser.cjs <scenario.js>` 与 Playwright CLI实际操作 | 结构化日志43次调用：33次返回结果、10次工具/环境中断；另有直接CLI交互。这不是独立产品用例通过率 | 真实点击/填写/提交/回读、故障注入；逐场景结果见browser-results.json |
+| `layout.js` | **21/21 无横向溢出** | 7页×标准1440/标准390/高对比320。另有静态帧视觉核验 |
+| `drawer-regression.js` | **2/2 复现失败** | 两个软导航入口；硬刷新打开作为对照 |
+| `preview-late-response.js` | PASS，刷新期禁用，前后两次旧快照均409 | 实际网络迟到响应；不是完整双RSC倒序矩阵 |
+| 执行器语法、JSON解析、`git diff --check` | PASS | 证据/测试脚本静态完整性，不能替代功能测试 |
 
-操作准备中一次错误查询 `packages/db/prisma/migrations` 得到 ENOENT；已按 `prisma.config.ts` 纠正为 `prisma/migrations` 并得到55条。另一次假定的 auth 源文件名不存在，随后按 rg 定位到真实文件。这些是检查工具路径错误，非产品失败。pnpm dry-run 调用曾输出自动的 Already up to date；未执行升级或改变依赖版本，最终需按 baseline 核对文件。
+数据库审计读回：旅程workspace仅1、DailyReview仅1、DAILY_REVIEW_MINIMUM仅1；浏览器合并完成审计1、撤销审计1；旅程库活跃session最终0。专项fixture清空及直接准备的历史数据与UI成功路径分开记录。
 
-日志：`check.log`、`test-pool.log`、`merge-typecheck.log`、`first-use-boundary.log`。未执行项：数据库 provision、migration deploy、fixture 账号、实际 refresh、21组合并 runtime、完整浏览器矩阵；原因是精确资源包待批准，不计为测试跳过。
+## 6. 环境事件与未验证项
 
-## 资源收尾
+### 已处理的环境事件
 
-- 本次只新增当前目录内的证据与测试脚本；不修改产品逻辑、仓库原有文档、旧证据或 Git 索引。
-- `environment.cjs` 已准备，包含两个新库的独立绑定、合成密码私有存储和日志脱敏；未调用 provision，因而尚无本次新数据库/卷/账号/私有凭据文件。
-- 旧槽1、槽2/3、所有旧数据库/卷和失败现场均保留。
-- Playwright `v13-local-20261005` 为本次新会话，停在 about:blank，未保存产品会话凭据。
-- 未触碰生产、Provider、SMTP、备份恢复、Release、commit/push、系统安装或全局配置。
+发生过宿主机ENOSPC，随后Docker后端退出。未删除其他任务缓存、容器或卷；只读诊断后空间恢复，启动既有OrbStack并恢复本次DB/槽1。PostgreSQL从同卷完成WAL恢复，动态端口变化导致Web一度DatabaseNotReachable；查明端口变化后按正式refresh重建绑定。health、数据库记录及后续浏览器再次通过。health单独曾不能发现业务DB不可达，因此没有用health替代登录/提交验证。
 
-## v1.3 仍需处理清单
+外部提交改变了HEAD，但产品指纹未变；最终实例已绑定新HEAD。原有源码与旧证据文件字节均保留。本代理只新增/修改当前证据目录和标准命令生成产物，未修改产品代码。
 
-1. 数据一致性：在批准的独立库复验上述撤销后新关联 session、审计映射完整性和真实并发；依据结果确定修复范围，不能把静态风险直接写成已复现漏洞。
-2. 学习闭环：以当前55-migration新空库，从真实首次设置开始，完成实际至少25分钟有效学习、收口、知识证据、复盘和今日一致性核对。
-3. 普通功能：完成科目/分组增改排归档恢复、模板确认前后、五种任务/八种资料分类和预览引用计数验收；明确专用分类筛选边界。
-4. 交互体验：修复或另行安排首次设置长度/错误提示；复验分组冲突恢复，以及桌面/手机网络失败、丢回执、长文本和键盘焦点。
-5. 工程验证：当前总门禁已过，但不得以此代替55条迁移实际部署、21组数据库专项、真实浏览器、时间边界和最终源码绑定。
+### 仍未覆盖，不能列为通过
 
-下一步只需要对已展示的本地资源包作出批准或范围选择；收到批准后在同一份报告中续写实际结果，保留失败测试，不修改产品来让验收变绿。
+1. 两个并发RSC刷新真正倒序完成、所有页面/弹层的全部网络乱序组合；已做单响应迟到与二次快照拒绝。
+2. 双undo、merge与undo相互竞争、全部业务消费者并发、真实进程强杀下的科目合并；现有专项使用事务故障注入和真实排队并发，不能称为进程强杀矩阵。
+3. 上海午夜前打开新复盘、午夜后提交：静态候选为页面绑定显示日而POST使用提交时new Date，见 `daily-review-page.tsx:37`、`review-form.tsx:118,141`、`daily-review-service.ts:86`。未实际跨午夜或注入时钟验证，**不是已复现缺陷**。
+4. 全量硬编码清查、所有六个阶段模板分别创建、实际手机硬件/完整读屏和键盘矩阵、全部页面/主题/文字比例组合。
+5. 上传文件体、真实AI/SMTP、生产、Release及v1.4–v2.0全域能力均未验证；这些不由本次局部结果推导通过。
+
+没有需要新权限才能继续的当前阻塞；用户本次资源包已执行。以上是覆盖边界，不是借用“阻塞”来认领完整完成。
+
+## 7. 资源与交付
+
+- 保留本次槽1、专用PostgreSQL容器/卷、两个数据库、合成记录及失败现场，便于继续检查。主旅程浏览器已回到标准深色桌面今日页，其他具名验收浏览器仍可查看合成资料。
+- 槽2/3和旧库/卷均未删除。外部Docker退出影响过旧容器运行状态，本次只恢复自有DB和槽1，没有借此启动/清理其他专项。
+- 临时执行器没有后台持续worker；专项命令已结束。私有合成登录材料保持私有权限，不打印密码、token或数据库连接串。没有遗留新增长期Web容器。
+- 日志主入口：`browser-actions.log`、`browser-results.json`、`database-evidence.json`、`merge-runtime.log`、`merge-regressions.json`、`merge-browser-assert.log`、`check.log`、`latest.txt`、`health.json`。
+- 静态代码审阅由三个限定只读子代理完成，合并语义与学习恢复又做了独立复核。复核纠正了一个错误断言，没有替代真实测试。
+
+## 8. v1.3仍需处理清单
+
+1. **数据一致性/恢复可信度**：F2 审计映射完整性；补结构合法但内容损坏的拒绝。未发现已证实越权路径。
+2. **阻断学习闭环恢复**：F1 证据接力刷新/重新进入恢复；覆盖真实草稿和已保存证据回执。
+3. **普通功能**：F3 两处新建入口；F4 日期显示；F5 证据指标量纲；F7 分组并发编辑的新值核对。
+4. **交互体验**：F6 首次设置字段边界与中文错误提示；继续补键盘/读屏及异常恢复覆盖。
+5. **工程验证缺口**：跨午夜复盘、完整响应倒序、双undo/跨消费者并发与真实强杀；修复后按受影响范围重跑，再申请完整本地验收。
+
+本次没有修复业务、提交、发布或生产操作。主要能力“可以用”与“通过完整v1.3验收”是不同结论：前者已有大量实操证据，后者目前不成立。

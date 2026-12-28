@@ -1,0 +1,1 @@
+async page=>{const message=await page.getByText(/服务端已更新，你的输入已保留/).innerText();const retained=await page.getByRole('textbox',{name:'名称',exact:true}).last().inputValue();await page.getByRole('button',{name:'已核对，保留输入继续编辑',exact:true}).click();return{message,retained};}

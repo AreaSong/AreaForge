@@ -1,0 +1,20 @@
+{
+  "database": "areaforge_test_v13journey_20261006_acceptance",
+  "fixtures": [
+    {
+      "role": "empty",
+      "actor": "v13-20261006-empty",
+      "subjectId": "v13-repair-empty-legacy",
+      "legacyCode": "COMPUTER_ORGANIZATION",
+      "startingWorkspaces": 0
+    },
+    {
+      "role": "merge",
+      "actor": "v13-20261006-merge",
+      "subjectId": "v13-repair-merge-legacy",
+      "legacyCode": "OPERATING_SYSTEM",
+      "startingWorkspaces": 0
+    }
+  ],
+  "evidence": "direct synthetic fixture input only"
+}

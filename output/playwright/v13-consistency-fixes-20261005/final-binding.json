@@ -1,0 +1,12 @@
+{
+  "head": "a0ea85c8dd4423bf6372de731bea523f720f8f2e",
+  "sourceFingerprint": "sha256:a2035531bc7fcc2d89cd233836dfc25a7b9d36ea1803ba561f4f95b690c1b2a2",
+  "buildId": "sha256:9f031a34d2132bb4b308e698db70a70fe6d5259274e8a7b754cd0a4af91238d2",
+  "healthStatus": 200,
+  "sourceMatches": true,
+  "commitMatches": true,
+  "poolUpdated": true,
+  "slot": 1,
+  "url": "http://127.0.0.1:43171",
+  "checkedAt": "2026-10-05T14:51:27.502Z"
+}

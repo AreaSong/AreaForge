@@ -24,6 +24,8 @@ import { useUnsavedChangesWarning } from "@/lib/client/use-unsaved-changes-warni
 import type { PlanInboxItemDto } from "@/lib/contracts";
 import type { DailyReviewDto } from "@/lib/contracts";
 import { classifyApiFailure } from "@/lib/client/api-errors";
+import { createExclusiveOperationGate } from "@/lib/client/operation-gates";
+import { reconcileSavedReviewFields, type ReviewFields } from "@/components/review-form-state";
 
 interface ReviewFormProps {
   userId: string;
@@ -31,14 +33,6 @@ interface ReviewFormProps {
   studyDayKey: string;
   review: DailyReviewDto | null;
   inboxItem: PlanInboxItemDto | null;
-}
-
-interface ReviewFields {
-  summary: string;
-  lostControl: string;
-  keepAction: string;
-  tomorrowMinimum: string;
-  mood: string;
 }
 
 interface ReviewDraft {
@@ -58,7 +52,11 @@ interface ReviewConflict {
 
 const moodOptions = ["焦虑", "麻木", "想她", "自责", "有斗志", "很累", "平静", "失控"] as const;
 
-export function ReviewForm({ userId, workspaceId, studyDayKey, review, inboxItem: initialInboxItem }: ReviewFormProps) {
+export function ReviewForm(props: ReviewFormProps) {
+  return <ReviewFormEditor key={`${props.userId}:${props.workspaceId}:${props.studyDayKey}`} {...props} />;
+}
+
+function ReviewFormEditor({ userId, workspaceId, studyDayKey, review, inboxItem: initialInboxItem }: ReviewFormProps) {
   const router = useRouter();
   const draftKey = `areaforge.daily-review.draft.${userId}.${workspaceId}.${studyDayKey}`;
   const [baseline, setBaseline] = useState(review);
@@ -71,13 +69,16 @@ export function ReviewForm({ userId, workspaceId, studyDayKey, review, inboxItem
   const [conflict, setConflict] = useState<ReviewConflict | null>(null);
   const [conflictOpen, setConflictOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const [saveGate] = useState(createExclusiveOperationGate);
   const currentMood = fields.mood;
   const dirty = !reviewFieldsEqual(fields, fieldsFromReview(baseline));
   const hasLegacyMood = currentMood.length > 0 && !moodOptions.includes(currentMood as (typeof moodOptions)[number]);
 
   useUnsavedChangesWarning(dirty);
+  useEffect(() => () => saveGate.invalidate(), [saveGate]);
 
   useEffect(() => {
+    if (draftReady) return;
     const timer = window.setTimeout(() => {
       const draft = loadPrivateBusinessDraft(draftKey, SHORT_PRIVATE_DRAFT_TTL_MS, isReviewDraft);
       if (draft?.workspaceId === workspaceId && draft.studyDayKey === studyDayKey) {
@@ -90,7 +91,7 @@ export function ReviewForm({ userId, workspaceId, studyDayKey, review, inboxItem
       setDraftReady(true);
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [baseline, draftKey, studyDayKey, workspaceId]);
+  }, [baseline, draftKey, draftReady, studyDayKey, workspaceId]);
 
   useEffect(() => {
     if (!draftReady) return;
@@ -111,7 +112,9 @@ export function ReviewForm({ userId, workspaceId, studyDayKey, review, inboxItem
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (saving || conflict) return;
+    if (!draftReady || saving || conflict) return;
+    const saveToken = saveGate.acquire();
+    if (!saveToken) return;
     setError(null);
     setSaved(false);
     setSaving(true);
@@ -139,6 +142,7 @@ export function ReviewForm({ userId, workspaceId, studyDayKey, review, inboxItem
             idempotencyKey,
           })
         : await createDailyReview({ ...payload, idempotencyKey });
+      if (!saveGate.isActive(saveToken)) return;
       const body = response.body;
       const failure = classifyApiFailure(response);
 
@@ -176,14 +180,15 @@ export function ReviewForm({ userId, workspaceId, studyDayKey, review, inboxItem
       completeIdempotentCommand(commandScope);
       setBaseline(body.review);
       setInboxItem(isPlanInboxItemDto(body.inboxItem) ? body.inboxItem : null);
-      setFields(fieldsFromReview(body.review));
-      removePrivateBusinessDraft(draftKey);
+      const savedFields = fieldsFromReview(body.review);
+      // 回执只确认本次提交；等待期间的新输入仍是基于最新版本的草稿。
+      setFields((current) => reconcileSavedReviewFields(current, submission.fields, savedFields));
       setSaved(true);
       startTransition(() => router.refresh());
     } catch {
-      setError("网络不可用，复盘草稿与命令身份已保留；恢复网络后请显式重试。");
+      if (saveGate.isActive(saveToken)) setError("网络不可用，复盘草稿与命令身份已保留；恢复网络后请显式重试。");
     } finally {
-      setSaving(false);
+      if (saveGate.release(saveToken)) setSaving(false);
     }
   }
 
@@ -272,13 +277,13 @@ export function ReviewForm({ userId, workspaceId, studyDayKey, review, inboxItem
             primaryType="submit"
             primaryLabel={baseline ? "更新复盘与明日行动" : "完成复盘"}
             primaryIcon={<Save size={16} aria-hidden />}
-            primaryDisabled={conflict !== null}
+            primaryDisabled={!draftReady || conflict !== null}
             loading={saving || isPending}
             hint="复盘和明日行动会一起保存，不会出现半份结果。"
           />
         </form>
         <div aria-live="polite">
-          {saved ? <p className="sr-only">复盘与明日最低行动已保存。</p> : null}
+          {saved ? <p role="status" className={dirty ? "text-sm text-amber-200" : "sr-only"}>{dirty ? "已保存提交时的复盘；后续修改仍为本地草稿，请再次保存。" : "复盘与明日最低行动已保存。"}</p> : null}
           {error ? <Alert tone="danger">{error}</Alert> : null}
         </div>
         {conflict && !conflictOpen ? (
@@ -292,7 +297,7 @@ export function ReviewForm({ userId, workspaceId, studyDayKey, review, inboxItem
       title="复盘已在其他页面更新"
       description="本地草稿、首次提交基线和服务端最新值均已保留。系统不会强制覆盖或自动重放。"
       conflictFields={conflict?.conflictFields ?? []}
-      comparisons={conflict ? reviewConflictComparisons(conflict) : []}
+      comparisons={conflict ? reviewConflictComparisons({ ...conflict, submitted: { ...conflict.submitted, fields } }) : []}
       onClose={() => setConflictOpen(false)}
       onAdoptServer={() => {
         if (!conflict) return;

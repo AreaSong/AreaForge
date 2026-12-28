@@ -1,0 +1,1 @@
+async page=>{await page.getByRole('link',{name:'阶段管理 →',exact:true}).click();await page.getByRole('textbox',{name:'阶段名称',exact:true}).waitFor();return{url:page.url(),snapshot:await page.locator('main').first().ariaSnapshot()};}

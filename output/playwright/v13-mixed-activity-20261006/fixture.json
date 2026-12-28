@@ -1,0 +1,63 @@
+{
+  "workspaceId": "cmuw04j5x00002wrtnqt85mlx",
+  "subjectId": "cmuw04j6100012wrt026y5dup",
+  "day": "2026-10-06",
+  "cases": [
+    {
+      "name": "mixed",
+      "total": 29,
+      "effective": 24,
+      "count": 2,
+      "low": 1,
+      "date": "2026-10-05T16:00:00.000Z"
+    },
+    {
+      "name": "review-only",
+      "total": 0,
+      "effective": 0,
+      "count": 0,
+      "low": 0,
+      "date": "2026-10-04T16:00:00.000Z"
+    },
+    {
+      "name": "test-only",
+      "total": 0,
+      "effective": 0,
+      "count": 0,
+      "low": 0,
+      "date": "2026-10-03T16:00:00.000Z"
+    },
+    {
+      "name": "study-only",
+      "total": 12,
+      "effective": 10,
+      "count": 1,
+      "low": 1,
+      "date": "2026-10-02T16:00:00.000Z"
+    },
+    {
+      "name": "empty",
+      "total": 0,
+      "effective": 0,
+      "count": 0,
+      "low": 0,
+      "date": "2026-10-01T16:00:00.000Z"
+    },
+    {
+      "name": "boundary-before",
+      "total": 3,
+      "effective": 3,
+      "count": 1,
+      "low": 0,
+      "date": "2026-09-25T16:00:00.000Z"
+    },
+    {
+      "name": "boundary-after",
+      "total": 6,
+      "effective": 6,
+      "count": 1,
+      "low": 0,
+      "date": "2026-09-26T16:00:00.000Z"
+    }
+  ]
+}

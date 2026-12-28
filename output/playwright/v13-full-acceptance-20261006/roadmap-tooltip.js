@@ -1,0 +1,1 @@
+async page=>{await page.goto('http://127.0.0.1:43171/roadmap');const bar=page.getByTitle(/自定义研究阶段/);await bar.hover();return{stageTooltip:await bar.getAttribute('title'),expected:'10/06 ~ 11/05',source:'actual rendered title attribute',browserTimezone:await page.evaluate(()=>Intl.DateTimeFormat().resolvedOptions().timeZone)};}

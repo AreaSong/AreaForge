@@ -1,0 +1,14 @@
+{
+  "database": "areaforge_test_v13journey_20261005_current",
+  "migrations": 55,
+  "mismatches": [],
+  "counts": [
+    {
+      "workspaces": 1,
+      "subjects": 4,
+      "tasks": 2,
+      "stages": 1
+    }
+  ],
+  "unchanged": true
+}

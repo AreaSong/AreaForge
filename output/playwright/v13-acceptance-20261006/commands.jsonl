@@ -1,0 +1,17 @@
+{"command":"pnpm exec tsx --test scripts/quality/v13-subject-merge-isolation.test.ts","exitCode":0,"log":"merge-isolation.log","at":"2026-10-06T02:34:29.042Z"}
+{"command":"pnpm ops:v13:subject-merge:typecheck","exitCode":0,"log":"merge-typecheck.log","at":"2026-10-06T02:34:33.338Z"}
+{"command":"pnpm check","exitCode":0,"log":"check.log","at":"2026-10-06T02:36:33.649Z"}
+{"command":"pnpm exec prisma migrate deploy","exitCode":0,"log":"migration-0.log","at":"2026-10-06T02:50:53.981Z"}
+{"command":"pnpm exec prisma migrate deploy","exitCode":0,"log":"migration-1.log","at":"2026-10-06T02:50:56.820Z"}
+{"command":"pnpm dev:test:refresh -- --slot 1 --note v1.3 full local acceptance 20261006 --json","exitCode":0,"log":"refresh.log","at":"2026-10-06T02:52:43.416Z"}
+{"command":"pnpm ops:v13:subject-merge:runtime:selftest","exitCode":0,"log":"merge-runtime.log","at":"2026-10-06T02:52:44.687Z"}
+{"command":"pnpm ops:v13:subject-merge:runtime:selftest","exitCode":1,"log":"guard-missing.log","at":"2026-10-06T02:56:48.494Z"}
+{"command":"pnpm ops:v13:subject-merge:runtime:selftest","exitCode":1,"log":"guard-wrong.log","at":"2026-10-06T02:56:49.716Z"}
+{"command":"pnpm exec tsx output/playwright/v13-acceptance-20261006/fixtures.ts legacy","exitCode":1,"log":"fixture-legacy.log","at":"2026-10-06T03:31:04.801Z"}
+{"command":"pnpm exec tsx output/playwright/v13-acceptance-20261006/fixtures.ts merge","exitCode":0,"log":"fixture-merge.log","at":"2026-10-06T03:31:54.573Z"}
+{"command":"pnpm exec tsx output/playwright/v13-acceptance-20261006/fixtures.ts legacy","exitCode":0,"log":"fixture-legacy-rerun.log","at":"2026-10-06T03:33:25.023Z"}
+{"command":"pnpm exec tsx output/playwright/v13-acceptance-20261006/merge-assert.ts preview-before","exitCode":0,"log":"preview-before.log","at":"2026-10-06T03:34:19.856Z"}
+{"command":"pnpm exec tsx output/playwright/v13-acceptance-20261006/merge-assert.ts preview-after","exitCode":0,"log":"preview-after.log","at":"2026-10-06T03:36:39.171Z"}
+{"command":"pnpm exec tsx output/playwright/v13-acceptance-20261006/merge-assert.ts merged","exitCode":0,"log":"merged-assert.log","at":"2026-10-06T03:39:58.584Z"}
+{"command":"pnpm exec tsx output/playwright/v13-acceptance-20261006/merge-assert.ts undone","exitCode":0,"log":"undone-assert.log","at":"2026-10-06T03:44:49.296Z"}
+{"command":"pnpm exec tsx --test output/playwright/v13-acceptance-20261006/chart-contract.test.ts","exitCode":1,"log":"chart-regression.log","at":"2026-10-06T03:56:33.948Z"}

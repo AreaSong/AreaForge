@@ -1,0 +1,19 @@
+{"command":"pnpm exec tsx --test scripts/quality/v13-subject-merge-isolation.test.ts","exitCode":0,"log":"merge-isolation.log","at":"2026-10-06T06:22:34.908Z"}
+{"command":"pnpm ops:v13:subject-merge:typecheck","exitCode":0,"log":"merge-typecheck.log","at":"2026-10-06T06:22:47.135Z"}
+{"command":"pnpm check","exitCode":0,"log":"check.log","at":"2026-10-06T06:23:36.378Z"}
+{"command":"pnpm exec prisma migrate deploy","exitCode":0,"log":"migration-0.log","at":"2026-10-06T06:25:11.991Z"}
+{"command":"pnpm exec prisma migrate deploy","exitCode":0,"log":"migration-1.log","at":"2026-10-06T06:25:15.024Z"}
+{"command":"pnpm dev:test:refresh -- --slot 1 --note v1.3 independent full acceptance 20261006 --json","exitCode":0,"log":"refresh.log","at":"2026-10-06T06:26:15.607Z"}
+{"command":"pnpm ops:v13:subject-merge:runtime:selftest","exitCode":0,"log":"merge-runtime.log","at":"2026-10-06T06:26:16.881Z"}
+{"command":"pnpm exec tsx --test output/playwright/v13-full-acceptance-20261006/date-regressions.test.ts","exitCode":1,"log":"date-utc.log","at":"2026-10-06T06:30:33.732Z"}
+{"command":"pnpm exec tsx --test output/playwright/v13-full-acceptance-20261006/date-regressions.test.ts","exitCode":1,"log":"date-shanghai.log","at":"2026-10-06T06:30:34.787Z"}
+{"command":"pnpm exec tsx output/playwright/v13-full-acceptance-20261006/fixtures.ts merge","exitCode":0,"log":"fixture-merge.log","at":"2026-10-06T06:36:17.537Z"}
+{"command":"pnpm exec tsx output/playwright/v13-full-acceptance-20261006/merge-assert.ts preview-before","exitCode":0,"log":"preview-before.log","at":"2026-10-06T06:36:44.936Z"}
+{"command":"pnpm exec tsx output/playwright/v13-full-acceptance-20261006/merge-assert.ts preview-after","exitCode":0,"log":"preview-after.log","at":"2026-10-06T06:37:55.611Z"}
+{"command":"pnpm exec tsx output/playwright/v13-full-acceptance-20261006/merge-assert.ts merged","exitCode":0,"log":"merged-after-loss.log","at":"2026-10-06T06:38:44.256Z"}
+{"command":"pnpm exec tsx output/playwright/v13-full-acceptance-20261006/merge-assert.ts undone","exitCode":0,"log":"undone-assert.log","at":"2026-10-06T06:41:49.010Z"}
+{"command":"pnpm exec tsx output/playwright/v13-full-acceptance-20261006/fixtures.ts legacy","exitCode":0,"log":"fixture-legacy.log","at":"2026-10-06T06:48:47.190Z"}
+{"command":"pnpm exec tsx output/playwright/v13-full-acceptance-20261006/capacity-fixture.ts","exitCode":0,"log":"capacity-fixture.log","at":"2026-10-06T06:59:34.154Z"}
+{"command":"pnpm exec tsc -p output/playwright/v13-full-acceptance-20261006/tsconfig.date-regressions.json","exitCode":0,"log":"date-typecheck.log","at":"2026-10-06T07:24:13.826Z"}
+{"command":"pnpm exec tsx --test output/playwright/v13-full-acceptance-20261006/date-regressions.test.ts","exitCode":1,"log":"date-utc-typed.log","at":"2026-10-06T07:24:14.537Z"}
+{"command":"pnpm exec tsx --test output/playwright/v13-full-acceptance-20261006/date-regressions.test.ts","exitCode":1,"log":"date-shanghai-typed.log","at":"2026-10-06T07:24:15.174Z"}

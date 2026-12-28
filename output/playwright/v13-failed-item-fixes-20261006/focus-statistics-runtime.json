@@ -1,0 +1,43 @@
+{
+  "pass": true,
+  "evidence": "Synthetic persisted activity inputs, real service queries and archive/restore commands; not a real timed journey",
+  "actor": "v13-full-20261006-longname",
+  "workspaceId": "cmuwszzvy000005rtb9886dod",
+  "subjectId": "cmuwszzwq000105rtah3t7pje",
+  "before": {
+    "focusMinutes": 17,
+    "focusSessions": 2,
+    "chartMinutes": [
+      {
+        "subjectId": "cmuwszzwq000105rtah3t7pje",
+        "title": "混合活动科目",
+        "effectiveMinutes": 12
+      }
+    ],
+    "streakDays": 1
+  },
+  "archived": {
+    "focusMinutes": 17,
+    "focusSessions": 2,
+    "chartMinutes": [
+      {
+        "subjectId": "cmuwszzwq000105rtah3t7pje",
+        "title": "混合活动科目",
+        "effectiveMinutes": 12
+      }
+    ],
+    "streakDays": 1
+  },
+  "restored": {
+    "focusMinutes": 17,
+    "focusSessions": 2,
+    "chartMinutes": [
+      {
+        "subjectId": "cmuwszzwq000105rtah3t7pje",
+        "title": "混合活动科目",
+        "effectiveMinutes": 12
+      }
+    ],
+    "streakDays": 1
+  }
+}

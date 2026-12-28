@@ -1,0 +1,22 @@
+Scope: all 9 workspace projects
+✓ Lockfile passes supply-chain policies (verified 23h ago)
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 446ms using pnpm v11.7.0
+{
+  "pool": "areaforge-dev-test",
+  "latest": {
+    "slot": 1,
+    "container": "areaforge-dev-test-1",
+    "port": 43171,
+    "url": "http://127.0.0.1:43171",
+    "status": "running",
+    "note": "v1.3 three findings and pending recovery repaired 20261006",
+    "generation": 1791264798400,
+    "commit": "a0ea85c8dd4423bf6372de731bea523f720f8f2e",
+    "sourceFingerprint": "sha256:c6b1aebf9fdebb0df6cbcb6802ac6e63e88e6b8ffc608353f36fe2703c1df67b",
+    "buildId": "sha256:7fbcd9ad08c87ea6acb873a890e112639b919ad81db07efe300ddff1e4fec943",
+    "fixtureId": null
+  }
+}

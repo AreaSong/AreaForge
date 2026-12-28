@@ -1,0 +1,12 @@
+const fs=require('fs'),assert=require('assert/strict'),{execFileSync}=require('child_process');
+const e=require('./run.cjs');
+const command=(cmd,args)=>execFileSync(cmd,args,{cwd:e.root,encoding:'utf8',env:{...process.env,CI:'true'},stdio:['ignore','pipe','pipe']}).trim();
+(async()=>{
+ const raw=command('pnpm',['dev:test:latest','--','--json']);const latest=JSON.parse(raw.slice(raw.indexOf('{'))).latest;
+ const source=command('pnpm',['exec','tsx','-e','import {computeProductExperienceSourceHash} from "./scripts/quality/product-experience-source";console.log(computeProductExperienceSourceHash())']);
+ const health=await(await fetch(latest.url+'/api/health')).json();assert.equal(source,latest.sourceFingerprint);assert.equal(health.runtimeIdentity.productExperienceSourceHash,source);assert.equal(health.runtimeIdentity.buildId,latest.buildId);
+ const container=JSON.parse(command('docker',['inspect',latest.container]))[0];const env=Object.fromEntries(container.Config.Env.map(x=>[x.slice(0,x.indexOf('=')),x.slice(x.indexOf('=')+1)]));assert.equal(new URL(env.DATABASE_URL).pathname,'/'+e.databases[0]);assert.equal(env.AI_ENABLED,'false');
+ const runtime=fs.readFileSync(e.out+'/expanded-runtime.log','utf8');const results=fs.readFileSync(e.out+'/browser-results.jsonl','utf8').trim().split('\n').map(JSON.parse);
+ const proof={checkedAt:new Date().toISOString(),branch:command('git',['branch','--show-current']),head:command('git',['rev-parse','HEAD']),latest,sourceMatchesRuntime:true,healthIdentity:health.runtimeIdentity,databases:e.databases,migrationAppliedThisFix:false,limit:200,runtimeChecks:(runtime.match(/"id":/g)||[]).length,capacitySamples:runtime.split('\n').filter(x=>x.startsWith('{"capacity":')).map(JSON.parse),browserScenarios:results.map((r,i)=>({line:i+1,scenario:r.scenario.split('/').pop(),role:r.role,session:r.session,at:r.at})),boundaries:{productionTouched:false,gitWritesPerformed:false,aiEnabled:false,smtpEnabled:false,uploadsWritten:false,oldResourcesPreserved:true},unverified:['near-4MiB dense graph stress boundary','previous acceptance extended matrix and static-only findings','release and production']};
+ fs.writeFileSync(e.out+'/verification.json',JSON.stringify(proof,null,2));console.log({source,head:proof.head,slot:latest.slot,url:latest.url,runtimeChecks:proof.runtimeChecks,browserRecords:results.length});
+})().catch(err=>{console.error(err.message);process.exitCode=1});

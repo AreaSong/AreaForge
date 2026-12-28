@@ -145,7 +145,9 @@ export function GroupManager(props: {
               {editingId === group.id && (stale || group.archivedAt) ? (
                 <div role="alert" className="w-full space-y-2 break-words text-sm text-amber-200">
                   <p>{group.archivedAt ? "分组已被归档，你的输入仍保留。请先恢复分组。" : `服务端已更新，你的输入已保留。最新分组名称：${group.name}。`}</p>
-                  {!group.archivedAt ? <Button type="button" variant="secondary" size="sm" disabled={props.pending} onClick={() => setBaseRevision(props.workspaceRevision)}>已核对，保留分组输入继续编辑</Button> : null}
+                  {group.archivedAt ? (
+                    <Button type="button" variant="secondary" size="sm" disabled={props.pending} onClick={() => void props.onUpdate(group, { archived: false }, "分组已恢复，改名输入仍保留；请核对后保存。")}>恢复分组并保留输入</Button>
+                  ) : <Button type="button" variant="secondary" size="sm" disabled={props.pending} onClick={() => setBaseRevision(props.workspaceRevision)}>已核对，保留分组输入继续编辑</Button>}
                 </div>
               ) : null}
               {editingId === group.id ? (

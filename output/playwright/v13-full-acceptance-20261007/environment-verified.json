@@ -1,0 +1,32 @@
+{
+  "at": "2026-10-07T02:50:41.286Z",
+  "sourceFingerprint": "sha256:95112032c44171be3828398622aaa0876b2b075105d26c02740e1fe85bb9a421",
+  "databases": [
+    {
+      "database": "areaforge_test_v13journey_20261007_full",
+      "ledgerCount": 55,
+      "checksumsMatch": true,
+      "counts": {
+        "workspaces": 0,
+        "subjects": 0,
+        "tasks": 0,
+        "sessions": 0,
+        "stages": 0,
+        "users": 5
+      }
+    },
+    {
+      "database": "areaforge_test_v13subjectmerge_20261007_full",
+      "ledgerCount": 55,
+      "checksumsMatch": true,
+      "counts": {
+        "workspaces": 0,
+        "subjects": 0,
+        "tasks": 0,
+        "sessions": 0,
+        "stages": 0,
+        "users": 0
+      }
+    }
+  ]
+}

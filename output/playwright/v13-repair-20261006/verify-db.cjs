@@ -1,0 +1,9 @@
+const fs=require('node:fs');const assert=require('node:assert/strict');const e=require('./run.cjs');
+(async()=>{const db=await e.connect(e.readPrivate());try{
+ const groups=(await db.query('SELECT w."userId" AS actor,w.id AS workspace,g.id,g.name,g."stableKey",s.id AS subject,s."legacyCode",s."groupId" FROM "ExamWorkspace" w JOIN "SubjectGroup" g ON g."workspaceId"=w.id JOIN "Subject" s ON s."workspaceId"=w.id WHERE w."userId" IN ($1,$2) ORDER BY w."userId"',['v13-20261006-empty','v13-20261006-merge'])).rows;
+ assert.equal(groups.length,2);assert.equal(groups[0].name,'408');assert.equal(groups[1].name,'手动命名的计算研究');assert.ok(groups.every(g=>g.groupId===g.id&&g.stableKey==='408'));
+ const facts=(await db.query('SELECT (SELECT count(*)::int FROM "StudyTask" WHERE "ownerUserId"=\'v13-20261006-journey\' AND status=\'DONE\' AND "actualMinutes"=2) AS tasks,(SELECT count(*)::int FROM "StudySession" WHERE "userId"=\'v13-20261006-journey\' AND status=\'COMPLETED\' AND "effectiveMinutes"=2) AS sessions,(SELECT count(*)::int FROM "Note" WHERE "ownerUserId"=\'v13-20261006-journey\') AS notes,(SELECT count(*)::int FROM "Attachment") AS attachments,(SELECT count(*)::int FROM _prisma_migrations WHERE finished_at IS NOT NULL) AS migrations')).rows[0];
+ assert.deepEqual(facts,{tasks:1,sessions:1,notes:2,attachments:0,migrations:55});
+ const resources=(await db.query('SELECT title,category FROM "StudyResource" WHERE title IN ($1,$2) ORDER BY title',['分类恢复修复验证','创建草稿恢复复验'])).rows;assert.equal(resources.length,2);assert.equal(resources.find(r=>r.title==='分类恢复修复验证').category,'SUMMARY');assert.equal(resources.find(r=>r.title==='创建草稿恢复复验').category,'COURSE');
+ const result={pass:true,at:new Date().toISOString(),database:e.databases[0],groups,facts,resources};fs.writeFileSync(e.out+'/database.json',JSON.stringify(result,null,2));console.log(JSON.stringify(result));
+}finally{await db.end();}})().catch(err=>{console.error(err.message);process.exitCode=1;});

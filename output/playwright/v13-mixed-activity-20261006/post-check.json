@@ -1,0 +1,23 @@
+{
+  "dashboard": {
+    "daysToSimulation": null,
+    "daysToFinal": null,
+    "todayMinutes": 29,
+    "effectiveMinutes": 24,
+    "taskCompletionRate": 0,
+    "streakDays": 1,
+    "missedDays": 6,
+    "debtCount": 0
+  },
+  "checkIn": {
+    "completedMinimumAction": true,
+    "lowEfficiency": false,
+    "reason": "已通过复习完成最低行动，今日复盘已收口。",
+    "effectiveSessionCount": 2,
+    "reviewSubmitted": true
+  },
+  "analytics": {
+    "total": 29,
+    "effective": 24
+  }
+}

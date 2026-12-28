@@ -1,0 +1,53 @@
+[
+  {
+    "journey": {
+      "workspaces": 1,
+      "groups": 2,
+      "subjects": [
+        {
+          "name": "语言学基础",
+          "legacyCode": null,
+          "archived": false
+        },
+        {
+          "name": "论证写作",
+          "legacyCode": null,
+          "archived": false
+        },
+        {
+          "name": "科学推理",
+          "legacyCode": null,
+          "archived": false
+        }
+      ],
+      "tasks": [
+        {
+          "status": "DONE",
+          "actualMinutes": 38
+        }
+      ],
+      "sessions": [
+        {
+          "id": "cmuvajzj9000k01n0k6kt26ar",
+          "status": "COMPLETED",
+          "effectiveMinutes": 38,
+          "isEffective": true,
+          "startedAt": "2026-10-05 13:34:20.317",
+          "endedAt": "2026-10-05 14:16:54.1",
+          "pauseSeconds": 216
+        }
+      ],
+      "notes": 2,
+      "reviews": 1,
+      "checkIn": [
+        {
+          "minimum": true,
+          "effectiveMinutes": 38,
+          "sessions": 1,
+          "reviewSubmitted": true
+        }
+      ],
+      "evidenceReceipts": 2
+    }
+  }
+]

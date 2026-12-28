@@ -1,0 +1,33 @@
+{
+  "at": "2026-10-06T06:25:55.218Z",
+  "sourceFingerprint": "sha256:c6b1aebf9fdebb0df6cbcb6802ac6e63e88e6b8ffc608353f36fe2703c1df67b",
+  "databases": [
+    {
+      "database": "areaforge_test_v13journey_20261006_full",
+      "ledgerCount": 55,
+      "checksumsMatch": true,
+      "counts": {
+        "workspaces": 0,
+        "subjects": 0,
+        "tasks": 0,
+        "sessions": 0,
+        "stages": 0,
+        "users": 5
+      }
+    },
+    {
+      "database": "areaforge_test_v13subjectmerge_20261006_full",
+      "ledgerCount": 55,
+      "checksumsMatch": true,
+      "counts": {
+        "workspaces": 0,
+        "subjects": 0,
+        "tasks": 0,
+        "sessions": 0,
+        "stages": 0,
+        "users": 0
+      }
+    }
+  ],
+  "sourceFingerprintCommandOutput": "Scope: all 9 workspace projects\n✓ Lockfile passes supply-chain policies (verified 23h ago)\nLockfile is up to date, resolution step is skipped\nAlready up to date\n\nDone in 393ms using pnpm v11.7.0\nsha256:c6b1aebf9fdebb0df6cbcb6802ac6e63e88e6b8ffc608353f36fe2703c1df67b"
+}

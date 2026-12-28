@@ -1,0 +1,232 @@
+### Page
+- Page URL: http://127.0.0.1:43171/roadmap/allocation/tasks/cmuvahhv6000f01n0u7xqkddp?returnTo=%2Froadmap%2Fallocation
+- Page Title: 行动详情 | AreaForge
+### Snapshot
+```yaml
+- generic [ref=f8e1]:
+  - generic [ref=f8e19]:
+    - link "跳到主要内容" [ref=f8e20] [cursor=pointer]:
+      - /url: "#main-content"
+    - generic [ref=f8e21]:
+      - complementary "一级导航" [ref=f8e22]:
+        - generic [ref=f8e23]:
+          - generic [ref=f8e24]: AreaForge
+          - button "收起一级导航" [expanded] [ref=f8e27]
+        - navigation "主导航" [ref=f8e31]:
+          - link "开始学习" [ref=f8e32] [cursor=pointer]:
+            - /url: /focus
+          - link "今日" [ref=f8e37] [cursor=pointer]:
+            - /url: /today
+          - link "知识" [ref=f8e42] [cursor=pointer]:
+            - /url: /knowledge
+          - link "检验" [ref=f8e46] [cursor=pointer]:
+            - /url: /test/retests
+          - link "路线" [ref=f8e52] [cursor=pointer]:
+            - /url: /roadmap
+        - generic [ref=f8e58]:
+          - link "设置" [ref=f8e59] [cursor=pointer]:
+            - /url: /settings
+          - paragraph [ref=f8e64]: v13-2006-journey@example.test
+          - button "退出" [ref=f8e66]
+      - generic [ref=f8e71]:
+        - banner [ref=f8e72]:
+          - generic [ref=f8e73]:
+            - button "今日状态：最低行动尚未完成" [ref=f8e76]:
+              - generic [ref=f8e79]: 今日状态
+              - generic [ref=f8e80]: 最低行动尚未完成
+            - generic [ref=f8e82]:
+              - button "打开全局搜索" [ref=f8e83]
+              - generic [ref=f8e87] [cursor=pointer]:
+                - generic [ref=f8e88]:
+                  - generic "晚间复盘待收口，点击展开" [ref=f8e89]: 🌙 晚间复盘待收口
+                  - textbox "全局灵动岛搜索与命令输入框" [ref=f8e97]:
+                    - /placeholder: 搜索或输入命令…
+                  - link "去收口" [ref=f8e99]:
+                    - /url: /today
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - button "全局搜索"
+                          - button "督战全景 1":
+                            - generic: 督战全景
+                            - generic: "1"
+                          - button "专注心流"
+                          - button "晚间指引 !":
+                            - generic: 晚间指引
+                            - generic: "!"
+                        - generic:
+                          - generic:
+                            - option "打开今日行动 回到今天的下一行动与闭环 跳转" [selected]:
+                              - generic:
+                                - generic: 打开今日行动
+                                - generic: 回到今天的下一行动与闭环
+                              - generic: 跳转
+                            - option "开始学习 进入选科目并开始专注计时":
+                              - generic:
+                                - generic: 开始学习
+                                - generic: 进入选科目并开始专注计时
+                            - option "打开知识工作台 查看知识点、考纲、卡片、错题和复习":
+                              - generic:
+                                - generic: 打开知识工作台
+                                - generic: 查看知识点、考纲、卡片、错题和复习
+                            - option "打开检验工作台 进入专项复测和模拟考试":
+                              - generic:
+                                - generic: 打开检验工作台
+                                - generic: 进入专项复测和模拟考试
+                            - option "打开路线工作台 查看投入安排、阶段和周期复盘":
+                              - generic:
+                                - generic: 打开路线工作台
+                                - generic: 查看投入安排、阶段和周期复盘
+                            - option "打开设置 管理考试工作区、偏好、AI 和系统":
+                              - generic:
+                                - generic: 打开设置
+                                - generic: 管理考试工作区、偏好、AI 和系统
+                            - option "打开 AI 与隐私设置 查看 AI provider、开关和数据边界":
+                              - generic:
+                                - generic: 打开 AI 与隐私设置
+                                - generic: 查看 AI provider、开关和数据边界
+                            - option "打开确认中心 处理报告、建议和检验结果":
+                              - generic:
+                                - generic: 打开确认中心
+                                - generic: 处理报告、建议和检验结果
+                            - option "打开 AI 助手 基于当前页面内容生成建议或草稿":
+                              - generic:
+                                - generic: 打开 AI 助手
+                                - generic: 基于当前页面内容生成建议或草稿
+                            - option "打开恢复帮助 学习遇到阻力时查看最小恢复行动":
+                              - generic:
+                                - generic: 打开恢复帮助
+                                - generic: 学习遇到阻力时查看最小恢复行动
+                            - option "快捷创建 创建任务、考纲节点、卡片、错题或资料":
+                              - generic:
+                                - generic: 快捷创建
+                                - generic: 创建任务、考纲节点、卡片、错题或资料
+            - generic [ref=f8e104]:
+              - button "确认中心，2 项待确认" [ref=f8e105]:
+                - generic [ref=f8e110]: "2"
+              - button "打开 AI 助手" [ref=f8e111]
+              - button "我学不下去了" [ref=f8e115]
+              - button "快捷创建" [ref=f8e118]
+        - generic [ref=f8e120]:
+          - navigation "面包屑" [ref=f8e121]:
+            - link "路线" [ref=f8e123] [cursor=pointer]:
+              - /url: /roadmap
+            - link "投入安排" [ref=f8e127] [cursor=pointer]:
+              - /url: /roadmap/allocation
+            - generic [ref=f8e128]: 行动详情
+            - link "来源：投入安排" [ref=f8e134] [cursor=pointer]:
+              - /url: /roadmap/allocation
+          - generic [ref=f8e136]:
+            - link "新建投入：把下一步行动放入长期计划" [ref=f8e137] [cursor=pointer]:
+              - /url: /roadmap/allocation?createMinimum=1
+              - generic [ref=f8e139]: 新建投入
+            - link "投入草稿：处理待确认的计划草稿" [ref=f8e140] [cursor=pointer]:
+              - /url: /roadmap/allocation/drafts
+              - generic [ref=f8e144]: 投入草稿
+        - generic [ref=f8e145]:
+          - complementary "路线二级导航" [ref=f8e146]:
+            - generic [ref=f8e147]:
+              - generic [ref=f8e148]: 路线内容
+              - button "收起二级导航" [expanded] [ref=f8e150]
+            - navigation "路线业务导航" [ref=f8e154]:
+              - generic [ref=f8e155]:
+                - link "路线总览" [ref=f8e156] [cursor=pointer]:
+                  - /url: /roadmap
+                - link "投入安排" [ref=f8e162] [cursor=pointer]:
+                  - /url: /roadmap/allocation
+                - link "阶段" [ref=f8e167] [cursor=pointer]:
+                  - /url: /roadmap/stages
+                - link "周期复盘" [ref=f8e171] [cursor=pointer]:
+                  - /url: /roadmap/reviews
+          - main [ref=f8e176]:
+            - generic [ref=f8e178]:
+              - generic [ref=f8e179]:
+                - generic [ref=f8e180]:
+                  - link "← 返回计划" [ref=f8e181] [cursor=pointer]:
+                    - /url: /roadmap/allocation
+                  - generic [ref=f8e182]: 待开始
+                - generic [ref=f8e183]:
+                  - generic [ref=f8e184]:
+                    - heading "从证据区分观察与推断" [active] [level=1] [ref=f8e185]
+                    - paragraph [ref=f8e186]: 科学推理 · 预计 25 分钟 · 已投入 0 分钟
+                  - generic [ref=f8e187]:
+                    - button "开始专注" [ref=f8e188]
+                    - button "编辑" [ref=f8e191]
+              - generic [ref=f8e195]:
+                - heading "关联" [level=2] [ref=f8e196]
+                - generic [ref=f8e197]:
+                  - generic [ref=f8e198]:
+                    - term [ref=f8e199]: 主考纲节点
+                    - definition [ref=f8e200]: 未关联
+                  - generic [ref=f8e201]:
+                    - term [ref=f8e202]: 里程碑
+                    - definition [ref=f8e203]: 未关联
+                  - generic [ref=f8e204]:
+                    - term [ref=f8e205]: 所属阶段
+                    - definition [ref=f8e206]: 自定义研究阶段
+                  - generic [ref=f8e207]:
+                    - term [ref=f8e208]: 计划日期
+                    - definition [ref=f8e209]: 2026年10月5日
+                  - generic [ref=f8e210]:
+                    - term [ref=f8e211]: 优先级
+                    - definition [ref=f8e212]: 高
+                  - generic [ref=f8e213]:
+                    - term [ref=f8e214]: 父任务
+                    - definition [ref=f8e215]: 无
+                  - generic [ref=f8e216]:
+                    - term [ref=f8e217]: 复习桥接
+                    - definition [ref=f8e218]: 无
+                - generic [ref=f8e219]:
+                  - paragraph [ref=f8e220]: 相关考纲节点
+                  - paragraph [ref=f8e221]: 未关联
+                - generic [ref=f8e222]:
+                  - paragraph [ref=f8e223]: 关联知识点
+                  - paragraph [ref=f8e224]: 未关联
+              - generic [ref=f8e225]:
+                - heading "任务依赖" [level=2] [ref=f8e230]
+                - generic [ref=f8e231]:
+                  - heading "前置任务" [level=3] [ref=f8e232]
+                  - paragraph [ref=f8e233]: 无
+                - generic [ref=f8e234]:
+                  - heading "后继任务" [level=3] [ref=f8e235]
+                  - paragraph [ref=f8e236]: 无
+                - generic [ref=f8e237]:
+                  - generic [ref=f8e238]: 新增前置任务
+                  - combobox "新增前置任务" [ref=f8e239]:
+                    - option "选择前置任务" [selected]
+                  - combobox "依赖类型" [ref=f8e240]:
+                    - option "软依赖" [selected]
+                    - option "硬依赖"
+                  - button "关联" [disabled] [ref=f8e241]
+              - region [ref=f8e243]:
+                - heading "行动历史" [level=2] [ref=f8e244]
+                - generic [ref=f8e245]:
+                  - heading "专注记录" [level=3] [ref=f8e246]
+                  - paragraph [ref=f8e247]: 暂无记录
+                - generic [ref=f8e248]:
+                  - heading "状态与欠账" [level=3] [ref=f8e249]
+                  - paragraph [ref=f8e250]: 暂无记录
+                - generic [ref=f8e251]:
+                  - heading "变更审计" [level=3] [ref=f8e252]
+                  - list [ref=f8e253]:
+                    - listitem [ref=f8e254]: 2026/10/5 21:32 · 创建任务
+        - contentinfo [ref=f8e255]:
+          - generic [ref=f8e256]:
+            - generic [ref=f8e257]:
+              - button "本机：Mac" [ref=f8e258]:
+                - generic [ref=f8e261]: 本机 · Mac
+              - link "返回刚才的页面：投入安排" [ref=f8e262] [cursor=pointer]:
+                - /url: /roadmap/allocation?createMinimum=1
+                - generic [ref=f8e265]: 刚才：投入安排
+            - generic "后台窗口"
+            - generic [ref=f8e266]:
+              - button "查看状态提醒，共 1 条" [ref=f8e267]:
+                - generic [ref=f8e270]: "1"
+              - button "同步状态：已同步" [ref=f8e271]:
+                - generic [ref=f8e276]: 已同步
+              - time [ref=f8e281]: 21:33:34.303
+  - alert [ref=f8e18]: 从证据区分观察与推断
+```
+

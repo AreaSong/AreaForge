@@ -1,0 +1,199 @@
+### Page
+- Page URL: http://127.0.0.1:43171/settings/exams?setup=1
+- Page Title: 考试与科目 | AreaForge
+### Snapshot
+```yaml
+- generic [active] [ref=f1e1]:
+  - alert [ref=f1e2]
+  - generic [ref=f1e3]:
+    - link "跳到主要内容" [ref=f1e4] [cursor=pointer]:
+      - /url: "#main-content"
+    - generic [ref=f1e5]:
+      - complementary "一级导航" [ref=f1e6]:
+        - generic [ref=f1e7]:
+          - generic [ref=f1e8]: AreaForge
+          - button "收起一级导航" [expanded] [ref=f1e11]
+        - navigation "主导航" [ref=f1e15]:
+          - link "开始学习" [ref=f1e16] [cursor=pointer]:
+            - /url: /focus
+          - link "今日" [ref=f1e21] [cursor=pointer]:
+            - /url: /today
+          - link "知识" [ref=f1e26] [cursor=pointer]:
+            - /url: /knowledge
+          - link "检验" [ref=f1e30] [cursor=pointer]:
+            - /url: /test/retests
+          - link "路线" [ref=f1e36] [cursor=pointer]:
+            - /url: /roadmap
+        - generic [ref=f1e42]:
+          - link "设置" [ref=f1e43] [cursor=pointer]:
+            - /url: /settings
+          - paragraph [ref=f1e48]: v13-full-20261007-empty@example.test
+          - button "退出" [ref=f1e50]
+      - generic [ref=f1e55]:
+        - banner [ref=f1e56]:
+          - generic [ref=f1e57]:
+            - button "今日状态：当前无到期项" [ref=f1e60]:
+              - generic [ref=f1e63]: 今日状态
+              - generic [ref=f1e64]: 当前无到期项
+            - generic [ref=f1e66]:
+              - button "打开全局搜索" [ref=f1e67]
+              - generic [ref=f1e71] [cursor=pointer]:
+                - generic [ref=f1e73]:
+                  - textbox "全局灵动岛搜索与命令输入框" [ref=f1e77]:
+                    - /placeholder: 搜索或输入命令… ⌘K
+                  - generic [ref=f1e78]: K
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - button "全局搜索"
+                          - button "督战全景"
+                          - button "专注心流"
+                          - button "晚间指引"
+                        - generic:
+                          - generic:
+                            - option "打开今日行动 回到今天的下一行动与闭环 跳转" [selected]:
+                              - generic:
+                                - generic: 打开今日行动
+                                - generic: 回到今天的下一行动与闭环
+                              - generic: 跳转
+                            - option "开始学习 进入选科目并开始专注计时":
+                              - generic:
+                                - generic: 开始学习
+                                - generic: 进入选科目并开始专注计时
+                            - option "打开知识工作台 查看知识点、考纲、卡片、错题和复习":
+                              - generic:
+                                - generic: 打开知识工作台
+                                - generic: 查看知识点、考纲、卡片、错题和复习
+                            - option "打开检验工作台 进入专项复测和模拟考试":
+                              - generic:
+                                - generic: 打开检验工作台
+                                - generic: 进入专项复测和模拟考试
+                            - option "打开路线工作台 查看投入安排、阶段和周期复盘":
+                              - generic:
+                                - generic: 打开路线工作台
+                                - generic: 查看投入安排、阶段和周期复盘
+                            - option "打开设置 管理考试工作区、偏好、AI 和系统":
+                              - generic:
+                                - generic: 打开设置
+                                - generic: 管理考试工作区、偏好、AI 和系统
+                            - option "打开 AI 与隐私设置 查看 AI provider、开关和数据边界":
+                              - generic:
+                                - generic: 打开 AI 与隐私设置
+                                - generic: 查看 AI provider、开关和数据边界
+                            - option "打开确认中心 处理报告、建议和检验结果":
+                              - generic:
+                                - generic: 打开确认中心
+                                - generic: 处理报告、建议和检验结果
+                            - option "打开 AI 助手 基于当前页面内容生成建议或草稿":
+                              - generic:
+                                - generic: 打开 AI 助手
+                                - generic: 基于当前页面内容生成建议或草稿
+                            - option "打开恢复帮助 学习遇到阻力时查看最小恢复行动":
+                              - generic:
+                                - generic: 打开恢复帮助
+                                - generic: 学习遇到阻力时查看最小恢复行动
+                            - option "快捷创建 创建任务、考纲节点、卡片、错题或资料":
+                              - generic:
+                                - generic: 快捷创建
+                                - generic: 创建任务、考纲节点、卡片、错题或资料
+            - generic [ref=f1e81]:
+              - button "打开 AI 助手" [ref=f1e82]
+              - button "我学不下去了" [ref=f1e86]
+              - button "快捷创建" [ref=f1e89]
+        - generic [ref=f1e91]:
+          - navigation "面包屑" [ref=f1e92]:
+            - link "设置" [ref=f1e94] [cursor=pointer]:
+              - /url: /settings
+            - generic [ref=f1e95]: 考试与科目
+          - link "今日行动：返回当前学习闭环" [ref=f1e101] [cursor=pointer]:
+            - /url: /today
+            - generic [ref=f1e104]: 今日行动
+        - main [ref=f1e107]:
+          - generic [ref=f1e110]:
+            - generic [ref=f1e112]:
+              - paragraph [ref=f1e113]: 首次配置
+              - heading "建立考试工作区" [level=1] [ref=f1e114]
+              - generic [ref=f1e115]: 确认考试目标和首批科目，再决定是否沿用已有学习数据。
+            - generic [ref=f1e116]:
+              - complementary [ref=f1e117]:
+                - generic [ref=f1e118]:
+                  - generic [ref=f1e119]:
+                    - generic [ref=f1e120]: 配置流程
+                    - heading "建立备考目标" [level=3] [ref=f1e121]
+                  - generic [ref=f1e122]:
+                    - list [ref=f1e123]:
+                      - listitem [ref=f1e124]:
+                        - generic [ref=f1e125]: "1"
+                        - generic [ref=f1e126]: 考试目标与首批科目
+                      - listitem [ref=f1e127]:
+                        - generic [ref=f1e128]: "2"
+                        - generic [ref=f1e129]: 已有数据处理方式
+                    - generic [ref=f1e130]: 完成前不会创建工作区，也不会移动任何已有学习数据。
+              - main [ref=f1e131]:
+                - generic [ref=f1e132]:
+                  - generic [ref=f1e134]:
+                    - heading "考试目标与首批科目" [level=2] [ref=f1e136]
+                    - generic [ref=f1e137]: 先搭好考试目标和科目骨架；确认前不会创建工作区或移动历史数据。
+                  - generic [ref=f1e138]:
+                    - generic [ref=f1e139]:
+                      - text: 工作区名称
+                      - textbox "工作区名称" [ref=f1e140]: 我的学习工作区
+                    - generic [ref=f1e141]:
+                      - text: 目标考试日
+                      - textbox "目标考试日" [ref=f1e142]
+                    - generic [ref=f1e143]:
+                      - text: 工作区内部标识
+                      - textbox "工作区内部标识" [ref=f1e144]: workspace-1
+                  - region [ref=f1e145]:
+                    - generic [ref=f1e146]:
+                      - generic [ref=f1e147]:
+                        - heading "从模板起步" [level=3] [ref=f1e148]
+                        - paragraph [ref=f1e149]: 可跳过。选中后会复制为普通科目和分组，随后可以任意修改。
+                      - generic [ref=f1e150]: 2 套模板
+                    - generic [ref=f1e151]:
+                      - generic [ref=f1e152] [cursor=pointer]:
+                        - checkbox "考研公共课 v1.0.0 数学、英语、政治的可编辑起始结构。 1 个分组 · 3 个科目" [ref=f1e153]
+                        - generic [ref=f1e154]:
+                          - generic [ref=f1e155]:
+                            - strong [ref=f1e156]: 考研公共课
+                            - generic [ref=f1e157]: v1.0.0
+                          - generic [ref=f1e158]: 数学、英语、政治的可编辑起始结构。
+                          - generic [ref=f1e159]: 1 个分组 · 3 个科目
+                      - generic [ref=f1e160] [cursor=pointer]:
+                        - checkbox "计算机统考 408 v1.0.0 四门专业课的可编辑起始结构。 1 个分组 · 4 个科目" [ref=f1e161]
+                        - generic [ref=f1e162]:
+                          - generic [ref=f1e163]:
+                            - strong [ref=f1e164]: 计算机统考 408
+                            - generic [ref=f1e165]: v1.0.0
+                          - generic [ref=f1e166]: 四门专业课的可编辑起始结构。
+                          - generic [ref=f1e167]: 1 个分组 · 4 个科目
+                  - region [ref=f1e169]:
+                    - generic [ref=f1e170]:
+                      - generic [ref=f1e171]:
+                        - heading "科目分组" [level=3] [ref=f1e172]
+                        - paragraph [ref=f1e177]: 分组用于整理科目，不会改变学习记录。
+                      - button "添加分组" [ref=f1e178]
+                    - generic [ref=f1e180]: 暂不分组也可以，科目仍可独立使用。
+                  - region [ref=f1e182]:
+                    - generic [ref=f1e183]:
+                      - generic [ref=f1e184]:
+                        - heading "首批科目" [level=3] [ref=f1e185]
+                        - paragraph [ref=f1e188]: 这些科目会进入计时、任务、知识和复盘。
+                      - button "添加科目" [ref=f1e189]
+                    - generic [ref=f1e191]: 还没有科目。添加自定义科目，或从上方选择模板。
+                  - generic [ref=f1e193]:
+                    - generic [ref=f1e194]: 至少添加一个科目、选择模板或沿用已有科目
+                    - generic [ref=f1e197]:
+                      - link "取消" [ref=f1e198] [cursor=pointer]:
+                        - /url: /today
+                      - button "下一步：检查已有数据" [disabled] [ref=f1e199]
+        - contentinfo [ref=f1e200]:
+          - generic [ref=f1e201]:
+            - button "本机：Mac" [ref=f1e203]:
+              - generic [ref=f1e206]: 本机 · Mac
+            - generic "后台窗口"
+            - button "同步状态：已同步" [ref=f1e208]:
+              - generic [ref=f1e213]: 已同步
+```

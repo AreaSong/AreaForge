@@ -1,0 +1,20 @@
+{"command":"pnpm exec prisma migrate deploy","exitCode":0,"log":"migration-0.log","at":"2026-10-07T02:49:29.270Z"}
+{"command":"pnpm exec prisma migrate deploy","exitCode":0,"log":"migration-1.log","at":"2026-10-07T02:49:33.635Z"}
+{"command":"pnpm check","exitCode":0,"log":"check.log","at":"2026-10-07T02:50:24.352Z"}
+{"command":"pnpm ops:v13:subject-merge:runtime:selftest","exitCode":0,"log":"merge-runtime.log","at":"2026-10-07T02:51:02.776Z"}
+{"command":"pnpm dev:test:refresh -- --slot 1 --note v1.3 full functional acceptance 20261007 --json","exitCode":0,"log":"refresh.log","at":"2026-10-07T02:51:32.901Z"}
+{"command":"pnpm dev:test:latest -- --json","exitCode":0,"log":"latest.log","at":"2026-10-07T02:53:07.577Z"}
+{"command":"pnpm ops:v13:subject-merge:typecheck","exitCode":0,"log":"merge-typecheck.log","at":"2026-10-07T02:53:45.868Z"}
+{"command":"pnpm exec tsx --test scripts/quality/v13-subject-merge-isolation.test.ts","exitCode":0,"log":"isolation.log","at":"2026-10-07T02:55:41.455Z"}
+{"command":"pnpm dev:test:selftest","exitCode":0,"log":"pool-selftest.log","at":"2026-10-07T03:02:49.209Z"}
+{"command":"pnpm exec tsx output/playwright/v13-full-acceptance-20261007/fixtures.ts merge","exitCode":0,"log":"merge-fixture.log","at":"2026-10-07T03:13:16.999Z"}
+{"command":"pnpm exec tsx output/playwright/v13-full-acceptance-20261007/merge-assert.ts preview","exitCode":0,"log":"merge-preview-assert.log","at":"2026-10-07T03:14:55.467Z"}
+{"command":"pnpm exec tsx output/playwright/v13-full-acceptance-20261007/fixtures.ts legacy","exitCode":0,"log":"legacy-fixture.log","at":"2026-10-07T03:17:17.704Z"}
+{"command":"pnpm exec tsx output/playwright/v13-full-acceptance-20261007/merge-assert.ts merged","exitCode":0,"log":"merge-assert.log","at":"2026-10-07T03:17:25.918Z"}
+{"command":"pnpm dev:test:typecheck","exitCode":0,"log":"pool-typecheck.log","at":"2026-10-07T03:18:33.898Z"}
+{"command":"pnpm exec tsx output/playwright/v13-full-acceptance-20261007/merge-assert.ts undone","exitCode":0,"log":"undo-assert.log","at":"2026-10-07T03:18:41.407Z"}
+{"command":"pnpm dev:test:doctor -- --json","exitCode":0,"log":"doctor.log","at":"2026-10-07T03:23:59.730Z"}
+{"command":"pnpm dev:test:snapshot -- --dry-run --json","exitCode":1,"log":"pool-plan.log","at":"2026-10-07T03:24:01.163Z"}
+{"command":"pnpm dev:test:refresh -- --slot 1 --dry-run --json","exitCode":0,"log":"pool-refresh-plan.log","at":"2026-10-07T03:35:32.706Z"}
+{"command":"pnpm db:validate","exitCode":0,"log":"db-validate.log","at":"2026-10-07T03:35:33.813Z"}
+{"command":"pnpm db:validate","exitCode":0,"log":"db-final-validate.log","at":"2026-10-07T03:50:30.966Z"}

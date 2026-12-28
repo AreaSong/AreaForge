@@ -1,0 +1,153 @@
+[
+  {
+    "action": "2026-10-05T10:59:00.354Z login ---",
+    "result": {
+      "url": "http://127.0.0.1:43171/",
+      "account": "journey",
+      "body": "正在加载当前工作台"
+    },
+    "error": null
+  },
+  {
+    "action": "2026-10-05T11:01:19.215Z output/playwright/v13-local-fixes-20261005/basic.js ---",
+    "result": {
+      "results": [
+        {
+          "id": "F5",
+          "evidenceCount": 2
+        },
+        {
+          "id": "F4",
+          "date": "2027-12-18",
+          "sidebar": 1
+        },
+        {
+          "id": "F3",
+          "path": "/roadmap/allocation",
+          "opened": true,
+          "reopened": true,
+          "draftRetained": true
+        },
+        {
+          "id": "F3",
+          "path": "/knowledge/resources",
+          "opened": true,
+          "reopened": true,
+          "draftRetained": true
+        }
+      ],
+      "timerStartedAt": "2026-10-05T11:01:18.700Z"
+    },
+    "error": null
+  },
+  {
+    "action": "2026-10-05T11:03:26.081Z login ---",
+    "result": {
+      "url": "http://127.0.0.1:43171/",
+      "account": "longname",
+      "body": "正在加载当前工作台"
+    },
+    "error": null
+  },
+  {
+    "action": "2026-10-05T11:05:29.890Z output/playwright/v13-local-fixes-20261005/first-use.js ---",
+    "result": {
+      "id": "F6",
+      "subjectLengthRejected": true,
+      "groupKeyLengthRejected": true,
+      "inputPreserved": true,
+      "corrected": true
+    },
+    "error": null
+  },
+  {
+    "action": "2026-10-05T11:05:37.689Z output/playwright/v13-local-fixes-20261005/group.js ---",
+    "result": {
+      "id": "F7",
+      "conflict": 409,
+      "blockedUntilAcknowledged": true,
+      "persisted": true
+    },
+    "error": null
+  },
+  {
+    "action": "2026-10-05T11:09:54.185Z output/playwright/v13-local-fixes-20261005/recovery.js ---",
+    "result": null,
+    "error": "### Error\nError: 卡片草稿未恢复\n"
+  },
+  {
+    "action": "2026-10-05T11:22:45.901Z output/playwright/v13-local-fixes-20261005/recovery-resume.js ---",
+    "result": {
+      "id": "F1+F5",
+      "sessionId": "cmuv536vw000601nt10g82pq8",
+      "refreshRestored": true,
+      "noteAndMistakeDraftsRestored": true,
+      "reentryRestored": true,
+      "receipts": 2,
+      "todayEvidence": 4,
+      "explicitCompletionNotReopened": true
+    },
+    "error": null
+  },
+  {
+    "action": "2026-10-05T11:22:52.411Z login ---",
+    "result": {
+      "url": "http://127.0.0.1:43171/",
+      "account": "emptyreview",
+      "body": "正在加载当前工作台"
+    },
+    "error": null
+  },
+  {
+    "action": "2026-10-05T11:25:18.327Z output/playwright/v13-local-fixes-20261005/offline-start.js ---",
+    "result": {
+      "foreignSessionRejected": true,
+      "offlineStartedAt": "2026-10-05T11:25:17.812Z",
+      "body": "闪念便签\n开始学习 · 边界科目\n深度专注中\n·\n正计时\n\n00:00:00\n\n暂停\nSpace\n结束并收口\nEnter\n\n快捷键：Space 暂停/继续 · Enter 收口 · F 全屏禅定 · N 记闪念"
+    },
+    "error": null
+  },
+  {
+    "action": "2026-10-05T11:25:20.793Z output/playwright/v13-local-fixes-20261005/create-pending.js ---",
+    "result": {
+      "id": "F3-extra",
+      "detailPreserved": true,
+      "closeBlockedDuringSubmit": true,
+      "status": 201,
+      "url": "http://127.0.0.1:43171/roadmap/allocation/tasks/cmuv5y342003001ntrf05gr0y?returnTo=%2Froadmap%2Fallocation"
+    },
+    "error": null
+  },
+  {
+    "action": "2026-10-05T11:30:06.507Z output/playwright/v13-local-fixes-20261005/offline-finish.js ---",
+    "result": {
+      "id": "F1-offline",
+      "elapsed": "00:04:43",
+      "sessionId": "cmuv6455o003301ntwakd6jii",
+      "startClosingCompletedSequence": true,
+      "onlineEvidenceRecovered": true,
+      "refreshDraftRecovered": true,
+      "explicitFinishNotReopened": true
+    },
+    "error": null
+  },
+  {
+    "action": "2026-10-05T11:45:13.018Z output/playwright/v13-local-fixes-20261005/evidence-lifecycle.js ---",
+    "result": {
+      "id": "F5-lifecycle",
+      "archived": 3,
+      "restored": 4
+    },
+    "error": null
+  },
+  {
+    "action": "2026-10-05T11:54:45.757Z output/playwright/v13-local-fixes-20261005/group.js ---",
+    "result": {
+      "id": "F7",
+      "conflict": 409,
+      "blockedUntilAcknowledged": true,
+      "persisted": true
+    },
+    "error": null
+  }
+]

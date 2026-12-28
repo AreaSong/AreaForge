@@ -1,0 +1,40 @@
+{
+  "at": "2026-10-07T03:59:47.421Z",
+  "head": "3df1cdd6acb5c017623c2e41388c28e54a8b6db3",
+  "sourceFingerprint": "sha256:95112032c44171be3828398622aaa0876b2b075105d26c02740e1fe85bb9a421",
+  "sourceMatchesRuntime": true,
+  "latest": {
+    "slot": 1,
+    "container": "areaforge-dev-test-1",
+    "port": 43171,
+    "url": "http://127.0.0.1:43171",
+    "status": "running",
+    "note": "v1.3 full functional acceptance 20261007",
+    "generation": 1791341475084,
+    "commit": "3df1cdd6acb5c017623c2e41388c28e54a8b6db3",
+    "sourceFingerprint": "sha256:95112032c44171be3828398622aaa0876b2b075105d26c02740e1fe85bb9a421",
+    "buildId": "sha256:07f98ced3da292dcf6a9e7cdc56c0f88b3a8007e272cbeb2c046dfd3b733b782",
+    "fixtureId": null
+  },
+  "indexStatusChanged": [],
+  "browserAttempts": 67,
+  "browserReturnedResult": 56,
+  "browserToolErrors": 11,
+  "containerTimezone": "UTC",
+  "resources": [
+    "areaforge-dev-test-1 Up About an hour",
+    "areaforge-v13-local-20261005-db Up 39 hours",
+    "areaforge-v13-acceptance-20261005-db Exited (255) 45 hours ago",
+    "areaforge-dev-test-3 Exited (255) 2 days ago",
+    "areaforge-preview-postgres-20261004 Exited (0) 3 days ago",
+    "areaforge-dev-test-2 Exited (255) 3 weeks ago",
+    "areaforge-postgres Exited (255) 2 days ago"
+  ],
+  "safety": {
+    "productLogicChanged": false,
+    "gitWritesPerformed": false,
+    "productionTouched": false,
+    "uploadsWritten": false,
+    "databasesPreserved": true
+  }
+}

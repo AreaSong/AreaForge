@@ -1,0 +1,337 @@
+[
+  {
+    "action": "2026-10-07T02:53:41.839Z login journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T02:55:45.592Z output/playwright/v13-full-acceptance-20261007/setup.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T02:56:16.713Z output/playwright/v13-full-acceptance-20261007/setup-submit.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T02:58:16.162Z output/playwright/v13-full-acceptance-20261007/open-stage.js journey ---",
+    "toolError": true,
+    "result": false
+  },
+  {
+    "action": "2026-10-07T02:58:55.687Z output/playwright/v13-full-acceptance-20261007/stage-nav.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T02:59:25.371Z output/playwright/v13-full-acceptance-20261007/journey-stage-task.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:00:23.116Z output/playwright/v13-full-acceptance-20261007/task-create.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:00:29.659Z output/playwright/v13-full-acceptance-20261007/focus-open.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:02:47.604Z login templates ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:03:34.991Z output/playwright/v13-full-acceptance-20261007/templates-preview.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:04:26.694Z output/playwright/v13-full-acceptance-20261007/template-confirm.js journey ---",
+    "toolError": true,
+    "result": false
+  },
+  {
+    "action": "2026-10-07T03:04:27.546Z output/playwright/v13-full-acceptance-20261007/stage-template.js journey ---",
+    "toolError": true,
+    "result": false
+  },
+  {
+    "action": "2026-10-07T03:05:12.866Z output/playwright/v13-full-acceptance-20261007/templates-settings.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:05:56.422Z output/playwright/v13-full-acceptance-20261007/templates-settings.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:06:03.228Z output/playwright/v13-full-acceptance-20261007/manage-subjects.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:06:08.030Z output/playwright/v13-full-acceptance-20261007/task-catalog.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:07:36.843Z output/playwright/v13-full-acceptance-20261007/manage-lifecycle.js journey ---",
+    "toolError": true,
+    "result": false
+  },
+  {
+    "action": "2026-10-07T03:07:49.161Z output/playwright/v13-full-acceptance-20261007/subject-lifecycle.js journey ---",
+    "toolError": true,
+    "result": false
+  },
+  {
+    "action": "2026-10-07T03:08:01.528Z output/playwright/v13-full-acceptance-20261007/group-management.js journey ---",
+    "toolError": true,
+    "result": false
+  },
+  {
+    "action": "2026-10-07T03:08:12.069Z output/playwright/v13-full-acceptance-20261007/resources-open.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:08:20.035Z output/playwright/v13-full-acceptance-20261007/resource-types.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:10:28.969Z output/playwright/v13-full-acceptance-20261007/resource-edits.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:10:58.703Z output/playwright/v13-full-acceptance-20261007/subject-conflict-recover.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:11:11.119Z output/playwright/v13-full-acceptance-20261007/subject-lifecycle.js journey ---",
+    "toolError": true,
+    "result": false
+  },
+  {
+    "action": "2026-10-07T03:12:22.430Z output/playwright/v13-full-acceptance-20261007/templates-settings.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:12:23.645Z output/playwright/v13-full-acceptance-20261007/duplicate-create.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:13:16.313Z output/playwright/v13-full-acceptance-20261007/restore-subject.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:13:21.687Z output/playwright/v13-full-acceptance-20261007/group-management.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:13:59.783Z output/playwright/v13-full-acceptance-20261007/merge-preview.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:14:59.043Z output/playwright/v13-full-acceptance-20261007/group-conflict.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:15:47.746Z output/playwright/v13-full-acceptance-20261007/preview-late-response.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:16:36.153Z output/playwright/v13-full-acceptance-20261007/group-archive-conflict.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:17:16.654Z output/playwright/v13-full-acceptance-20261007/merge-preview.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:17:18.205Z output/playwright/v13-full-acceptance-20261007/merge-loss.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:17:24.977Z output/playwright/v13-full-acceptance-20261007/merge-retry.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:18:33.598Z output/playwright/v13-full-acceptance-20261007/undo-loss.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:18:40.395Z output/playwright/v13-full-acceptance-20261007/undo-retry.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:20:07.571Z login empty ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:20:09.055Z output/playwright/v13-full-acceptance-20261007/legacy-types.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:20:12.534Z output/playwright/v13-full-acceptance-20261007/resource-unknown.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:20:53.207Z output/playwright/v13-full-acceptance-20261007/empty-template-preview.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:20:55.593Z output/playwright/v13-full-acceptance-20261007/empty-single.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:21:43.413Z output/playwright/v13-full-acceptance-20261007/template-focus.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:21:55.698Z output/playwright/v13-full-acceptance-20261007/template-focus-start.js journey ---",
+    "toolError": true,
+    "result": false
+  },
+  {
+    "action": "2026-10-07T03:22:35.200Z output/playwright/v13-full-acceptance-20261007/empty-stage-open.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:22:36.467Z output/playwright/v13-full-acceptance-20261007/stage-template.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:23:56.783Z output/playwright/v13-full-acceptance-20261007/focus-resume-open.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:24:07.136Z output/playwright/v13-full-acceptance-20261007/template-close.js journey ---",
+    "toolError": true,
+    "result": false
+  },
+  {
+    "action": "2026-10-07T03:25:54.625Z output/playwright/v13-full-acceptance-20261007/template-close-save.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:26:07.488Z output/playwright/v13-full-acceptance-20261007/focus-close.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:26:09.665Z output/playwright/v13-full-acceptance-20261007/close-confirm.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:26:11.802Z output/playwright/v13-full-acceptance-20261007/closeout.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:29:07.087Z output/playwright/v13-full-acceptance-20261007/evidence-cards.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:29:09.360Z output/playwright/v13-full-acceptance-20261007/review-race.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:29:09.980Z output/playwright/v13-full-acceptance-20261007/evidence-recovery.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:29:13.044Z output/playwright/v13-full-acceptance-20261007/daily-review.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:30:00.851Z output/playwright/v13-full-acceptance-20261007/layout.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:30:03.834Z output/playwright/v13-full-acceptance-20261007/keyboard-drawer.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:30:21.965Z output/playwright/v13-full-acceptance-20261007/review-race.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:31:24.628Z output/playwright/v13-full-acceptance-20261007/archive-history.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:32:22.246Z output/playwright/v13-full-acceptance-20261007/resource-filters.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:35:30.534Z output/playwright/v13-full-acceptance-20261007/add-response-loss.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:35:43.188Z output/playwright/v13-full-acceptance-20261007/task-filters.js journey ---",
+    "toolError": true,
+    "result": false
+  },
+  {
+    "action": "2026-10-07T03:43:04.299Z output/playwright/v13-full-acceptance-20261007/task-filters.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:44:30.972Z output/playwright/v13-full-acceptance-20261007/task-filter-race.js journey ---",
+    "toolError": true,
+    "result": false
+  },
+  {
+    "action": "2026-10-07T03:46:04.317Z output/playwright/v13-full-acceptance-20261007/task-filter-race.js journey ---",
+    "toolError": false,
+    "result": true
+  },
+  {
+    "action": "2026-10-07T03:53:02.312Z output/playwright/v13-full-acceptance-20261007/quiet-browser.js journey ---",
+    "toolError": false,
+    "result": true
+  }
+]

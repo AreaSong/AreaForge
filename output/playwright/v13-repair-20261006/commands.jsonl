@@ -1,0 +1,9 @@
+{"at":"2026-10-06T05:15:54.189Z","command":"pnpm check","exitCode":2,"log":"check.log"}
+{"at":"2026-10-06T05:21:48.347Z","command":"pnpm check","exitCode":0,"log":"check-final.log"}
+{"at":"2026-10-06T05:25:53.855Z","command":"pnpm dev:test:refresh -- --slot 1 --note v1.3 three findings repaired 20261006 --json","exitCode":0,"log":"refresh.log"}
+{"at":"2026-10-06T05:32:45.565Z","command":"pnpm check","exitCode":0,"log":"check-complete.log"}
+{"at":"2026-10-06T05:33:52.205Z","command":"pnpm dev:test:refresh -- --slot 1 --note v1.3 three findings and pending recovery repaired 20261006 --json","exitCode":0,"log":"refresh-final.log"}
+{"at":"2026-10-06T05:44:48.388Z","command":"pnpm exec tsx --test output/playwright/v13-acceptance-20261006/chart-contract.test.ts","exitCode":0,"log":"chart-regression-fixed.log"}
+{"at":"2026-10-06T05:44:49.239Z","command":"pnpm docs:readiness","exitCode":0,"log":"docs-readiness.log"}
+{"at":"2026-10-06T05:44:50.066Z","command":"pnpm tasks:doctor","exitCode":0,"log":"tasks-doctor.log"}
+{"at":"2026-10-06T05:46:54.442Z","command":"pnpm check","exitCode":0,"log":"validation.log"}

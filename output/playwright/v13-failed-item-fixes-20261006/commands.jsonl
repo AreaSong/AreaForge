@@ -1,0 +1,47 @@
+{"at":"2026-10-06T14:11:10.863Z","command":"pnpm --filter @areaforge/web test","exitCode":0,"log":"web-tests.log"}
+{"at":"2026-10-06T14:12:40.003Z","command":"pnpm --filter @areaforge/web typecheck","exitCode":0,"log":"web-typecheck.log"}
+{"at":"2026-10-06T14:15:22.114Z","command":"pnpm --filter @areaforge/web lint","exitCode":0,"log":"web-lint.log"}
+{"at":"2026-10-06T14:17:24.230Z","command":"pnpm exec tsx --test apps/web/components/calendar-date-boundaries.test.ts","exitCode":1,"log":"dates-utc.log","TZ":"UTC"}
+{"at":"2026-10-06T14:17:24.790Z","command":"pnpm exec tsx --test apps/web/components/calendar-date-boundaries.test.ts","exitCode":1,"log":"dates-shanghai.log","TZ":"Asia/Shanghai"}
+{"at":"2026-10-06T14:17:25.358Z","command":"pnpm exec tsx --test apps/web/components/calendar-date-boundaries.test.ts","exitCode":1,"log":"dates-los-angeles.log","TZ":"America/Los_Angeles"}
+{"at":"2026-10-06T14:18:58.204Z","command":"pnpm exec tsx --test apps/web/components/calendar-date-boundaries.test.ts","exitCode":0,"log":"dates-utc-resolved.log","TZ":"UTC"}
+{"at":"2026-10-06T14:18:58.788Z","command":"pnpm exec tsx --test apps/web/components/calendar-date-boundaries.test.ts","exitCode":0,"log":"dates-shanghai-resolved.log","TZ":"Asia/Shanghai"}
+{"at":"2026-10-06T14:18:59.366Z","command":"pnpm exec tsx --test apps/web/components/calendar-date-boundaries.test.ts","exitCode":0,"log":"dates-los-angeles-resolved.log","TZ":"America/Los_Angeles"}
+{"at":"2026-10-06T14:20:24.012Z","command":"pnpm --filter @areaforge/web typecheck","exitCode":0,"log":"web-typecheck-after-form.log"}
+{"at":"2026-10-06T14:20:45.035Z","command":"pnpm dev:test:refresh -- --slot 1 --note v1.3 F01 F02 F03 F05 F06 F07 fixes --json","exitCode":0,"log":"refresh-safe-fixes.log"}
+{"at":"2026-10-06T14:34:21.326Z","command":"pnpm check","exitCode":1,"log":"check.log"}
+{"at":"2026-10-06T14:49:45.699Z","command":"pnpm exec tsx --test apps/web/components/calendar-date-boundaries.test.ts apps/web/lib/study/date.test.ts","exitCode":0,"log":"dates-final-utc.log","TZ":"UTC"}
+{"at":"2026-10-06T14:49:46.322Z","command":"pnpm exec tsx --test apps/web/components/calendar-date-boundaries.test.ts apps/web/lib/study/date.test.ts","exitCode":0,"log":"dates-final-shanghai.log","TZ":"Asia/Shanghai"}
+{"at":"2026-10-06T14:49:46.942Z","command":"pnpm exec tsx --test apps/web/components/calendar-date-boundaries.test.ts apps/web/lib/study/date.test.ts","exitCode":0,"log":"dates-final-los-angeles.log","TZ":"America/Los_Angeles"}
+{"at":"2026-10-06T14:58:26.892Z","command":"pnpm exec tsx output/playwright/v13-failed-item-fixes-20261006/focus-statistics-runtime.ts","exitCode":0,"log":"focus-statistics-runtime.log"}
+{"at":"2026-10-06T14:59:17.265Z","command":"pnpm check","exitCode":1,"log":"check-after-review.log"}
+{"at":"2026-10-06T15:07:23.875Z","command":"pnpm check","exitCode":0,"log":"check-resolved-runner.log"}
+{"at":"2026-10-06T15:10:22.449Z","command":"pnpm exec tsx --test apps/web/components/calendar-date-boundaries.test.ts apps/web/lib/study/date.test.ts","exitCode":0,"log":"dates-utc-verified.log","TZ":"UTC"}
+{"at":"2026-10-06T15:10:23.082Z","command":"pnpm exec tsx --test apps/web/components/calendar-date-boundaries.test.ts apps/web/lib/study/date.test.ts","exitCode":0,"log":"dates-shanghai-verified.log","TZ":"Asia/Shanghai"}
+{"at":"2026-10-06T15:10:23.555Z","command":"pnpm docs:readiness","exitCode":0,"log":"docs-readiness.log"}
+{"at":"2026-10-06T15:10:23.743Z","command":"pnpm exec tsx --test apps/web/components/calendar-date-boundaries.test.ts apps/web/lib/study/date.test.ts","exitCode":0,"log":"dates-los-angeles-verified.log","TZ":"America/Los_Angeles"}
+{"at":"2026-10-06T15:10:24.268Z","command":"pnpm tasks:doctor","exitCode":0,"log":"tasks-doctor.log"}
+{"at":"2026-10-06T15:10:26.684Z","command":"pnpm --filter @areaforge/web typecheck","exitCode":0,"log":"web-typecheck-reviewed.log"}
+{"at":"2026-10-06T15:10:39.343Z","command":"pnpm dev:test:refresh -- --slot 1 --note v1.3 reviewed F01 F02 F03 F05 F06 F07 fixes; F04 pending --json","exitCode":0,"log":"refresh-reviewed.log"}
+{"at":"2026-10-06T15:12:26.947Z","command":"pnpm docs:links","exitCode":0,"log":"docs-links.log"}
+{"at":"2026-10-06T15:12:27.493Z","command":"pnpm docs:evergreen","exitCode":0,"log":"docs-evergreen.log"}
+{"at":"2026-10-06T15:12:28.053Z","command":"pnpm docs:readiness","exitCode":0,"log":"docs-readiness-updated.log"}
+{"at":"2026-10-06T15:27:09.572Z","command":"pnpm exec tsx --test apps/web/components/subject-duplicate-preview.test.ts apps/web/lib/study/subject-merge-command.test.ts","exitCode":0,"log":"capacity-guard-tests.log"}
+{"at":"2026-10-06T15:27:13.513Z","command":"pnpm ops:v13:subject-merge:typecheck","exitCode":0,"log":"capacity-guard-typecheck.log"}
+{"at":"2026-10-06T15:28:49.344Z","command":"pnpm check","exitCode":0,"log":"check-capacity-guard.log"}
+{"at":"2026-10-06T15:35:13.124Z","command":"pnpm docs:readiness","exitCode":0,"log":"docs-readiness-guard.log"}
+{"at":"2026-10-06T15:35:13.947Z","command":"pnpm tasks:doctor","exitCode":0,"log":"tasks-doctor-guard.log"}
+{"at":"2026-10-06T15:44:16.446Z","command":"pnpm ops:v13:subject-merge:typecheck","exitCode":2,"log":"expanded-typecheck.log"}
+{"at":"2026-10-06T15:49:11.685Z","command":"pnpm ops:v13:subject-merge:typecheck","exitCode":0,"log":"expanded-typecheck-verified.log"}
+{"at":"2026-10-06T15:49:12.775Z","command":"pnpm exec tsx --test apps/web/components/subject-duplicate-preview.test.ts apps/web/lib/study/subject-merge-command.test.ts","exitCode":0,"log":"expanded-unit.log"}
+{"at":"2026-10-06T15:49:30.057Z","command":"pnpm ops:v13:subject-merge:runtime:selftest","exitCode":0,"log":"expanded-runtime.log"}
+{"at":"2026-10-06T15:56:50.279Z","command":"pnpm check","exitCode":0,"log":"expanded-check.log"}
+{"at":"2026-10-06T15:58:40.251Z","command":"pnpm docs:readiness","exitCode":0,"log":"expanded-docs-readiness.log"}
+{"at":"2026-10-06T15:58:40.759Z","command":"pnpm tasks:doctor","exitCode":0,"log":"expanded-tasks-doctor.log"}
+{"at":"2026-10-06T16:02:20.395Z","command":"pnpm dev:test:refresh -- --slot 1 --note v1.3 all seven verified fixes; full-set merge max 200 --json","exitCode":0,"log":"refresh-expanded.log"}
+{"at":"2026-10-06T16:05:42.860Z","command":"pnpm exec tsx output/playwright/v13-failed-item-fixes-20261006/oversize-fixture.ts","exitCode":0,"log":"oversize-fixture.log"}
+{"at":"2026-10-06T16:10:25.974Z","command":"pnpm docs:readiness","exitCode":0,"log":"final-docs-readiness.log"}
+{"at":"2026-10-06T16:10:26.640Z","command":"pnpm docs:links","exitCode":0,"log":"final-docs-links.log"}
+{"at":"2026-10-06T16:10:27.195Z","command":"pnpm docs:evergreen","exitCode":0,"log":"final-docs-evergreen.log"}
+{"at":"2026-10-06T16:10:27.767Z","command":"pnpm tasks:doctor","exitCode":0,"log":"final-tasks-doctor.log"}
+{"at":"2026-10-06T16:12:34.702Z","command":"pnpm risk:preflight","exitCode":0,"log":"risk-preflight.log"}

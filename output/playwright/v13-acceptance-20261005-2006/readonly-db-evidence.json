@@ -1,0 +1,19 @@
+{
+  "dates": [
+    {
+      "storedTimestamp": "2027-12-17 16:00:00",
+      "sqlType": "timestamp without time zone"
+    }
+  ],
+  "stagePreviewAfter": [
+    {
+      "stages": 0
+    }
+  ],
+  "rawPgLocalDateProjection": [
+    {
+      "targetExamDate": "2027-12-17T08:00:00.000Z"
+    }
+  ],
+  "note": "PostgreSQL timestamp without time zone: textual DB value is authoritative; pg default JS Date parsing applies host timezone and is not Prisma UTC interpretation."
+}

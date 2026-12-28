@@ -1,0 +1,1 @@
+async page=>{await page.goto('http://127.0.0.1:43171/settings/exams');await page.getByRole('textbox',{name:'新科目名称',exact:true}).waitFor();return {snapshot:await page.locator('main').first().ariaSnapshot()};}

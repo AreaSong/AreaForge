@@ -1,0 +1,259 @@
+{
+  "status": "three-targeted-fixes-verified",
+  "at": "2026-10-06T05:56:55.702Z",
+  "head": "a0ea85c8dd4423bf6372de731bea523f720f8f2e",
+  "source": "sha256:c6b1aebf9fdebb0df6cbcb6802ac6e63e88e6b8ffc608353f36fe2703c1df67b",
+  "latest": {
+    "slot": 1,
+    "container": "areaforge-dev-test-1",
+    "port": 43171,
+    "url": "http://127.0.0.1:43171",
+    "status": "running",
+    "note": "v1.3 three findings and pending recovery repaired 20261006",
+    "generation": 1791264798400,
+    "commit": "a0ea85c8dd4423bf6372de731bea523f720f8f2e",
+    "sourceFingerprint": "sha256:c6b1aebf9fdebb0df6cbcb6802ac6e63e88e6b8ffc608353f36fe2703c1df67b",
+    "buildId": "sha256:7fbcd9ad08c87ea6acb873a890e112639b919ad81db07efe300ddff1e4fec943",
+    "fixtureId": null
+  },
+  "checks": {
+    "coreTests": 190,
+    "webTests": 1088,
+    "focusedTests": 21,
+    "originalChartRegression": "pass",
+    "check": {
+      "at": "2026-10-06T05:46:54.442Z",
+      "command": "pnpm check",
+      "exitCode": 0,
+      "log": "validation.log"
+    },
+    "docsReadiness": {
+      "at": "2026-10-06T05:44:49.239Z",
+      "command": "pnpm docs:readiness",
+      "exitCode": 0,
+      "log": "docs-readiness.log"
+    },
+    "tasksDoctor": {
+      "at": "2026-10-06T05:44:50.066Z",
+      "command": "pnpm tasks:doctor",
+      "exitCode": 0,
+      "log": "tasks-doctor.log"
+    }
+  },
+  "browser": [
+    {
+      "at": "2026-10-06T05:36:44.131Z",
+      "scenario": "output/playwright/v13-repair-20261006/resources.js",
+      "role": "templates",
+      "result": {
+        "pass": true,
+        "results": [
+          {
+            "case": "detail",
+            "value": "LEGACY",
+            "disabled": true,
+            "retained": "分类恢复修复验证",
+            "status": 200,
+            "category": "SUMMARY"
+          },
+          {
+            "case": "create",
+            "disabled": true,
+            "status": 201,
+            "category": "COURSE"
+          }
+        ],
+        "overflow": false
+      }
+    },
+    {
+      "at": "2026-10-06T05:36:48.149Z",
+      "scenario": "output/playwright/v13-repair-20261006/chart.js",
+      "role": "journey",
+      "result": {
+        "pass": true,
+        "records": [
+          {
+            "width": 1440,
+            "text": "科学推理2m (100%)",
+            "bars": [
+              {
+                "title": "科学推理: 2分钟 (100.0%)",
+                "bg": "lab(76.0109 -53.3483 -2.27906)",
+                "className": "h-full bg-teal-400 transition-all duration-300 rounded-full hover:opacity-90"
+              }
+            ],
+            "overflow": false
+          },
+          {
+            "width": 390,
+            "text": "科学推理2m (100%)",
+            "bars": [
+              {
+                "title": "科学推理: 2分钟 (100.0%)",
+                "bg": "lab(76.0109 -53.3483 -2.27906)",
+                "className": "h-full bg-teal-400 transition-all duration-300 rounded-full hover:opacity-90"
+              }
+            ],
+            "overflow": false
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-10-06T05:39:00.445Z",
+      "scenario": "output/playwright/v13-repair-20261006/legacy.js",
+      "role": "empty",
+      "result": {
+        "role": "empty",
+        "selectedTemplates": 0,
+        "preview": "首次配置\n\n建立考试工作区\n确认考试目标和首批科目，再决定是否沿用已有学习数据。\n配置流程\n建立备考目标\n1\n考试目标与首批科目\n2\n已有数据处理方式\n完成前不会创建工作区，也不会移动任何已有学习数据。\n确认已有数据处理方式\n沿用只会接管预览中允许的科目；归属冲突项不会移动。\n\n可沿用 1 个已有科目：修复验收旧科目 empty。\n\n另有 1 个待确认，0 个因归属冲突被阻止，本次不会移动。\n\n选择沿用时，已有科目会直接归入新工作区；只有上一步填写或从模板复制的科目才会新增。\n\n沿用旧科目时，将按旧版编码恢复以下分组归属。即使未选择模板，也会执行这些分组变更；选择不沿用则不执行。\n\n修复验收旧科目 empty → 408（额外创建分组）\n确认沿用模式\n返回修改\n取消\n全新建立，不沿用\n沿用已有数据并完成",
+        "before": {
+          "workspaces": []
+        },
+        "status": 201,
+        "body": {
+          "workspace": {
+            "id": "cmuw90j1i000d01o4av9aekoe",
+            "stableKey": "workspace-1",
+            "name": "接管默认分组复验",
+            "targetExamDate": null,
+            "stageSummary": null,
+            "status": "ACTIVE",
+            "revision": 1,
+            "archivedAt": null,
+            "createdAt": "2026-10-06T05:38:59.046Z",
+            "updatedAt": "2026-10-06T05:38:59.046Z"
+          }
+        },
+        "after": "设置 / 考试与科目\n\n考试与科目\n管理当前考试目标、科目归属和可切换的工作区。\n当前：接管默认分组复验\n1 个科目\n新建工作区\n当前工作区\n生效中\n接管默认分组复验\n目标考试日\n未设置\n使用中科目\n1 个\n其他工作区\n1 个\n接管默认分组复验\n使用中\n当前考试目标\n调整名称、目标日期和当前阶段摘要。\n名称\n目标考试日\n阶段摘要\n保存考试目标\n科目与分组\n\n管理学习内容的归属。归档会保留历史记录，并暂停相关复习排期。\n\n1 个使用中\n\n修复验收旧科目 empty\n\n408\n\n重复科目检查\n\n只按相同名称、等价内部标识或旧版编码识别；这里只做影响预览，不会自动迁移或删除记录。\n\n未发现重复\n\n当前科目名称、内部标识和旧版编码没有形成重复集合。\n\n新科目名称\n分组\n不分组\n408\n添加科目\n高级选项\n管理分组（1）",
+        "overflow": false
+      }
+    },
+    {
+      "at": "2026-10-06T05:39:01.645Z",
+      "scenario": "output/playwright/v13-repair-20261006/legacy.js",
+      "role": "merge",
+      "result": {
+        "role": "merge",
+        "selectedTemplates": 0,
+        "preview": "首次配置\n\n建立考试工作区\n确认考试目标和首批科目，再决定是否沿用已有学习数据。\n配置流程\n建立备考目标\n1\n考试目标与首批科目\n2\n已有数据处理方式\n完成前不会创建工作区，也不会移动任何已有学习数据。\n确认已有数据处理方式\n沿用只会接管预览中允许的科目；归属冲突项不会移动。\n\n可沿用 1 个已有科目：修复验收旧科目 merge。\n\n另有 1 个待确认，0 个因归属冲突被阻止，本次不会移动。\n\n选择沿用时，已有科目会直接归入新工作区；只有上一步填写或从模板复制的科目才会新增。\n\n沿用旧科目时，将按旧版编码恢复以下分组归属。即使未选择模板，也会执行这些分组变更；选择不沿用则不执行。\n\n修复验收旧科目 merge → 手动命名的计算研究（使用本次已配置分组）\n确认沿用模式\n返回修改\n取消\n全新建立，不沿用\n沿用已有数据并完成",
+        "before": {
+          "workspaces": []
+        },
+        "status": 201,
+        "body": {
+          "workspace": {
+            "id": "cmuw90k4n000h01o4zb1e062g",
+            "stableKey": "workspace-1",
+            "name": "接管自定义分组复验",
+            "targetExamDate": null,
+            "stageSummary": null,
+            "status": "ACTIVE",
+            "revision": 1,
+            "archivedAt": null,
+            "createdAt": "2026-10-06T05:39:00.455Z",
+            "updatedAt": "2026-10-06T05:39:00.455Z"
+          }
+        },
+        "after": "设置 / 考试与科目\n\n考试与科目\n管理当前考试目标、科目归属和可切换的工作区。\n当前：接管自定义分组复验\n1 个科目\n新建工作区\n当前工作区\n生效中\n接管自定义分组复验\n目标考试日\n未设置\n使用中科目\n1 个\n其他工作区\n1 个\n接管自定义分组复验\n使用中\n当前考试目标\n调整名称、目标日期和当前阶段摘要。\n名称\n目标考试日\n阶段摘要\n保存考试目标\n科目与分组\n\n管理学习内容的归属。归档会保留历史记录，并暂停相关复习排期。\n\n1 个使用中\n\n修复验收旧科目 merge\n\n手动命名的计算研究\n\n重复科目检查\n\n只按相同名称、等价内部标识或旧版编码识别；这里只做影响预览，不会自动迁移或删除记录。\n\n未发现重复\n\n当前科目名称、内部标识和旧版编码没有形成重复集合。\n\n新科目名称\n分组\n不分组\n手动命名的计算研究\n添加科目\n高级选项\n管理分组（1）",
+        "overflow": false
+      }
+    },
+    {
+      "at": "2026-10-06T05:42:38.347Z",
+      "scenario": "output/playwright/v13-repair-20261006/pending-recovery.js",
+      "role": "templates",
+      "result": {
+        "pass": true,
+        "redirectedToReselect": true,
+        "categoryBefore": "LEGACY",
+        "resolveCalls": 1,
+        "submittedCategory": "SUMMARY",
+        "evidence": "real browser interactions; staging and resolution endpoints mocked; no file/database attachment writes"
+      }
+    },
+    {
+      "at": "2026-10-06T05:55:34.187Z",
+      "scenario": "output/playwright/v13-repair-20261006/category-layout.js",
+      "role": "templates",
+      "result": {
+        "pass": true,
+        "records": [
+          {
+            "theme": "standard",
+            "width": 390,
+            "value": "LEGACY",
+            "selectedText": "请选择支持的资料类型",
+            "invalid": "true",
+            "described": true,
+            "overflow": false
+          },
+          {
+            "theme": "contrast",
+            "width": 320,
+            "value": "LEGACY",
+            "selectedText": "请选择支持的资料类型",
+            "invalid": "true",
+            "described": true,
+            "overflow": false
+          }
+        ],
+        "cleanup": "injected drafts discarded through confirmation; standard theme restored"
+      }
+    }
+  ],
+  "database": {
+    "pass": true,
+    "at": "2026-10-06T05:48:14.204Z",
+    "database": "areaforge_test_v13journey_20261006_acceptance",
+    "groups": [
+      {
+        "actor": "v13-20261006-empty",
+        "workspace": "cmuw90j1i000d01o4av9aekoe",
+        "id": "cmuw90j1q000e01o4qjxkxfo8",
+        "name": "408",
+        "stableKey": "408",
+        "subject": "v13-repair-empty-legacy",
+        "legacyCode": "COMPUTER_ORGANIZATION",
+        "groupId": "cmuw90j1q000e01o4qjxkxfo8"
+      },
+      {
+        "actor": "v13-20261006-merge",
+        "workspace": "cmuw90k4n000h01o4zb1e062g",
+        "id": "cmuw90k4z000i01o4q189iqf4",
+        "name": "手动命名的计算研究",
+        "stableKey": "408",
+        "subject": "v13-repair-merge-legacy",
+        "legacyCode": "OPERATING_SYSTEM",
+        "groupId": "cmuw90k4z000i01o4q189iqf4"
+      }
+    ],
+    "facts": {
+      "tasks": 1,
+      "sessions": 1,
+      "notes": 2,
+      "attachments": 0,
+      "migrations": 55
+    },
+    "resources": [
+      {
+        "title": "分类恢复修复验证",
+        "category": "SUMMARY"
+      },
+      {
+        "title": "创建草稿恢复复验",
+        "category": "COURSE"
+      }
+    ]
+  },
+  "limits": [
+    "pending upload flow used mock staging/resolve responses; no file writes",
+    "targeted regression, not rerun of every v1.3 acceptance permutation",
+    "no commit/push/release/production"
+  ],
+  "warnings": [
+    "197 existing lint warnings"
+  ],
+  "independentReview": "initial pending-upload recovery gap fixed; final readonly review found no further blockers"
+}

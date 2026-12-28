@@ -1,0 +1,39 @@
+{
+  "actorId": "v13-2006-merge",
+  "workspaceId": "cmuvb2e8y0000jortcu3n2lq2",
+  "targetSubjectId": "cmuvb2e9g0001jortft692z6a",
+  "sourceSubjectId": "cmuvb2e9m0002jortasrn2bl6",
+  "sourceIds": {
+    "task": "cmuvb2ea4000njortyta2wh5w",
+    "session": "cmuvb2ea9000ojort8lgpr1qu",
+    "syllabusNode": "cmuvb2eaf000pjortn5p5g7wb",
+    "note": "cmuvb2eam000qjort8zmrf8ua",
+    "mistake": "cmuvb2eat000rjortnu8xufnd",
+    "simulationResult": "cmuvb2eb5000tjortrspobz1u",
+    "milestone": "cmuvb2ebf000vjortvh6kjshu",
+    "simulationInbox": "cmuvb2ebl000xjort3irokmfu",
+    "genericInbox": "cmuvb2ebk000wjortouzqexdh",
+    "resource": "cmuvb2ebq000yjortrwvk4iac",
+    "primaryKnowledgePoint": "cmuvb2ebv000zjortxqvp7fy0",
+    "duplicateKnowledgeLink": "cmuvb2ec90013jortvfujpfip",
+    "movableKnowledgeLink": "cmuvb2ec90014jortvci6a610",
+    "knowledgeGroup": "cmuvb2ecd0015jorta4op3m1w",
+    "learningArrangement": "cmuvb2eci0016jortajqaq1p2"
+  },
+  "simulationInboxPreimage": {
+    "originKey": "simulation-loss:cmuvb2eaz000sjort2vwlhi5f:cmuvb2e9m0002jortasrn2bl6:CONCEPT_GAP:none",
+    "stableKey": "simulation-loss:cmuvb2eaz000sjort2vwlhi5f:cmuvb2e9m0002jortasrn2bl6:CONCEPT_GAP:none:v1",
+    "originSnapshot": {
+      "provenanceVersion": 1,
+      "examId": "cmuvb2eaz000sjort2vwlhi5f",
+      "subjectResultId": "cmuvb2eb5000tjortrspobz1u",
+      "subjectResultRevision": 1,
+      "subjectId": "cmuvb2e9m0002jortasrn2bl6",
+      "reason": "CONCEPT_GAP",
+      "syllabusNodeId": null,
+      "itemIds": [],
+      "lostScore": 10
+    }
+  },
+  "duplicateKnowledgeLinkCreatedAt": "2026-10-05T13:48:39.321Z"
+}

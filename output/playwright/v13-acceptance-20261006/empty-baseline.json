@@ -1,0 +1,260 @@
+{
+  "at": "2026-10-06T02:50:56.960Z",
+  "database": "areaforge_test_v13journey_20261006_acceptance",
+  "counts": {
+    "workspaces": 0,
+    "subjects": 0,
+    "tasks": 0,
+    "sessions": 0,
+    "stages": 0
+  },
+  "accounts": [
+    {
+      "id": "v13-20261006-journey",
+      "scenario": "journey",
+      "role": "personal owner"
+    },
+    {
+      "id": "v13-20261006-templates",
+      "scenario": "templates",
+      "role": "personal owner"
+    },
+    {
+      "id": "v13-20261006-empty",
+      "scenario": "empty",
+      "role": "personal owner"
+    },
+    {
+      "id": "v13-20261006-longname",
+      "scenario": "longname",
+      "role": "personal owner"
+    },
+    {
+      "id": "v13-20261006-merge",
+      "scenario": "merge",
+      "role": "personal owner"
+    }
+  ],
+  "migrations": [
+    {
+      "migration_name": "20260706000000_init",
+      "checksum": "06078375b526eb670afeae8e1829b61e5c14badbde22037530d850733c80d6d2"
+    },
+    {
+      "migration_name": "20260706010000_add_auth_session",
+      "checksum": "17d88ea5ab8f8b6acfe0a8b95e0b10cff8ffe60e9b6e1c90644eb3985b09e4ad"
+    },
+    {
+      "migration_name": "20260707000000_add_study_session_closeout_fields",
+      "checksum": "df641fbba9cc83ef6da6a4807ebfb6c7b8d60f6e5380b1cfa7b821db6e65c873"
+    },
+    {
+      "migration_name": "20260707010000_add_check_in_snapshots",
+      "checksum": "b955617c673365bf06bf9bf17e8f1b5ca8e4ec40310df1c49df2d000ff4d5795"
+    },
+    {
+      "migration_name": "20260707020000_add_task_debt_events",
+      "checksum": "862fb18821732d62e46bc6959ba15a3ded933ff57122b3940b18d8b7d9dc488c"
+    },
+    {
+      "migration_name": "20260707030000_add_recovery_state",
+      "checksum": "f0041dfff70968b660de915d47bd4253fe670a841eae737900fb6743eaffdddb"
+    },
+    {
+      "migration_name": "20260707040000_add_mastery_records",
+      "checksum": "ff42b5d77b35157e35af000015ce9c45cb5f4b9515ca0f120b607db45b297768"
+    },
+    {
+      "migration_name": "20260707050000_add_simulation_exam_records",
+      "checksum": "4d7a4e6af9ecce27367283a2b3f12262304ab638473cb379d07b1b7c5c9c2fb2"
+    },
+    {
+      "migration_name": "20260707060000_add_stage_plan_records",
+      "checksum": "9062317af3fe32157897a5ed1ecc97fbf6c97d28a78a02246b7834ec99350f7d"
+    },
+    {
+      "migration_name": "20260708010000_add_periodic_report_decisions",
+      "checksum": "6232f4c6a136081b8b2f791cce10979d98f2c4490f0a09198a8c765430d5f639"
+    },
+    {
+      "migration_name": "20260718010000_add_active_session_unique_index",
+      "checksum": "928b5e3e60b2ce2f4e1292393ac8d2ff1bde2a4ee5c860170f422cb1fbf2b953"
+    },
+    {
+      "migration_name": "20260721010000_attachment_staging_write_intent",
+      "checksum": "63c75bb2d71f84fcd0607c2d34120da53ad7ef578714279096079b4d39edbfb0"
+    },
+    {
+      "migration_name": "20260721120000_v11_m1_exam_workspace_subject",
+      "checksum": "db7957b5d9634822bd28eb179eac02994edcf28f5676565e93233eb22bc8fb86"
+    },
+    {
+      "migration_name": "20260721130000_v11_m2_note_task_session_relations",
+      "checksum": "b16d3b80e0195f21075051e89adb52c1b953e369c244988ef03e414a7c73c1b3"
+    },
+    {
+      "migration_name": "20260721140000_v11_m3_milestone_dependency_inbox",
+      "checksum": "13ef0f06c073c6b03aa437387db61af5cdcf8211e0c0255e5e2845ed8318787b"
+    },
+    {
+      "migration_name": "20260721200000_v11_m4_study_resource",
+      "checksum": "41394f3ee11302edbaf9543c4f0838d75e28829261ff60be52498d4f70744ee1"
+    },
+    {
+      "migration_name": "20260721210000_v11_m5_learning_tree_import",
+      "checksum": "de7b2a53f103fd264c1e62c0d90969692fe79e45b7a3fe2fa1e6bc54d8670bfb"
+    },
+    {
+      "migration_name": "20260721220000_v11_m6_review_checkin_v2",
+      "checksum": "abe1d45c357e5e29e47e9f10bb696a4d357e5017f90b3969572b1cb0f295a103"
+    },
+    {
+      "migration_name": "20260721230000_v11_m7_canvas_motivation_notification",
+      "checksum": "aa79c57ebcc1d75c9c1e3552c36a84698b374f3cb9fb582b7bbda3cd1d7aedbc"
+    },
+    {
+      "migration_name": "20260722010000_v11_m8_simulation_loss",
+      "checksum": "c6a09e28a38b26566ba37ad1c8c84b3a678901b2ac1a3b63e7a95fa52c49922c"
+    },
+    {
+      "migration_name": "20260722150000_v11_daily_review_revision",
+      "checksum": "2f5327ab46965f363d70d38ea16169fa8cb65988271e72901ac7f0865ad9ed22"
+    },
+    {
+      "migration_name": "20260722160000_v11_versioned_stage_simulation",
+      "checksum": "cecc92bc1199ac4b17455ad4d4d84e04c7be60c6093214bbbe843da9fc45e05e"
+    },
+    {
+      "migration_name": "20260722170000_v11_learning_tree_export_grants",
+      "checksum": "ad52c20c685babb0be18ce92994295d0791fd9fcc203b4e75dfad214a5e5d7dd"
+    },
+    {
+      "migration_name": "20260723100000_v11_report_stage_lineage",
+      "checksum": "c70fccb3699751ce32169efe4876d8330a500fe6c12f82256d3f8ff61c209190"
+    },
+    {
+      "migration_name": "20260802120000_ai_provider_credentials",
+      "checksum": "0253dd9556a34f7509db223713ac16dfb093c48771d7f0202d05be756c661986"
+    },
+    {
+      "migration_name": "20260802140000_ai_runtime_setting",
+      "checksum": "866ae03b000bcfd93ad4fc39ea56271344568a67192a3021dfe9d9ae57d2c489"
+    },
+    {
+      "migration_name": "20260802162211_v2_knowledge_center_foundation",
+      "checksum": "a72cb2789c317b45b3f6219d6ed8c04be198336022008c523b471c392b6834d8"
+    },
+    {
+      "migration_name": "20260803090000_study_session_closing",
+      "checksum": "95b763f406feb7d04ffcfc121c8f77d2e901aaec2948b050cd1625a4ce885315"
+    },
+    {
+      "migration_name": "20260803093000_study_session_device_presence",
+      "checksum": "0ecab6334a98e1594fd174f610f6966991c43ec0aa99bab608bcdd8c415da9e1"
+    },
+    {
+      "migration_name": "20260803100000_retest_requires_explicit_results",
+      "checksum": "2c8aecb3ab10fdc8dde3136a88755999f4a01698d99585b31c982a300d6def8f"
+    },
+    {
+      "migration_name": "20260803103000_task_stage_links",
+      "checksum": "981df8e8aacbf0646fa9ae8a165b518537635d5146fa7662f129a1439a55270d"
+    },
+    {
+      "migration_name": "20260803104500_ai_confirmation_rejection",
+      "checksum": "9dcb2e15dce0a380033cfc60a1947c72e8910ac83c33155ef12ed4a42539a1c7"
+    },
+    {
+      "migration_name": "20260803110000_reconcile_device_presence_table",
+      "checksum": "aa0f9275fa0fc3023b1c9ae7e63c7953dd211cbf69266e692afef06435e31143"
+    },
+    {
+      "migration_name": "20260803120000_task_knowledge_point_links",
+      "checksum": "9b4ba41c9b9d9f0505657c796cffb1bef15a28ca372cb4a11ead2c04ddf3b646"
+    },
+    {
+      "migration_name": "20260805090000_unified_activity_sessions",
+      "checksum": "63b4c39b5a942b2632659ff0a9dee3ed1526759684bbd38bab3bd621daf1ac75"
+    },
+    {
+      "migration_name": "20260818090000_v11_mistake_v2",
+      "checksum": "938f34771dcee285659e2bd2fa03aa6041eb73c2e569258effc25d7f2d6a562b"
+    },
+    {
+      "migration_name": "20260905090000_v14_auth_foundation",
+      "checksum": "0f51c37e03e813fa6f69b70cd912fe0f89ee754a04ab80ddf847c0e65b56c2dc"
+    },
+    {
+      "migration_name": "20260905091000_v14_workspace_selection",
+      "checksum": "c60ac8d4d7c4a3c5249e1672eae4291901734aef7a74362f27877f9924869f2e"
+    },
+    {
+      "migration_name": "20260905100000_stage_plan_current_unique",
+      "checksum": "c754bf3c3ace1bf315c4bbe10915608d9b6fd0ffcecbe6d86d3cc6f5a19b3d95"
+    },
+    {
+      "migration_name": "20260905100001_v15_rbac_foundation",
+      "checksum": "dd18f419be6735891cdbb13c4c05dc6fcdfaea0fe34c0954e64b98281fe364b6"
+    },
+    {
+      "migration_name": "20260906100000_v15_r_study_task_owner",
+      "checksum": "469a3ba7f6e728a756b352b106b7a4e398ed1067da38fb6e373573a3f57836e5"
+    },
+    {
+      "migration_name": "20260906105000_v15_r_check_in_owner",
+      "checksum": "6079299f8f435f10c2a8172285822e1173066e716fe776705cdfc98cd512a7a0"
+    },
+    {
+      "migration_name": "20260906105500_v15_r_member_learning_state",
+      "checksum": "cbc2133b283decf5ba724cd47a592ce9a760822893343c8b23ab54253672ac3d"
+    },
+    {
+      "migration_name": "20260906110000_v16_data_export_jobs",
+      "checksum": "b3015c06f07b33e6e8bd46849df25e2df868d8f2717d0393e82eebc0103d5bb8"
+    },
+    {
+      "migration_name": "20260906120000_v17_controlled_operations",
+      "checksum": "761800342fe617588bcc29430f661ad34e66dea60e9f8bb052cf26891e424347"
+    },
+    {
+      "migration_name": "20260906130000_v18_private_ranking",
+      "checksum": "28cbd84e76201091f6aa3d21807b4fadfcc984a4b5bd7dc645fc6f4d471f5b3f"
+    },
+    {
+      "migration_name": "20260906140000_v18_ranking_appeals",
+      "checksum": "8d5b7fb69e07ee60ea49b3926ee7fc80a4a7a1aac87b69769eb30b31bc4a1926"
+    },
+    {
+      "migration_name": "20260906150000_v19_user_notifications",
+      "checksum": "f56e2b354f7c62a44b263adace941d3c7add5541f2235b7910b4ad192414ea5f"
+    },
+    {
+      "migration_name": "20260907100000_v15_r_study_task_owner_required",
+      "checksum": "396a156b84845102d7dee2aeca295d01b963768405a354d1c1d0b979450edf9f"
+    },
+    {
+      "migration_name": "20260908100000_v20_durable_data_job_worker",
+      "checksum": "a9739c150a32346ba9d3c9bafc528dc1843b2d1bc4255e3c70d56618c34b281e"
+    },
+    {
+      "migration_name": "20260913120000_v20_data_export_runtime",
+      "checksum": "6351730e8ab4e903f65baa74bf150a0d6e27cd371426a63d746c9eb5c9a13259"
+    },
+    {
+      "migration_name": "20260913180000_v20_data_delete_intents",
+      "checksum": "240756b05bd0db5be665e2fa6e1c453c1cc977093cd352ec0de243c77097eeec"
+    },
+    {
+      "migration_name": "20260913200000_v20_data_delete_visibility",
+      "checksum": "d4ed2d6a38802085f0fb3df5457ba28d3f5dfe1299d38a95b534d6a354f97fbc"
+    },
+    {
+      "migration_name": "20260915130000_v20_workspace_search_index",
+      "checksum": "0b9b15bc0d24d3673edda9a41e6898a440815217a1f26dbba067ee8bea4055e3"
+    },
+    {
+      "migration_name": "20260916130000_v20_workspace_storage_quota",
+      "checksum": "84ee41ce09bf4d3d14776f3601eb82678f2e81b9293cad3416e311d95fbd9ed6"
+    }
+  ]
+}

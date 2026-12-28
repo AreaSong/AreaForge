@@ -1,0 +1,1 @@
+async page=>{await page.getByRole('link',{name:'路线',exact:true}).first().click();await page.getByRole('heading',{name:'路线',exact:true}).waitFor();return {url:page.url(),snapshot:await page.locator('main').first().ariaSnapshot()};}

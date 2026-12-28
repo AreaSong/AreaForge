@@ -1,0 +1,81 @@
+{
+  "ok": true,
+  "pool": "areaforge-dev-test",
+  "ports": [
+    43171,
+    43172,
+    43173
+  ],
+  "latest": {
+    "slot": 1,
+    "container": "areaforge-dev-test-1",
+    "port": 43171,
+    "url": "http://127.0.0.1:43171",
+    "status": "running",
+    "note": "v1.3 UI recovery 20261014",
+    "generation": 1791994358823,
+    "commit": "3df1cdd6acb5c017623c2e41388c28e54a8b6db3",
+    "sourceFingerprint": "sha256:19b7f14a16e1765333bd702e985fddf706eec2e85c45d7c1005e1f6513f61350",
+    "buildId": "sha256:08aee8847229bb8bf230ecc9bc6f3eaebd1223c015c40415d41e4444bf4abf5f",
+    "fixtureId": null
+  },
+  "instances": [
+    {
+      "slot": 1,
+      "url": "http://127.0.0.1:43171",
+      "status": "running",
+      "latest": "LATEST",
+      "note": "v1.3 UI recovery 20261014",
+      "commit": "3df1cdd",
+      "source": "19b7f14a16e1"
+    },
+    {
+      "slot": 2,
+      "url": "http://127.0.0.1:43172",
+      "status": "stopped",
+      "latest": "-",
+      "note": "v2 DATA-EXPORT 专属合成验收",
+      "commit": "5f5b5a6",
+      "source": "4e0f823794a2"
+    },
+    {
+      "slot": 3,
+      "url": "http://127.0.0.1:43173",
+      "status": "stopped",
+      "latest": "-",
+      "note": "STORAGE API/browser bounded",
+      "commit": "4b5eec1",
+      "source": "35fc489498a5"
+    }
+  ],
+  "dockerDiskUsage": [
+    {
+      "type": "Images",
+      "totalCount": "120",
+      "active": "8",
+      "size": "11.38GB",
+      "reclaimable": "8.048GB (70%)"
+    },
+    {
+      "type": "Containers",
+      "totalCount": "12",
+      "active": "4",
+      "size": "5.204MB",
+      "reclaimable": "1.268MB (24%)"
+    },
+    {
+      "type": "Local Volumes",
+      "totalCount": "55",
+      "active": "7",
+      "size": "6.611GB",
+      "reclaimable": "4.699GB (71%)"
+    },
+    {
+      "type": "Build Cache",
+      "totalCount": "229",
+      "active": "0",
+      "size": "4.25GB",
+      "reclaimable": "3.089GB"
+    }
+  ]
+}

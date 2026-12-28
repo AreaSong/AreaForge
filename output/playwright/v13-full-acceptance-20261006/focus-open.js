@@ -1,0 +1,1 @@
+async page=>{const snapshot=await page.locator('main').first().ariaSnapshot();const link=page.getByRole('link',{name:/开始专注/});if(await link.count())await link.first().click();else await page.getByRole('button',{name:/开始专注/}).first().click();return{before:snapshot,url:page.url(),snapshot:await page.locator('main').first().ariaSnapshot()};}
