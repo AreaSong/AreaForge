@@ -476,6 +476,8 @@ CI/Release workflow 还必须通过 `pnpm governance:preflight` 的 GitHub Actio
 
 #### v1.3 科目合并与限定撤销专项
 
+- 完整集合最多200个来源，前端/schema/服务端共享上限；专项覆盖51及200来源的13类引用图与额外任务、精确撤销、201来源写前拒绝、超限传递关系以及既有事务超时下的实际耗时。禁止用子集切批规避完整快照校验；4 MiB引用映射和权限/幂等规则保持。
+
 - `pnpm ops:v13:subject-merge:typecheck`、`pnpm --filter @areaforge/web test`、`pnpm --filter @areaforge/web typecheck`、`pnpm check`、`git diff --check`。
 - 全新临时 PostgreSQL 应在精确批准后执行 `DATABASE_URL=<临时库> pnpm db:migrate:deploy`；专属库名须匹配 `areaforge_(test_)?v13subjectmerge_[a-z0-9_]+`，只接受 loopback URL。由获准的 fixture 准备步骤把该库的 PostgreSQL database comment 设为 `subjectMergeFixtureMarker(realpath(repository))`（`scripts/quality/v13-subject-merge-isolation.ts`），禁止给共享库补标记来绕过归属检查。
 - 执行 `DATABASE_URL=<临时库> AREAFORGE_V13_SUBJECT_MERGE_ISOLATED_DB=1 AREAFORGE_V13_SUBJECT_MERGE_DATABASE_NAME=<精确库名> pnpm ops:v13:subject-merge:runtime:selftest`。入口及每次 reset 均重验实际库名和仓库归属标记；运行器会清空专属 fixture 表、创建故障触发器并删除去重关联，不能描述为只读或无物理删除。补跑 `pnpm exec tsx --test scripts/quality/v13-subject-merge-isolation.test.ts`，并对专属库验证缺失/错误 marker 在清空前拒绝。

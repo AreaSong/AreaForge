@@ -1,8 +1,9 @@
 import { z } from "zod";
+import { SUBJECT_MERGE_MAX_SOURCES } from "@areaforge/core";
 
 export const subjectMergeConfirmSchema = z.object({
   targetSubjectId: z.string().trim().min(1).max(200),
-  sourceSubjectIds: z.array(z.string().trim().min(1).max(200)).min(1).max(50),
+  sourceSubjectIds: z.array(z.string().trim().min(1).max(200)).min(1).max(SUBJECT_MERGE_MAX_SOURCES),
   snapshotHash: z.string().regex(/^sha256:[0-9a-f]{64}$/),
   expectedWorkspaceRevision: z.number().int().positive(),
   idempotencyKey: z.string().trim().min(8).max(200),

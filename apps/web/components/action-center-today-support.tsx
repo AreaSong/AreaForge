@@ -68,11 +68,15 @@ export function getHourlySlots(today: ActionCenterTodayDto): number[] {
 
 export function getSubjectProportionItems(today: ActionCenterTodayDto) {
   const colors = ["bg-teal-400", "bg-sky-400", "bg-violet-400", "bg-rose-400", "bg-amber-400", "bg-emerald-400"];
-  const validSubjects = today.subjectTimers.subjects.filter((s) => s.todayEffectiveMinutes > 0);
+  const validSubjects = (today.learningLoop.subjectMinutes ?? today.subjectTimers.subjects.map((subject) => ({
+    subjectId: subject.subjectId,
+    title: subject.title,
+    effectiveMinutes: subject.todayEffectiveMinutes,
+  }))).filter((subject) => subject.effectiveMinutes > 0);
   return validSubjects.map((subject, index) => ({
     subjectId: subject.subjectId,
     title: subject.title,
-    minutes: subject.todayEffectiveMinutes,
+    minutes: subject.effectiveMinutes,
     colorClass: colors[index % colors.length],
   } satisfies SubjectProportionItem));
 }

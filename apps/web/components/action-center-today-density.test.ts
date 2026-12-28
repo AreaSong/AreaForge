@@ -175,6 +175,14 @@ test("getSubjectProportionItems: Computes proportional minutes per subject", () 
   assert.equal(items[1].minutes, 45);
 });
 
+test("历史占比以独立统计为准，归档科目不必出现在可启动列表中", () => {
+  const today = createMockTodayDto();
+  today.learningLoop.subjectMinutes = [{ subjectId: "archived", title: "已归档科目", effectiveMinutes: 17 }];
+  assert.deepEqual(getSubjectProportionItems(today).map(({ title, minutes }) => ({ title, minutes })), [{ title: "已归档科目", minutes: 17 }]);
+  today.learningLoop.subjectMinutes = [];
+  assert.deepEqual(getSubjectProportionItems(today), []);
+});
+
 test("今日真实科目名称和颜色贯通共享占比图，不回退到编号或透明色", () => {
   const items = getSubjectProportionItems(createMockTodayDto());
   const html = renderToStaticMarkup(createElement(SubjectProportionBar, { items }));

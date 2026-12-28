@@ -46,7 +46,7 @@ export function getStudyWeekRange(now = new Date()): StudyWeekRange {
 
 export function daysUntil(target: Date, now = new Date()): number {
   const range = getStudyDayRange(now);
-  return Math.max(0, Math.ceil((target.getTime() - range.start.getTime()) / dayMs));
+  return Math.max(0, (getStudyDayRange(target).start.getTime() - range.start.getTime()) / dayMs);
 }
 
 export function optionalDaysUntil(target: Date | null | undefined, now = new Date()): number | null {

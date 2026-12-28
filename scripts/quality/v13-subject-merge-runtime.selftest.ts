@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { subjectMergeCapacityChecks } from "./v13-subject-merge-capacity";
 import { subjectMergeConcurrencyChecks } from "./v13-subject-merge-concurrency";
 import { assertIsolatedSubjectMergeDatabase } from "./v13-subject-merge-isolation";
 import { subjectMergeRelationChecks } from "./v13-subject-merge-relations";
@@ -42,6 +43,7 @@ try {
   await runIsolated("undo_expiry", verifyUndoExpiry);
   await runIsolated("corrupt_audit_visibility", verifyCorruptAuditVisibility);
   await runIsolated("scope_hash_integrity", verifyScopeHashIntegrity);
+  for (const [id, run] of subjectMergeCapacityChecks) await runIsolated(id, run);
   for (const [id, run] of subjectMergeConcurrencyChecks) await runIsolated(id, run);
   for (const [id, run] of subjectMergeRelationChecks) await runIsolated(id, run);
 

@@ -31,6 +31,12 @@ export interface ActionCenterContinuationDto {
   href: string;
 }
 
+export interface SubjectStudyMinutesDto {
+  subjectId: string;
+  title: string;
+  effectiveMinutes: number;
+}
+
 export interface ActionCenterTodayDto {
   studyDate: string;
   isToday: boolean;
@@ -63,5 +69,7 @@ export interface ActionCenterTodayDto {
     reviewSubmitted: boolean;
     nextAction: string | null;
     hourlyMinutes?: number[];
+    /** 历史投入包含归档科目；不能复用只包含活动科目的计时选择列表。 */
+    subjectMinutes?: SubjectStudyMinutesDto[];
   };
 }

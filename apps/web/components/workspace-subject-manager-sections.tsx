@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { SUBJECT_MERGE_MAX_SOURCES } from "@areaforge/core";
 import {
   Archive,
+  ChevronDown,
   ArrowDown,
   ArrowUp,
   Palette,
@@ -10,6 +12,7 @@ import {
   Save,
   X,
 } from "lucide-react";
+import { Card } from "@/components/ui/card";
 import { Button, IconButton } from "@/components/ui/button";
 import { ColorSwatches } from "@/components/ui/color-swatches";
 import { Input, Select } from "@/components/ui/field";
@@ -284,13 +287,14 @@ export function SubjectManagerArchiveModals(props: {
 }
 
 export function subjectMergeErrorMessage(code?: string): string {
+  if (code === "SUBJECT_MERGE_SOURCE_LIMIT") return `来源科目超过单次 ${SUBJECT_MERGE_MAX_SOURCES} 个的上限，请核对当前集合。`;
   if (code === "ACTIVE_SESSION_BLOCKS_SUBJECT_MERGE") return "存在进行中的学习活动，请先完成或取消后再合并。";
   if (code === "SUBJECT_MERGE_SNAPSHOT_CONFLICT") return "科目或引用已变化，预览已过期；页面正在刷新，请重新核对。";
   if (code === "SUBJECT_MERGE_UNIQUE_CONFLICT") return "存在无法自动判断的结构冲突，请按预览处理后再合并。";
   if (code === "SUBJECT_MERGE_SUBJECT_ARCHIVED") return "目标或来源科目已归档，请刷新并重新选择。";
   if (code === "SUBJECT_MERGE_RETRY_REQUIRED") return "并发写入导致合并未执行，请刷新后重试。";
   if (code === "SUBJECT_MERGE_IDEMPOTENCY_CONFLICT") return "同一合并命令已绑定不同范围，请刷新后重新确认。";
-  return "科目合并失败，未写入任何部分结果。";
+  return "科目合并未完成，请刷新核对最新预览和最近合并记录。";
 }
 
 export function subjectMergeUndoErrorMessage(code?: string): string {
@@ -300,5 +304,63 @@ export function subjectMergeUndoErrorMessage(code?: string): string {
   if (code === "SUBJECT_MERGE_UNDO_SCOPE_CHANGED") return "合并后的关联对象已经变化，不能自动撤销。";
   if (code === "SUBJECT_MERGE_UNDO_SNAPSHOT_CONFLICT") return "工作区状态已变化，请刷新后重新核对撤销范围。";
   if (code === "SUBJECT_MERGE_UNDO_UNIQUE_CONFLICT") return "恢复原引用会产生唯一性冲突，撤销未写入任何部分结果。";
-  return "科目合并撤销失败，未写入任何部分结果。";
+  return "科目合并撤销未完成，请刷新核对最近合并记录。";
+}
+
+interface NewSubjectValues { name: string; groupId: string; color: string; stableKey: string; }
+
+export function NewSubjectForm(props: {
+  value: NewSubjectValues;
+  groups: SubjectGroupDto[];
+  pending: boolean;
+  onChange: (field: keyof NewSubjectValues, value: string) => void;
+  onAdd: () => void;
+}) {
+  return (
+      <Card variant="subtle" className="af-form-action-grid grid gap-3 border-l-2 border-teal-400/40 p-4">
+        <label className="text-sm text-zinc-300 font-medium">
+          新科目名称
+          <Input
+            value={props.value.name}
+            onChange={(event) => props.onChange("name", event.target.value)}
+            placeholder="例如：线性代数"
+            className="mt-1.5"
+          />
+        </label>
+        <label className="text-sm text-zinc-300 font-medium">
+          分组
+          <Select
+            value={props.value.groupId}
+            onChange={(event) => props.onChange("groupId", event.target.value)}
+            className="mt-1.5"
+          >
+            <option value="">不分组</option>
+            {props.groups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}
+          </Select>
+        </label>
+        <Button
+          type="button"
+          variant="primary"
+          disabled={props.pending || !props.value.name.trim()}
+          onClick={props.onAdd}
+          className="self-end"
+        >
+          <Plus size={16} aria-hidden="true" />添加科目
+        </Button>
+        <ColorSwatches colors={subjectColors} value={props.value.color} onChange={(value) => props.onChange("color", value)} label="科目颜色" className="af-form-span-main" />
+        <details className="af-content-span-all text-sm text-zinc-500">
+          <summary className="inline-flex cursor-pointer items-center gap-1 hover:text-zinc-300 transition-colors">
+            高级选项 <ChevronDown size={14} aria-hidden="true" />
+          </summary>
+          <label className="mt-2 block max-w-md">
+            内部标识
+            <Input
+              value={props.value.stableKey}
+              onChange={(event) => props.onChange("stableKey", event.target.value)}
+              className="mt-1 h-9 w-full text-sm"
+            />
+          </label>
+        </details>
+      </Card>
+  );
 }

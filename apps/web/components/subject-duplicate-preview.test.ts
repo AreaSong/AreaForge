@@ -94,6 +94,28 @@ test("合并确认绑定版本和快照，刷新不能静默替换已核对的�
   }
 });
 
+test("超出既有来源上限时预览提前说明并禁用合并，不发送必败请求", () => {
+  for (const count of [50, 51, 200, 201]) {
+    const base = subjectSet();
+    const row = base.subjects[0];
+    const set = subjectSet({
+      subjects: Array.from({ length: count + 1 }, (_, index) => ({
+        subject: { ...row.subject, id: index === 0 ? "subject-a" : `source-${index}` },
+        references: { ...row.references, activeSessions: 0 },
+      })),
+      conflictCounts: { syllabusStableKeys: 0, simulationExams: 0, simulationInboxOrigins: 0, invalidSimulationInboxOrigins: 0, relatedKnowledgePoints: 0 },
+    });
+    const html = renderToStaticMarkup(React.createElement(SubjectDuplicatePreview, { sets: [set], onConfirm: async () => true }));
+    if (count === 201) {
+      assert.match(html, /超过单次 200 个来源的上限/);
+      assert.match(html, /disabled=""[^>]*>合并到/);
+    } else {
+      assert.doesNotMatch(html, /超过单次/);
+      assert.doesNotMatch(html, /disabled=""[^>]*>合并到/);
+    }
+  }
+});
+
 test("冲突后即使旧 props 尚未刷新也不能重开确认，新服务端预览到达后才恢复", () => {
   const stale = subjectSet();
   assert.equal(isMergeConfirmationCurrent(stale, [stale], [stale]), false);

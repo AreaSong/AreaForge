@@ -1,4 +1,5 @@
 import { prisma, type Prisma } from "@areaforge/db";
+import { SUBJECT_MERGE_MAX_SOURCES } from "@areaforge/core";
 import { getAuthEnv } from "@/lib/auth/env";
 import { ApiError } from "@/lib/api/responses";
 import { workspaceOwnerWhere } from "@/lib/workspace/access-service";
@@ -53,6 +54,12 @@ export async function mergeWorkspaceSubjects(
   actorId: string,
   input: SubjectMergeInput,
 ): Promise<SubjectMergeResultDto> {
+  if (input.sourceSubjectIds.length > SUBJECT_MERGE_MAX_SOURCES) {
+    throw new ApiError("SUBJECT_MERGE_SOURCE_LIMIT", 400, {
+      conflictFields: ["sourceSubjectIds"],
+      workbench: "/settings/exams",
+    });
+  }
   const sourceSubjectIds = normalizeSubjectIds(input.sourceSubjectIds, input.targetSubjectId);
   const idempotencyKey = normalizeIdempotencyKey(input.idempotencyKey);
   const requestFingerprint = buildPersistentCreateFingerprint(SUBJECT_MERGE_PROTOCOL, {

@@ -15,6 +15,15 @@ test("subject merge confirm command accepts the complete strict payload", () => 
   assert.equal(subjectMergeConfirmSchema.safeParse(validCommand).success, true);
 });
 
+test("合并请求接受批准的200来源边界，拒绝201来源", () => {
+  for (const count of [50, 51, 200, 201]) {
+    const parsed = subjectMergeConfirmSchema.safeParse({ ...validCommand,
+      sourceSubjectIds: Array.from({ length: count }, (_,index) => `source-${index}`),
+    });
+    assert.equal(parsed.success, count <= 200);
+  }
+});
+
 test("subject merge confirm command rejects missing confirmation and unknown fields", () => {
   const { confirm, ...withoutConfirm } = validCommand;
   assert.equal(confirm, true);

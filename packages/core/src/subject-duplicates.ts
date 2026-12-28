@@ -1,3 +1,6 @@
+/** 当前完整集合合并的单次来源上限，预览与 API 共用。 */
+export const SUBJECT_MERGE_MAX_SOURCES = 200;
+
 export type SubjectDuplicateReasonCode =
   | "NORMALIZED_NAME"
   | "NORMALIZED_STABLE_KEY"

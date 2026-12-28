@@ -2,16 +2,14 @@
 
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { SUBJECT_MERGE_MAX_SOURCES } from "@areaforge/core";
 import {
-  ChevronDown,
-  Plus,
   RotateCcw,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, SectionCard } from "@/components/ui/card";
-import { ColorSwatches } from "@/components/ui/color-swatches";
-import { Input, Select } from "@/components/ui/field";
+import { SectionCard } from "@/components/ui/card";
 import { classifyApiFailure } from "@/lib/client/api-errors";
+import { workspaceMutationOutcomeUnknown, workspaceMutationUnknownMessages } from "@/lib/client/workspace-mutation-feedback";
 import { redirectToLoginWithCurrentLocation } from "@/lib/client/private-business-drafts";
 import type {
   ExamWorkspaceDto,
@@ -32,6 +30,7 @@ import {
 } from "@/lib/api/workspace";
 import {
   GroupManager,
+  NewSubjectForm,
   SubjectManagerArchiveModals,
   subjectColors,
   subjectErrorMessage,
@@ -86,6 +85,8 @@ export function WorkspaceSubjectManager(props: {
     () => props.groups.filter((group) => !group.archivedAt),
     [props.groups],
   );
+  const effectiveNewSubjectGroupId = activeGroups.some((group) => group.id === newSubjectGroupId) ? newSubjectGroupId : "";
+  if (newSubjectGroupId !== effectiveNewSubjectGroupId) setNewSubjectGroupId(effectiveNewSubjectGroupId);
   const activeSubjects = props.subjects.filter((subject) => !subject.archivedAt);
   const archivedSubjects = props.subjects.filter((subject) => subject.archivedAt);
   const visibleSubjects = [...activeSubjects, ...archivedSubjects.filter((subject) => subject.id === editingSubjectId)];
@@ -99,14 +100,15 @@ export function WorkspaceSubjectManager(props: {
         stableKey: newSubjectKey,
         name: newSubjectName,
         color: newSubjectColor,
-        groupId: newSubjectGroupId || null,
+        groupId: effectiveNewSubjectGroupId || null,
         expectedWorkspaceRevision: Math.max(revision, props.workspace.revision),
       });
-      if (!result.ok) {
+      if (!result.ok || !result.body?.subject) {
         const failure = classifyApiFailure(result);
         if (failure.kind === "unauthorized") return redirectToLoginWithCurrentLocation();
         absorbLatestRevision(result.body, failure);
-        setError(subjectErrorMessage(failure.code ?? undefined, "添加科目失败，请检查名称和内部标识"));
+        setError(workspaceMutationOutcomeUnknown(result) ? workspaceMutationUnknownMessages.create
+          : subjectErrorMessage(failure.code ?? undefined, "添加科目失败，请检查名称和内部标识"));
         return;
       }
       if (result.body?.workspace) setRevision(result.body.workspace.revision);
@@ -121,7 +123,7 @@ export function WorkspaceSubjectManager(props: {
       setNotice("科目已添加。");
       router.refresh();
     } catch {
-      setError("网络不可用，科目尚未添加。");
+      setError(workspaceMutationUnknownMessages.create);
     } finally {
       setPending(false);
     }
@@ -136,14 +138,15 @@ export function WorkspaceSubjectManager(props: {
         expectedWorkspaceRevision: Math.max(revision, props.workspace.revision),
         ...patch,
       });
-      if (!result.ok) {
+      if (!result.ok || !result.body?.subject) {
         const failure = classifyApiFailure(result);
         if (failure.kind === "unauthorized") {
           redirectToLoginWithCurrentLocation();
           return false;
         }
         absorbLatestRevision(result.body, failure);
-        setError(subjectErrorMessage(failure.code ?? undefined, "科目更新失败"));
+        setError(workspaceMutationOutcomeUnknown(result) ? workspaceMutationUnknownMessages.update
+          : subjectErrorMessage(failure.code ?? undefined, "科目更新失败"));
         return false;
       }
       if (result.body?.workspace) setRevision(result.body.workspace.revision);
@@ -164,7 +167,7 @@ export function WorkspaceSubjectManager(props: {
       router.refresh();
       return true;
     } catch {
-      setError("网络不可用，科目修改尚未保存。");
+      setError(workspaceMutationUnknownMessages.update);
       return false;
     } finally {
       setPending(false);
@@ -181,11 +184,12 @@ export function WorkspaceSubjectManager(props: {
         stableKey: newGroupKey,
         name: newGroupName,
       });
-      if (!result.ok) {
+      if (!result.ok || !result.body?.group) {
         const failure = classifyApiFailure(result);
         if (failure.kind === "unauthorized") return redirectToLoginWithCurrentLocation();
         absorbLatestRevision(result.body, failure);
-        setError(subjectErrorMessage(failure.code ?? undefined, "添加分组失败"));
+        setError(workspaceMutationOutcomeUnknown(result) ? workspaceMutationUnknownMessages.create
+          : subjectErrorMessage(failure.code ?? undefined, "添加分组失败"));
         return;
       }
       if (result.body?.workspace) setRevision(result.body.workspace.revision);
@@ -200,7 +204,7 @@ export function WorkspaceSubjectManager(props: {
       setNotice("分组已添加。");
       router.refresh();
     } catch {
-      setError("网络不可用，分组尚未添加。");
+      setError(workspaceMutationUnknownMessages.create);
     } finally {
       setPending(false);
     }
@@ -215,14 +219,15 @@ export function WorkspaceSubjectManager(props: {
         expectedWorkspaceRevision: Math.max(revision, props.workspace.revision),
         ...patch,
       });
-      if (!result.ok) {
+      if (!result.ok || !result.body?.group) {
         const failure = classifyApiFailure(result);
         if (failure.kind === "unauthorized") {
           redirectToLoginWithCurrentLocation();
           return false;
         }
         absorbLatestRevision(result.body, failure);
-        setError(subjectErrorMessage(failure.code ?? undefined, "分组更新失败"));
+        setError(workspaceMutationOutcomeUnknown(result) ? workspaceMutationUnknownMessages.update
+          : subjectErrorMessage(failure.code ?? undefined, "分组更新失败"));
         return false;
       }
       if (result.body?.workspace) setRevision(result.body.workspace.revision);
@@ -233,7 +238,7 @@ export function WorkspaceSubjectManager(props: {
       router.refresh();
       return true;
     } catch {
-      setError("网络不可用，分组修改尚未保存。");
+      setError(workspaceMutationUnknownMessages.update);
       return false;
     } finally {
       setPending(false);
@@ -242,6 +247,10 @@ export function WorkspaceSubjectManager(props: {
 
   async function mergeSubjects(set: SubjectDuplicateSetDto): Promise<boolean> {
     if (pending || previews.pending || previews.invalidatedMerge.some((item) => item.snapshotHash === set.snapshotHash)) return false;
+    if (set.subjects.length - 1 > SUBJECT_MERGE_MAX_SOURCES) {
+      setError(`来源科目超过单次 ${SUBJECT_MERGE_MAX_SOURCES} 个的上限，尚未提交合并。`);
+      return false;
+    }
     setPending(true);
     clearFeedback();
     const idempotencyKey = subjectMergeKeys.current.get(set.snapshotHash) ?? crypto.randomUUID();
@@ -272,18 +281,19 @@ export function WorkspaceSubjectManager(props: {
           subjectMergeKeys.current.delete(set.snapshotHash);
         }
         if (failure.kind === "conflict") previews.invalidateMerge(set, failure.code);
-        setError(subjectMergeErrorMessage(failure.code ?? undefined));
+        setError(workspaceMutationOutcomeUnknown(result) ? workspaceMutationUnknownMessages.merge
+          : subjectMergeErrorMessage(failure.code ?? undefined));
         return false;
       }
-      subjectMergeKeys.current.delete(set.snapshotHash);
       setRevision(result.body.merge.workspace.revision);
       const migrated = Object.values(result.body.merge.migratedReferenceCounts)
         .reduce((sum, count) => sum + count, 0);
+      subjectMergeKeys.current.delete(set.snapshotHash);
       setNotice(`科目已合并并软归档来源科目；已处理 ${migrated} 条引用。`);
       router.refresh();
       return true;
     } catch {
-      setError("网络不可用，合并命令已保留；恢复网络后请再次确认重试。");
+      setError(workspaceMutationUnknownMessages.merge);
       return false;
     } finally {
       setPending(false);
@@ -314,18 +324,19 @@ export function WorkspaceSubjectManager(props: {
           subjectMergeUndoKeys.current.delete(operation.id);
         }
         if (failure.kind === "conflict") previews.invalidateUndo(operation, failure.code);
-        setError(subjectMergeUndoErrorMessage(failure.code ?? undefined));
+        setError(workspaceMutationOutcomeUnknown(result) ? workspaceMutationUnknownMessages.undo
+          : subjectMergeUndoErrorMessage(failure.code ?? undefined));
         return false;
       }
-      subjectMergeUndoKeys.current.delete(operation.id);
       setRevision(result.body.undo.workspace.revision);
       const restored = Object.values(result.body.undo.restoredReferenceCounts)
         .reduce((sum, count) => sum + count, 0);
+      subjectMergeUndoKeys.current.delete(operation.id);
       setNotice(`科目合并已撤销；已恢复 ${restored} 条引用。`);
       router.refresh();
       return true;
     } catch {
-      setError("网络不可用，撤销命令未确认完成；恢复网络后请使用同一入口重试。");
+      setError(workspaceMutationUnknownMessages.undo);
       return false;
     } finally {
       setPending(false);
@@ -399,51 +410,13 @@ export function WorkspaceSubjectManager(props: {
         onUndo={undoMerge}
       />
 
-      <Card variant="subtle" className="af-form-action-grid grid gap-3 border-l-2 border-teal-400/40 p-4">
-        <label className="text-sm text-zinc-300 font-medium">
-          新科目名称
-          <Input
-            value={newSubjectName}
-            onChange={(event) => setNewSubjectName(event.target.value)}
-            placeholder="例如：线性代数"
-            className="mt-1.5"
-          />
-        </label>
-        <label className="text-sm text-zinc-300 font-medium">
-          分组
-          <Select
-            value={newSubjectGroupId}
-            onChange={(event) => setNewSubjectGroupId(event.target.value)}
-            className="mt-1.5"
-          >
-            <option value="">不分组</option>
-            {activeGroups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}
-          </Select>
-        </label>
-        <Button
-          type="button"
-          variant="primary"
-          disabled={pending || !newSubjectName.trim()}
-          onClick={() => void addSubject()}
-          className="self-end"
-        >
-          <Plus size={16} aria-hidden="true" />添加科目
-        </Button>
-        <ColorSwatches colors={subjectColors} value={newSubjectColor} onChange={setNewSubjectColor} label="科目颜色" className="af-form-span-main" />
-        <details className="af-content-span-all text-sm text-zinc-500">
-          <summary className="inline-flex cursor-pointer items-center gap-1 hover:text-zinc-300 transition-colors">
-            高级选项 <ChevronDown size={14} aria-hidden="true" />
-          </summary>
-          <label className="mt-2 block max-w-md">
-            内部标识
-            <Input
-              value={newSubjectKey}
-              onChange={(event) => setNewSubjectKey(event.target.value)}
-              className="mt-1 h-9 w-full text-sm"
-            />
-          </label>
-        </details>
-      </Card>
+      <NewSubjectForm
+        value={{ name: newSubjectName, groupId: effectiveNewSubjectGroupId, color: newSubjectColor, stableKey: newSubjectKey }}
+        groups={activeGroups}
+        pending={pending}
+        onChange={(field, value) => ({ name: setNewSubjectName, groupId: setNewSubjectGroupId, color: setNewSubjectColor, stableKey: setNewSubjectKey })[field](value)}
+        onAdd={() => void addSubject()}
+      />
 
       <GroupManager
         groups={props.groups}

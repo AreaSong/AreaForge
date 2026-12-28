@@ -13,6 +13,7 @@ import { ApiError } from "@/lib/api/responses";
 import { quickReviewRunRoute, studyTaskDetailRoute } from "@/lib/navigation/route-helpers";
 import { getStudyDayRange, parseStudyDayKey } from "./date";
 import { isStudyActivity } from "./activity-metrics";
+import { aggregateSubjectStudyMinutes } from "./action-center-learning-metrics";
 import { isoToShanghaiDateTimeInput } from "@/lib/formatters";
 import {
   findSelectedMemberWorkspaceOrNull,
@@ -188,6 +189,7 @@ export async function getActionCenterToday(
           subjectId: true,
           taskId: true,
           nextAction: true,
+          subject: { select: { name: true } },
           effectiveMinutes: true,
           isEffective: true,
           isLowConversion: true,
@@ -529,6 +531,7 @@ export async function getActionCenterToday(
       reviewSubmitted: snapshot?.reviewSubmitted ?? false,
       nextAction: completedSessions.find((session) => session.nextAction?.trim())?.nextAction?.trim() ?? null,
       hourlyMinutes,
+      subjectMinutes: aggregateSubjectStudyMinutes(completedSessions),
     },
   };
 }

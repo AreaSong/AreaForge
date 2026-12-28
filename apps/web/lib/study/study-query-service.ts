@@ -1,6 +1,7 @@
 import { prisma } from "@areaforge/db";
 import { listCheckInSnapshotsInRange } from "./check-in-service";
 import { getStudyDayRange } from "./date";
+import { isStudyActivity } from "./activity-metrics";
 import { resolveSelectedMemberWorkspace } from "./exam-workspace-service";
 import { getEffectiveStudyStreak } from "./study-day-metrics";
 import { serializeSubject } from "./subject-serializer";
@@ -43,29 +44,31 @@ export async function getFocusLauncherSummary(
   const weeklyStart = new Date(day.start.getTime() - 6 * 24 * 60 * 60 * 1000);
   const recentStart = new Date(day.start.getTime() - 60 * 24 * 60 * 60 * 1000);
 
-  const [todaySessions, weeklySessions, checkInSnapshots] = await Promise.all([
+  const [todayActivities, weeklyActivities, checkInSnapshots] = await Promise.all([
     prisma.studySession.findMany({
       where: {
         userId: actorId,
-        subject: { workspaceId: workspace.id, archivedAt: null },
+        subject: { workspaceId: workspace.id },
         startedAt: { gte: day.start, lt: day.end },
         status: "COMPLETED",
       },
-      select: { id: true, subjectId: true, effectiveMinutes: true, startedAt: true },
+      select: { id: true, subjectId: true, effectiveMinutes: true, startedAt: true, activityKind: true, activityMode: true },
       orderBy: { startedAt: "asc" },
     }),
     prisma.studySession.findMany({
       where: {
         userId: actorId,
-        subject: { workspaceId: workspace.id, archivedAt: null },
+        subject: { workspaceId: workspace.id },
         startedAt: { gte: weeklyStart, lt: day.end },
         status: "COMPLETED",
       },
-      select: { id: true, subjectId: true, effectiveMinutes: true, startedAt: true },
+      select: { id: true, subjectId: true, effectiveMinutes: true, startedAt: true, activityKind: true, activityMode: true },
       orderBy: { startedAt: "desc" },
     }),
     listCheckInSnapshotsInRange(actorId, recentStart, day.end, prisma, workspace.id),
   ]);
+  const todaySessions = todayActivities.filter(isStudyActivity);
+  const weeklySessions = weeklyActivities.filter(isStudyActivity);
 
   const subjectWeeklyStats: FocusLauncherSummaryDto["subjectWeeklyStats"] = {};
   for (const session of weeklySessions) {

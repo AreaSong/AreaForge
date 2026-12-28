@@ -1,6 +1,7 @@
 import { Milestone as MilestoneIcon } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/feedback";
+import { formatDateMonthDay, formatDateMonthDayPadded } from "@/lib/formatters";
 import type { PlanMilestoneDto, StagePlanDto, WorkspaceSubjectDto } from "@/lib/contracts";
 import {
   computeGanttTimeBounds,
@@ -92,7 +93,7 @@ export function RoadmapTimelineGantt({
               style={{ left: `${bounds.nowPositionPercent}%` }}
             >
               <span className="rounded bg-teal-500/20 border border-teal-400/40 px-1.5 py-0.2 text-[10px] font-semibold text-teal-300 shadow-sm backdrop-blur-sm whitespace-nowrap">
-                ▲ 今日 ({now.getMonth() + 1}/{now.getDate()})
+                ▲ 今日 ({formatDateMonthDay(now)})
               </span>
             </div>
           )}
@@ -202,7 +203,7 @@ export function RoadmapTimelineGantt({
             <div className="flex items-center gap-1.5 flex-nowrap">
               {activeMilestones.slice(0, 5).map((m) => {
                 const isCompleted = m.status === "completed";
-                const targetFormatted = m.targetDate ? m.targetDate.slice(5, 10) : "未定";
+                const targetFormatted = m.targetDate ? formatDateMonthDayPadded(m.targetDate) : "未定";
                 return (
                   <div
                     key={m.id}

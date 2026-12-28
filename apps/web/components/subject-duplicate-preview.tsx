@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SUBJECT_MERGE_MAX_SOURCES } from "@areaforge/core";
 import { AlertTriangle, CheckCircle2, History, RotateCcw, ShieldCheck } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -45,7 +46,8 @@ export function SubjectDuplicatePreview(props: {
 }) {
   const [selected, setSelected] = useState<SubjectDuplicateSetDto | null>(null);
   const [selectedUndo, setSelectedUndo] = useState<SubjectMergeOperationDto | null>(null);
-  const mergeCurrent = isMergeConfirmationCurrent(selected, props.sets, props.invalidatedMerge);
+  const mergeCurrent = isMergeConfirmationCurrent(selected, props.sets, props.invalidatedMerge)
+    && Boolean(selected && selected.subjects.length - 1 <= SUBJECT_MERGE_MAX_SOURCES);
   const undoCurrent = isUndoConfirmationCurrent(selectedUndo, props.mergeOperations ?? [], props.invalidatedUndo);
   return (
     <section className="space-y-3" aria-labelledby="subject-duplicate-title">
@@ -301,7 +303,8 @@ function DuplicateSetCard(props: {
     + set.conflictCounts.invalidSimulationInboxOrigins;
   const hasActiveSession = set.subjects.some(({ references }) => references.activeSessions > 0);
   const hasArchivedSubject = set.subjects.some(({ subject }) => Boolean(subject.archivedAt));
-  const mergeBlocked = blockingConflictTotal > 0 || hasActiveSession || hasArchivedSubject;
+  const exceedsLimit = set.subjects.length - 1 > SUBJECT_MERGE_MAX_SOURCES;
+  const mergeBlocked = blockingConflictTotal > 0 || hasActiveSession || hasArchivedSubject || exceedsLimit;
 
   return (
     <Card variant="subtle" className="space-y-3 border-amber-300/15 p-4">
@@ -347,6 +350,10 @@ function DuplicateSetCard(props: {
       </div>
 
       <ReferenceDetails key={set.snapshotHash} set={set} />
+
+      {exceedsLimit ? <p role="alert" className="text-sm text-amber-200">
+        本集合有 {set.subjects.length - 1} 个来源科目，超过单次 {SUBJECT_MERGE_MAX_SOURCES} 个来源的上限。当前不能合并，尚未提交迁移。
+      </p> : null}
 
       <div className="flex items-start gap-2 text-xs leading-5 text-zinc-500">
         <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-teal-300" aria-hidden="true" />

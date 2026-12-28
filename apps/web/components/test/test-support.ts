@@ -6,6 +6,7 @@ import type {
   SimulationExamDto,
   SimulationLossReasonDto,
 } from "@/lib/contracts/simulation";
+import { formatDateKey, shanghaiDateInputToIso } from "@/lib/formatters";
 
 // ============================================================================
 // 1. Loss Reason Metadata & Color Schemes
@@ -530,7 +531,7 @@ export function buildPendingTestQueue(
 ): PendingTestQueueItem[] {
   const queue: PendingTestQueueItem[] = [];
 
-  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const todayStart = new Date(shanghaiDateInputToIso(formatDateKey(now))).getTime();
   const todayEnd = todayStart + 24 * 60 * 60 * 1000;
 
   // 1. Open Retests
@@ -546,14 +547,14 @@ export function buildPendingTestQueue(
       const targetTime = new Date(retest.nextDueAt ?? retest.scheduledAt ?? "").getTime();
       if (targetTime < todayStart) {
         dueStatus = "overdue";
-        const daysAgo = Math.max(1, Math.floor((todayStart - targetTime) / (24 * 60 * 60 * 1000)));
+        const daysAgo = Math.max(1, Math.ceil((todayStart - targetTime) / (24 * 60 * 60 * 1000)));
         dueText = `逾期 ${daysAgo} 天`;
-      } else if (targetTime <= todayEnd) {
+      } else if (targetTime < todayEnd) {
         dueStatus = "due_today";
         dueText = "今日到期";
       } else {
         dueStatus = "upcoming";
-        const daysLater = Math.ceil((targetTime - todayEnd) / (24 * 60 * 60 * 1000));
+        const daysLater = Math.floor((targetTime - todayStart) / (24 * 60 * 60 * 1000));
         dueText = `${daysLater} 天后到期`;
       }
     }
