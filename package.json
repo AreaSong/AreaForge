@@ -31,7 +31,7 @@
   "devDependencies": {
     "@types/node": "^20.19.43",
     "dotenv": "^17.2.3",
-    "prisma": "^7.9.1",
+    "prisma": "^8.0.1",
     "tsx": "^4.20.6",
     "typescript": "^5.9.3"
   }
