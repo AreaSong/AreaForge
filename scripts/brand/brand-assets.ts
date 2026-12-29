@@ -85,8 +85,8 @@ export function expandRasterJobs(manifest: BrandManifest): RasterJob[] {
 }
 
 function selectSource(family: ThemedSquareFamily, theme: string, size: number): string {
-  const useSmallSource = family.smallSource && family.smallSizes?.includes(size);
-  return replaceTokens(useSmallSource ? family.smallSource : family.source, theme, size);
+  const source = family.smallSource && family.smallSizes?.includes(size) ? family.smallSource : family.source;
+  return replaceTokens(source, theme, size);
 }
 
 function replaceTokens(value: string, theme: string, size: number): string {

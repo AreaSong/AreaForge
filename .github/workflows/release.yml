@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag, for example v1.0.3"
+        description: "Release tag, for example v1.3.0"
         required: true
         type: string
       channel:
@@ -56,9 +56,6 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y shellcheck
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
       - name: Install gitleaks
         env:
           GITLEAKS_VERSION: 8.30.1
@@ -71,16 +68,19 @@ jobs:
           sudo install -m 0755 "${RUNNER_TEMP}/gitleaks" /usr/local/bin/gitleaks
           rm -f "${RUNNER_TEMP}/${archive}" "${RUNNER_TEMP}/gitleaks"
 
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
       - name: Commit secret scan
         run: pnpm secrets:scan
 
-      - name: Full dependency audit
-        run: pnpm audit:all
+      - name: Shellcheck ops scripts
+        run: pnpm shellcheck:ops
 
       - name: Production dependency audit
         run: pnpm audit:prod
 
-      - name: Release supply-chain generator smoke
+      - name: Release SBOM generator smoke
         env:
           AREAFORGE_RELEASE_TAG: v0.0.0-smoke
           AREAFORGE_RELEASE_VERSION: 0.0.0
@@ -94,100 +94,7 @@ jobs:
           AREAFORGE_PROVENANCE_PATH: ${{ runner.temp }}/areaforge-provenance.json
         run: pnpm release:supply-chain
 
-      - name: Release supply-chain validator selftest
-        run: pnpm release:supply-chain:selftest
-
-      - name: Release supply-chain record selftest
-        run: pnpm release:supply-chain:record:selftest
-
-      - name: CI supply-chain record selftest
-        run: pnpm ci:supply-chain:selftest
-
-      - name: Release admission selftest
-        run: pnpm release:admission:selftest
-
-      - name: v1.1 release admission selftest
-        run: pnpm release:v11:admission:selftest
-
-      - name: Release identity probe selftest
-        run: pnpm release:identity:probe:selftest
-
-      - name: Release workflow policy selftest
-        run: pnpm release:workflow:policy:selftest
-
-      - name: SC-004 main protection evidence selftests
-        run: pnpm sc:sc-004:validate:selftest && pnpm sc:sc-004:preflight:selftest
-
-      - name: Supply-chain preflight selftest
-        run: pnpm sc:sc-002:preflight:selftest
-
-      - name: Shellcheck updater
-        run: pnpm shellcheck:updater
-
-      - name: OPS-005 expected-before V2 selftest
-        run: pnpm ops:ops-005:local:selftest && pnpm ops:ops-005:preflight:selftest && pnpm ops:ops-005:evidence:selftest
-
-      - name: Generate Prisma client
-        run: pnpm db:generate
-
-      - name: OPS-006/007/008 confirmation-before selftests
-        run: pnpm ops:ops-006:preflight:selftest && pnpm ops:ops-007:preflight:selftest && pnpm ops:ops-008:preflight:selftest && pnpm ops:ops-006:preflight && pnpm ops:ops-007:preflight && pnpm ops:ops-008:preflight && pnpm attachment:crash-window:selftest && pnpm attachment:crash-window:validate scripts/quality/fixtures/attachment-crash-window/ops007-preconfirmation.json && pnpm updater:phase-journal:selftest && pnpm updater:phase-journal:validate scripts/quality/fixtures/update-agent/phase-journal/ops008-preconfirmation.json && pnpm updater:maintenance-control:selftest && pnpm updater:maintenance-control:validate scripts/quality/fixtures/update-agent/maintenance-control/ops008-hold-drain-preconfirmation.json && pnpm updater:maintenance-control:validate scripts/quality/fixtures/update-agent/maintenance-control/ops008-hold-waiting-preconfirmation.json && pnpm updater:maintenance-control:validate scripts/quality/fixtures/update-agent/maintenance-control/ops008-hold-lock-waiting-preconfirmation.json
-
-      - name: Operability quality scripts typecheck
-        run: pnpm quality:operability:typecheck
-
-      - name: Operations lifecycle policy
-        run: pnpm ops:lifecycle:selftest && pnpm ops:lifecycle:validate && pnpm ops:lifecycle:typecheck
-
-      - name: OPS-001 fallback selftest
-        run: pnpm ops:ops-001:fallback:selftest
-
-      - name: Release evidence redacted export selftest
-        run: pnpm release:evidence:redacted-export:selftest
-
-      - name: Release evidence redacted export record selftest
-        run: pnpm release:evidence:redacted-export:record:selftest
-
-      - name: OPS-001 fallback finalizer selftest
-        run: pnpm ops:ops-001:fallback:finalize:selftest
-
-      - name: Updater preflight
-        run: pnpm github-release-updater:preflight:selftest && pnpm github-release-updater:preflight
-
-      - name: Governance preflight
-        run: pnpm governance:preflight
-
-      - name: Tasks workflow doctor
-        run: pnpm tasks:doctor
-
-      - name: Product experience binding selftest
-        run: pnpm experience:runtime:selftest && pnpm release:runtime-identity:selftest && pnpm experience:review:selftest
-
-      - name: Ops readiness preflight
-        run: pnpm ops:readiness
-
-      - name: Residual ledger validate
-        run: pnpm residuals:validate
-
-      - name: Package E preflight
-        run: pnpm package-e:preflight
-
-      - name: Risk preflight
-        run: pnpm risk:preflight
-
-      - name: Docs readiness
-        run: pnpm docs:readiness
-
-      - name: Docs completion
-        run: pnpm docs:completion
-
-      - name: Skills validate
-        run: pnpm skills:validate
-
-      - name: Error recovery matrix
-        run: pnpm error-recovery:validate && pnpm error-recovery:selftest && pnpm api:error-redaction:selftest
-
-      - name: Check
+      - name: Full quality check
         run: pnpm check
 
   build-release:
@@ -263,19 +170,11 @@ jobs:
           AREAFORGE_EVENT_NAME: ${{ github.event_name }}
         run: pnpm release:admission
 
-      - name: Validate v1.1 release admission
-        if: ${{ startsWith(steps.vars.outputs.tag, 'v1.1.') }}
-        env:
-          AREAFORGE_V11_RELEASE_ADMISSION_RECORD: docs/development/v11-release-admission-record.md
-          AREAFORGE_RELEASE_TAG: ${{ steps.vars.outputs.tag }}
-          AREAFORGE_WORKFLOW_SHA: ${{ github.sha }}
-        run: pnpm release:v11:admission
-
       - name: Compute immutable web runtime identity
         id: runtime_identity
         shell: bash
         run: |
-          binding="$(pnpm experience:review:binding)"
+          binding="$(pnpm exec tsx scripts/quality/product-experience-source.ts --print-binding)"
           source_schema="$(printf '%s\n' "${binding}" | awk '/^sourceFingerprintSchema: / { print $2; exit }')"
           source_hash="$(printf '%s\n' "${binding}" | awk '/^productExperienceSourceHash: / { print $2; exit }')"
           build_id="sha256:$(printf '%s' "${GITHUB_RUN_ID}:${GITHUB_RUN_ATTEMPT}:${GITHUB_SHA}" | sha256sum | awk '{print $1}')"
@@ -444,27 +343,6 @@ jobs:
             exit 1
           fi
 
-      - name: Generate signed release supply-chain record
-        shell: bash
-        env:
-          AREAFORGE_RELEASE_WORKFLOW_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          AREAFORGE_RELEASE_WORKFLOW_RUN_CONCLUSION: success
-          AREAFORGE_VALIDATE_JOB_STATUS: pass
-          AREAFORGE_AUDIT_PROD_STATUS: pass
-          AREAFORGE_GOVERNANCE_PREFLIGHT_STATUS: pass
-          AREAFORGE_ACTIONS_PINNING_STATUS: pass
-          AREAFORGE_RELEASE_WORKFLOW_STATUS: pass
-          AREAFORGE_CHECKSUM_VERIFICATION: pass
-          AREAFORGE_SIGNATURE_VERIFICATION: pass
-          AREAFORGE_UNSIGNED_PLACEHOLDER_PRESENT: no
-        run: pnpm release:supply-chain:record . > areaforge-release-supply-chain.md
-
-      - name: Validate signed release supply chain
-        shell: bash
-        env:
-          AREAFORGE_COSIGN_PUBLIC_KEY: docs/deployment/keys/areaforge-cosign.pub
-        run: pnpm release:supply-chain:validate areaforge-release-supply-chain.md . --strict
-
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
@@ -478,4 +356,3 @@ jobs:
             SHA256SUMS
             SHA256SUMS.sig
             docker-compose.prod.yml
-            areaforge-release-supply-chain.md

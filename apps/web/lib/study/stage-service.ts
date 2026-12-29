@@ -19,7 +19,7 @@ import type {
   StageAdjustmentTaskActionDto,
   StagePlanDto,
 } from "@/lib/contracts";
-import { lockSelectedMemberWorkspaceForWrite, resolveSelectedMemberWorkspace } from "./exam-workspace-service";
+import { lockActiveWorkspaceForWrite, resolveActiveWorkspace } from "./exam-workspace-service";
 import {
   buildPersistentCreateFingerprint,
   findPersistentCreateReplay,
@@ -54,10 +54,10 @@ export interface CreateStageAdjustmentDraftInput {
   stagePlanId?: string | null;
 }
 
-export async function listStagePlans(actorId: string): Promise<StagePlanDto[]> {
-  const workspace = await resolveSelectedMemberWorkspace(actorId);
+export async function listStagePlans(actorId?: string): Promise<StagePlanDto[]> {
+  const workspace = actorId ? await resolveActiveWorkspace(actorId) : null;
   const plans = await prisma.stagePlan.findMany({
-    where: { workspaceId: workspace.id, ownerUserId: actorId },
+    where: workspace ? { workspaceId: workspace.id } : undefined,
     orderBy: [{ status: "asc" }, { startDate: "asc" }, { createdAt: "desc" }],
     take: 50,
   });
@@ -66,9 +66,9 @@ export async function listStagePlans(actorId: string): Promise<StagePlanDto[]> {
 }
 
 export async function getCurrentStagePlan(actorId: string): Promise<StagePlanDto | null> {
-  const workspace = await resolveSelectedMemberWorkspace(actorId);
+  const workspace = await resolveActiveWorkspace(actorId);
   const plan = await prisma.stagePlan.findFirst({
-    where: { workspaceId: workspace.id, ownerUserId: actorId, status: { in: ["active", "draft"] } },
+    where: { workspaceId: workspace.id, status: { in: ["active", "draft"] } },
     orderBy: [{ status: "asc" }, { startDate: "asc" }, { createdAt: "desc" }],
   });
   return plan ? serializeStagePlan(plan) : null;
@@ -87,7 +87,7 @@ export async function createStagePlan(input: SaveStagePlanInput, actorId: string
   });
   try {
     return await prisma.$transaction(async (tx) => {
-      const workspace = await lockSelectedMemberWorkspaceForWrite(tx, actorId);
+      const workspace = await lockActiveWorkspaceForWrite(tx, actorId);
       const command = {
         actorId,
         workspaceId: workspace.id,
@@ -101,13 +101,13 @@ export async function createStagePlan(input: SaveStagePlanInput, actorId: string
       if (replay) {
         const snapshot = parseStagePlanSnapshot(replay.resultSnapshot);
         if (snapshot) return snapshot;
-        const storedPlan = await tx.stagePlan.findFirst({ where: { id: replay.resultId, workspaceId: workspace.id, ownerUserId: actorId } });
+        const storedPlan = await tx.stagePlan.findFirst({ where: { id: replay.resultId, workspaceId: workspace.id } });
         if (!storedPlan) throw new ApiError("STAGE_PLAN_IDEMPOTENCY_RESULT_UNAVAILABLE", 409);
         return serializeStagePlan(storedPlan);
       }
 
       const current = await tx.stagePlan.findFirst({
-        where: { workspaceId: workspace.id, ownerUserId: actorId, status: { in: ["active", "draft"] } },
+        where: { workspaceId: workspace.id, status: { in: ["active", "draft"] } },
         orderBy: [{ status: "asc" }, { startDate: "asc" }, { createdAt: "desc" }],
       });
       if (current) {
@@ -121,7 +121,6 @@ export async function createStagePlan(input: SaveStagePlanInput, actorId: string
       const created = await tx.stagePlan.create({
         data: {
           workspaceId: workspace.id,
-          ownerUserId: actorId,
           name: input.name,
           startDate: new Date(input.startDate),
           endDate: new Date(input.endDate),
@@ -154,37 +153,17 @@ export async function updateStagePlan(
   input: Partial<SaveStagePlanInput> & { expectedRevision: number },
   actorId: string,
 ): Promise<StagePlanDto> {
+  const workspace = await resolveActiveWorkspace(actorId);
   const plan = await prisma.$transaction(async (tx) => {
-    const workspace = await lockSelectedMemberWorkspaceForWrite(tx, actorId);
-    const existing = await tx.stagePlan.findFirst({ where: { id, workspaceId: workspace.id, ownerUserId: actorId } });
+    const existing = await tx.stagePlan.findFirst({ where: { id, workspaceId: workspace.id } });
     if (!existing) throw new ApiError("STAGE_PLAN_NOT_FOUND", 404);
 
     const nextStartDate = input.startDate ? new Date(input.startDate) : existing.startDate;
     const nextEndDate = input.endDate ? new Date(input.endDate) : existing.endDate;
     if (nextEndDate.getTime() < nextStartDate.getTime()) throw new ApiError("STAGE_PLAN_DATE_RANGE_INVALID", 400);
 
-    const nextStatus = input.status ?? existing.status;
-    if (nextStatus === "active" || nextStatus === "draft") {
-      const competingPlan = await tx.stagePlan.findFirst({
-        where: {
-          id: { not: id },
-          workspaceId: workspace.id,
-          ownerUserId: actorId,
-          status: { in: ["active", "draft"] },
-        },
-        orderBy: [{ status: "asc" }, { startDate: "asc" }, { createdAt: "desc" }],
-      });
-      if (competingPlan) {
-        throw new ApiError("STAGE_PLAN_BASE_REVISION_CONFLICT", 409, {
-          latest: stagePlanConflictLatest(serializeStagePlan(competingPlan)),
-          conflictFields: ["status", "plan.revision"],
-          workbench: stageWorkbench,
-        });
-      }
-    }
-
     const changed = await tx.stagePlan.updateMany({
-      where: { id, workspaceId: workspace.id, ownerUserId: actorId, revision: input.expectedRevision },
+      where: { id, workspaceId: workspace.id, revision: input.expectedRevision },
       data: {
         name: input.name,
         startDate: input.startDate ? nextStartDate : undefined,
@@ -196,14 +175,14 @@ export async function updateStagePlan(
       },
     });
     if (changed.count !== 1) {
-      const latest = await tx.stagePlan.findFirst({ where: { id, workspaceId: workspace.id, ownerUserId: actorId } });
+      const latest = await tx.stagePlan.findUnique({ where: { id } });
       throw new ApiError("STAGE_PLAN_REVISION_CONFLICT", 409, {
         latest: stagePlanConflictLatest(latest ? serializeStagePlan(latest) : null),
         conflictFields: ["revision"],
         workbench: stageWorkbench,
       });
     }
-    const updated = await tx.stagePlan.findFirstOrThrow({ where: { id, workspaceId: workspace.id, ownerUserId: actorId } });
+    const updated = await tx.stagePlan.findUniqueOrThrow({ where: { id } });
 
     await audit(tx, actorId, "STAGE_PLAN_UPDATED", "StagePlan", id, createStagePlanChangeMetadata(existing, updated));
     return updated;
@@ -212,10 +191,10 @@ export async function updateStagePlan(
   return serializeStagePlan(plan);
 }
 
-export async function listStageAdjustmentDrafts(actorId: string): Promise<StageAdjustmentDraftRecordDto[]> {
-  const workspace = await resolveSelectedMemberWorkspace(actorId);
+export async function listStageAdjustmentDrafts(actorId?: string): Promise<StageAdjustmentDraftRecordDto[]> {
+  const workspace = actorId ? await resolveActiveWorkspace(actorId) : null;
   const drafts = await prisma.stageAdjustmentDraft.findMany({
-    where: { workspaceId: workspace.id, ownerUserId: actorId },
+    where: workspace ? { workspaceId: workspace.id } : undefined,
     orderBy: [{ createdAt: "desc" }],
     take: 50,
   });
@@ -224,8 +203,8 @@ export async function listStageAdjustmentDrafts(actorId: string): Promise<StageA
 }
 
 export async function getStageAdjustmentDraft(id: string, actorId: string): Promise<StageAdjustmentDraftRecordDto> {
-  const workspace = await resolveSelectedMemberWorkspace(actorId);
-  const draft = await prisma.stageAdjustmentDraft.findFirst({ where: { id, workspaceId: workspace.id, ownerUserId: actorId } });
+  const workspace = await resolveActiveWorkspace(actorId);
+  const draft = await prisma.stageAdjustmentDraft.findFirst({ where: { id, workspaceId: workspace.id } });
   if (!draft) throw new ApiError("STAGE_ADJUSTMENT_DRAFT_NOT_FOUND", 404);
   return serializeStageAdjustmentDraft(draft);
 }
@@ -233,9 +212,9 @@ export async function getStageAdjustmentDraft(id: string, actorId: string): Prom
 export async function getLatestStageAdjustmentDecisionResult(
   actorId: string,
 ): Promise<StageAdjustmentDecisionReplay | null> {
-  const workspace = await resolveSelectedMemberWorkspace(actorId);
+  const workspace = await resolveActiveWorkspace(actorId);
   const terminalDrafts = await prisma.stageAdjustmentDraft.findMany({
-    where: { workspaceId: workspace.id, ownerUserId: actorId, status: { in: ["applied", "rejected"] } },
+    where: { workspaceId: workspace.id, status: { in: ["applied", "rejected"] } },
     orderBy: { createdAt: "desc" },
   });
   if (terminalDrafts.length === 0) return null;
@@ -268,11 +247,11 @@ export async function createStageAdjustmentDraft(
   now = new Date(),
 ): Promise<StageAdjustmentDraftRecordDto> {
   const idempotencyKey = normalizeIdempotencyKey(input.idempotencyKey);
-  const workspace = await resolveSelectedMemberWorkspace(actorId);
+  const workspace = await resolveActiveWorkspace(actorId);
   const [analytics, latestExam, stagePlan] = await Promise.all([
     getAnalyticsSummary(now, actorId),
-    getLatestSimulationExamScoreRate(workspace.id, actorId),
-    resolveStagePlan(input.stagePlanId, workspace.id, actorId),
+    getLatestSimulationExamScoreRate(workspace.id),
+    resolveStagePlan(input.stagePlanId, workspace.id),
   ]);
   const adjustment = draftStageAdjustment({
     stageGoal: stagePlan?.goal ?? workspace.stageSummary?.trim() ?? "当前考试目标",
@@ -293,7 +272,7 @@ export async function createStageAdjustmentDraft(
 
   try {
     return await prisma.$transaction(async (tx) => {
-      const activeWorkspace = await lockSelectedMemberWorkspaceForWrite(tx, actorId);
+      const activeWorkspace = await lockActiveWorkspaceForWrite(tx, actorId);
       if (activeWorkspace.id !== workspace.id) {
         throw new ApiError("ACTIVE_WORKSPACE_CHANGED", 409, {
           latest: { workspaceId: activeWorkspace.id },
@@ -314,7 +293,7 @@ export async function createStageAdjustmentDraft(
         const snapshot = parseStageAdjustmentDraftSnapshot(replay.resultSnapshot);
         if (snapshot) return snapshot;
         const storedDraft = await tx.stageAdjustmentDraft.findFirst({
-          where: { id: replay.resultId, workspaceId: workspace.id, ownerUserId: actorId },
+          where: { id: replay.resultId, workspaceId: workspace.id },
         });
         if (!storedDraft) throw new ApiError("STAGE_ADJUSTMENT_DRAFT_IDEMPOTENCY_RESULT_UNAVAILABLE", 409);
         return serializeStageAdjustmentDraft(storedDraft);
@@ -323,7 +302,6 @@ export async function createStageAdjustmentDraft(
       const created = await tx.stageAdjustmentDraft.create({
         data: {
           workspaceId: workspace.id,
-          ownerUserId: actorId,
           stagePlanId: stagePlan?.id ?? null,
           originVersion: null,
           sourceReportDecisionId: null,
@@ -385,12 +363,11 @@ function parseStageAdjustmentDraftSnapshot(
 }
 
 export async function confirmStageAdjustmentDraft(id: string, expectedRevision: number, actorId: string): Promise<StageAdjustmentDecisionResult> {
-  const workspace = await resolveSelectedMemberWorkspace(actorId);
+  const workspace = await resolveActiveWorkspace(actorId);
   try {
     return await prisma.$transaction(async (tx) => {
-      const existing = await tx.stageAdjustmentDraft.findFirst({ where: { id, workspaceId: workspace.id, ownerUserId: actorId }, include: { stagePlan: true } });
+      const existing = await tx.stageAdjustmentDraft.findFirst({ where: { id, workspaceId: workspace.id }, include: { stagePlan: true } });
       if (!existing) throw new ApiError("STAGE_ADJUSTMENT_DRAFT_NOT_FOUND", 404);
-      if (existing.stagePlan && existing.stagePlan.ownerUserId !== actorId) throw new ApiError("STAGE_ADJUSTMENT_DRAFT_NOT_FOUND", 404);
       if (existing.status === "applied") {
         const inboxResult = await readAppliedStageInboxResult(tx, existing.id);
         if (!inboxResult) throw stageDecisionResultUnavailable(existing);
@@ -418,7 +395,6 @@ export async function confirmStageAdjustmentDraft(id: string, expectedRevision: 
       const newerDraft = await tx.stageAdjustmentDraft.findFirst({
       where: {
         workspaceId: workspace.id,
-        ownerUserId: actorId,
         stagePlanId: existing.stagePlan.id,
         status: "draft",
         createdAt: { gt: existing.createdAt },
@@ -437,11 +413,11 @@ export async function confirmStageAdjustmentDraft(id: string, expectedRevision: 
       }
 
       const claimed = await tx.stageAdjustmentDraft.updateMany({
-      where: { id, workspaceId: workspace.id, ownerUserId: actorId, status: "draft", revision: expectedRevision },
+      where: { id, workspaceId: workspace.id, status: "draft", revision: expectedRevision },
       data: { status: "applied", appliedAt: new Date(), actorId, revision: { increment: 1 } },
     });
       if (claimed.count !== 1) {
-        const latest = await tx.stageAdjustmentDraft.findFirst({ where: { id, workspaceId: workspace.id, ownerUserId: actorId } });
+        const latest = await tx.stageAdjustmentDraft.findUnique({ where: { id } });
         if (latest?.status === "applied") {
           const inboxResult = await readAppliedStageInboxResult(tx, latest.id);
           if (!inboxResult) throw stageDecisionResultUnavailable(latest);
@@ -467,7 +443,7 @@ export async function confirmStageAdjustmentDraft(id: string, expectedRevision: 
       },
     });
       if (planUpdate.count !== 1) {
-        const latest = await tx.stagePlan.findFirst({ where: { id: existing.stagePlan.id, workspaceId: workspace.id, ownerUserId: actorId } });
+        const latest = await tx.stagePlan.findUnique({ where: { id: existing.stagePlan.id } });
         throw new ApiError("STAGE_PLAN_REVISION_CONFLICT", 409, {
           latest: stageAdjustmentConflictLatest(
             serializeStageAdjustmentDraft(existing),
@@ -478,13 +454,13 @@ export async function confirmStageAdjustmentDraft(id: string, expectedRevision: 
         });
       }
       const [updatedPlan, updatedDraft] = await Promise.all([
-      tx.stagePlan.findFirstOrThrow({ where: { id: existing.stagePlan.id, workspaceId: workspace.id, ownerUserId: actorId } }),
-      tx.stageAdjustmentDraft.findFirstOrThrow({ where: { id, workspaceId: workspace.id, ownerUserId: actorId } }),
+      tx.stagePlan.findUniqueOrThrow({ where: { id: existing.stagePlan.id } }),
+      tx.stageAdjustmentDraft.findUniqueOrThrow({ where: { id } }),
     ]);
       const actions = parseStringArray(existing.taskAdjustmentActions);
       const inboxWrites: PlanInboxWriteResult[] = [];
       const sourceReport = existing.sourceReportDecisionId
-      ? await tx.periodicReportDecision.findFirst({ where: { id: existing.sourceReportDecisionId, workspaceId: workspace.id, ownerUserId: actorId } })
+      ? await tx.periodicReportDecision.findFirst({ where: { id: existing.sourceReportDecisionId, workspaceId: workspace.id } })
       : null;
       for (const [index, action] of actions.entries()) {
       const originKey = sourceReport
@@ -533,12 +509,11 @@ export async function confirmStageAdjustmentDraft(id: string, expectedRevision: 
 }
 
 export async function rejectStageAdjustmentDraft(id: string, expectedRevision: number, actorId: string): Promise<StageAdjustmentDecisionResult> {
-  const workspace = await resolveSelectedMemberWorkspace(actorId);
+  const workspace = await resolveActiveWorkspace(actorId);
   try {
     return await prisma.$transaction(async (tx) => {
-      const existing = await tx.stageAdjustmentDraft.findFirst({ where: { id, workspaceId: workspace.id, ownerUserId: actorId }, include: { stagePlan: true } });
+      const existing = await tx.stageAdjustmentDraft.findFirst({ where: { id, workspaceId: workspace.id }, include: { stagePlan: true } });
       if (!existing) throw new ApiError("STAGE_ADJUSTMENT_DRAFT_NOT_FOUND", 404);
-      if (existing.stagePlan && existing.stagePlan.ownerUserId !== actorId) throw new ApiError("STAGE_ADJUSTMENT_DRAFT_NOT_FOUND", 404);
       if (existing.status === "rejected") {
         return { draft: serializeStageAdjustmentDraft(existing), stageDraftId: existing.id, inboxResult: emptyInboxResult() };
       }
@@ -562,11 +537,11 @@ export async function rejectStageAdjustmentDraft(id: string, expectedRevision: n
       }
 
       const changed = await tx.stageAdjustmentDraft.updateMany({
-      where: { id, workspaceId: workspace.id, ownerUserId: actorId, status: "draft", revision: expectedRevision },
+      where: { id, workspaceId: workspace.id, status: "draft", revision: expectedRevision },
       data: { status: "rejected", actorId, revision: { increment: 1 } },
     });
       if (changed.count !== 1) {
-        const latest = await tx.stageAdjustmentDraft.findFirst({ where: { id, workspaceId: workspace.id, ownerUserId: actorId } });
+        const latest = await tx.stageAdjustmentDraft.findUnique({ where: { id } });
         if (latest?.status === "rejected") {
           return { draft: serializeStageAdjustmentDraft(latest), stageDraftId: latest.id, inboxResult: emptyInboxResult() };
         }
@@ -579,7 +554,7 @@ export async function rejectStageAdjustmentDraft(id: string, expectedRevision: n
           workbench: stageWorkbench,
         });
       }
-      const rejected = await tx.stageAdjustmentDraft.findFirstOrThrow({ where: { id, workspaceId: workspace.id, ownerUserId: actorId } });
+      const rejected = await tx.stageAdjustmentDraft.findUniqueOrThrow({ where: { id } });
 
       await audit(tx, actorId, "STAGE_ADJUSTMENT_DRAFT_REJECTED", "StageAdjustmentDraft", id, {
       stagePlanId: rejected.stagePlanId,
@@ -626,21 +601,20 @@ async function loadStageAdjustmentConflictLatest(
   actorId: string,
   stagePlanId: string | null,
 ): Promise<StageAdjustmentConflictLatest> {
-  const workspace = await resolveSelectedMemberWorkspace(actorId);
+  const workspace = await resolveActiveWorkspace(actorId);
   const [draft, stagePlan] = await Promise.all([
     prisma.stageAdjustmentDraft.findFirst({
       where: {
         workspaceId: workspace.id,
-        ownerUserId: actorId,
         status: "draft",
         ...(stagePlanId ? { stagePlanId } : {}),
       },
       orderBy: { createdAt: "desc" },
     }),
     stagePlanId
-      ? prisma.stagePlan.findFirst({ where: { id: stagePlanId, workspaceId: workspace.id, ownerUserId: actorId } })
+      ? prisma.stagePlan.findFirst({ where: { id: stagePlanId, workspaceId: workspace.id } })
       : prisma.stagePlan.findFirst({
-          where: { workspaceId: workspace.id, ownerUserId: actorId, status: { in: ["active", "draft"] } },
+          where: { workspaceId: workspace.id, status: { in: ["active", "draft"] } },
           orderBy: [{ status: "asc" }, { startDate: "asc" }, { createdAt: "desc" }],
         }),
   ]);
@@ -659,9 +633,9 @@ async function enrichStageAdjustmentConflict(error: unknown, actorId: string, dr
       workbench: stageWorkbench,
     });
   }
-  const workspace = await resolveSelectedMemberWorkspace(actorId);
+  const workspace = await resolveActiveWorkspace(actorId);
   const draft = await prisma.stageAdjustmentDraft.findFirst({
-    where: { id: draftId, workspaceId: workspace.id, ownerUserId: actorId },
+    where: { id: draftId, workspaceId: workspace.id },
     include: { stagePlan: true },
   });
   return new ApiError(error.code, 409, {
@@ -740,7 +714,7 @@ function summarizeInboxWrites(writes: PlanInboxWriteResult[]): PlanInboxWriteSum
 }
 
 export async function createDefaultStagePlan(actorId: string, now = new Date()): Promise<StagePlanDto> {
-  const workspace = await resolveSelectedMemberWorkspace(actorId);
+  const workspace = await resolveActiveWorkspace(actorId);
   if (!workspace.targetExamDate) throw new ApiError("TARGET_EXAM_DATE_REQUIRED", 400);
   const range = getStudyDayRange(now);
   return createStagePlan(
@@ -758,27 +732,23 @@ export async function createDefaultStagePlan(actorId: string, now = new Date()):
   );
 }
 
-async function resolveStagePlan(
-  stagePlanId: string | null | undefined,
-  workspaceId: string,
-  ownerUserId: string,
-): Promise<{ id: string; goal: string } | null> {
+async function resolveStagePlan(stagePlanId: string | null | undefined, workspaceId: string): Promise<{ id: string; goal: string } | null> {
   if (stagePlanId) {
-    const plan = await prisma.stagePlan.findFirst({ where: { id: stagePlanId, workspaceId, ownerUserId }, select: { id: true, goal: true } });
+    const plan = await prisma.stagePlan.findFirst({ where: { id: stagePlanId, workspaceId }, select: { id: true, goal: true } });
     if (!plan) throw new ApiError("STAGE_PLAN_NOT_FOUND", 404);
     return plan;
   }
 
   return prisma.stagePlan.findFirst({
-    where: { workspaceId, ownerUserId, status: { in: ["active", "draft"] } },
+    where: { workspaceId, status: { in: ["active", "draft"] } },
     orderBy: [{ status: "asc" }, { startDate: "asc" }, { createdAt: "desc" }],
     select: { id: true, goal: true },
   });
 }
 
-async function getLatestSimulationExamScoreRate(workspaceId: string, ownerUserId: string): Promise<number | null> {
+async function getLatestSimulationExamScoreRate(workspaceId: string): Promise<number | null> {
   const exam = await prisma.simulationExam.findFirst({
-    where: { workspaceId, ownerUserId, actualScore: { not: null }, targetScore: { not: null }, subjectResults: { some: {} } },
+    where: { workspaceId, actualScore: { not: null }, targetScore: { not: null }, subjectResults: { some: {} } },
     orderBy: [{ examDate: "desc" }, { updatedAt: "desc" }],
     select: { actualScore: true, targetScore: true },
   });

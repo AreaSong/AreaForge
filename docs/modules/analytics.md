@@ -41,4 +41,3 @@
 - `summarizeLongTermRisks` 通过 Web 只读服务和 `GET /api/analytics/long-term-risks`，把周期报告、任务债务、作战地图、复习队列、模拟考试、阶段计划和首页状态主题压缩成统一长期风险 DTO，并保持 `canAutoApply=false`、`requiresUserConfirmation=true`。
 - Web 层只负责查库和 DTO 格式转换，不写长期风险状态。
 
-实现进度与批次证据见 [功能追踪矩阵](../development/feature-traceability.md)。

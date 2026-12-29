@@ -50,7 +50,7 @@
       "owner": "web-platform",
       "status": "active",
       "batch": "batch1",
-      "contract": "docs/development/gotchas.md",
+      "contract": "docs/architecture/project-structure.md",
       "validation": ["pnpm --filter @areaforge/web test", "pnpm --filter @areaforge/web typecheck"]
     },
     {
@@ -200,7 +200,7 @@
       "owner": "areaforge-enterprise-governance",
       "status": "active",
       "batch": "batch6",
-      "contract": "docs/development/validation-matrix.md",
+      "contract": "apps/web/AGENTS.md",
       "validation": ["pnpm web:component-complexity", "pnpm web:component-complexity:selftest", "pnpm web:governance:typecheck"]
     },
     {

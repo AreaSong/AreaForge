@@ -1,16 +1,16 @@
 import { prisma } from "@areaforge/db";
 import { listCheckInSnapshotsInRange } from "./check-in-service";
 import { getStudyDayRange } from "./date";
-import { resolveSelectedMemberWorkspace } from "./exam-workspace-service";
+import { resolveActiveWorkspace } from "./exam-workspace-service";
 import { getEffectiveStudyStreak } from "./study-day-metrics";
 import { serializeSubject } from "./subject-serializer";
 import { serializeTask } from "./task-serializer";
 import type { FocusLauncherSummaryDto, StudyTaskDto, SubjectDto } from "@/lib/contracts";
 
 export async function listStudyTasks(actorId: string): Promise<StudyTaskDto[]> {
-  const workspace = await resolveSelectedMemberWorkspace(actorId);
+  const workspace = await resolveActiveWorkspace(actorId);
   const tasks = await prisma.studyTask.findMany({
-    where: { ownerUserId: actorId, subject: { workspaceId: workspace.id } },
+    where: { subject: { workspaceId: workspace.id } },
     include: {
       subject: true,
       syllabusNode: true,
@@ -25,7 +25,7 @@ export async function listStudyTasks(actorId: string): Promise<StudyTaskDto[]> {
 }
 
 export async function listSubjects(actorId: string): Promise<SubjectDto[]> {
-  const workspace = await resolveSelectedMemberWorkspace(actorId);
+  const workspace = await resolveActiveWorkspace(actorId);
   const subjects = await prisma.subject.findMany({
     where: { workspaceId: workspace.id, archivedAt: null },
     orderBy: { sortOrder: "asc" },
@@ -38,7 +38,7 @@ export async function getFocusLauncherSummary(
   actorId: string,
   now = new Date(),
 ): Promise<FocusLauncherSummaryDto> {
-  const workspace = await resolveSelectedMemberWorkspace(actorId);
+  const workspace = await resolveActiveWorkspace(actorId);
   const day = getStudyDayRange(now);
   const weeklyStart = new Date(day.start.getTime() - 6 * 24 * 60 * 60 * 1000);
   const recentStart = new Date(day.start.getTime() - 60 * 24 * 60 * 60 * 1000);
@@ -46,7 +46,6 @@ export async function getFocusLauncherSummary(
   const [todaySessions, weeklySessions, checkInSnapshots] = await Promise.all([
     prisma.studySession.findMany({
       where: {
-        userId: actorId,
         subject: { workspaceId: workspace.id, archivedAt: null },
         startedAt: { gte: day.start, lt: day.end },
         status: "COMPLETED",
@@ -56,7 +55,6 @@ export async function getFocusLauncherSummary(
     }),
     prisma.studySession.findMany({
       where: {
-        userId: actorId,
         subject: { workspaceId: workspace.id, archivedAt: null },
         startedAt: { gte: weeklyStart, lt: day.end },
         status: "COMPLETED",
@@ -64,7 +62,7 @@ export async function getFocusLauncherSummary(
       select: { id: true, subjectId: true, effectiveMinutes: true, startedAt: true },
       orderBy: { startedAt: "desc" },
     }),
-    listCheckInSnapshotsInRange(actorId, recentStart, day.end, prisma, workspace.id),
+    listCheckInSnapshotsInRange(recentStart, day.end, prisma, workspace.id),
   ]);
 
   const subjectWeeklyStats: FocusLauncherSummaryDto["subjectWeeklyStats"] = {};

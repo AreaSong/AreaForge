@@ -1,93 +1,70 @@
-# 开发设置
+# 本地开发与环境搭建
 
-## 安装
+## 前置要求
+
+- Node.js `24`
+- pnpm `11.7.0`
+- Docker 与 Docker Compose（用于运行本地 PostgreSQL 及可选的本地生产构建测试池）
+
+## 1. 安装依赖与启动数据库
 
 ```bash
 pnpm install
-```
-
-仓库使用 pnpm 11.7.0，并在 `pnpm-workspace.yaml` 中声明 `onlyBuiltDependencies` 与 `allowBuilds`，允许 Prisma、Sharp 和相关解析依赖执行必要 build script。若 pnpm 仍提示 ignored builds，先运行：
-
-```bash
-pnpm approve-builds --all
-```
-
-## 启动数据库
-
-```bash
 docker compose up -d postgres
 ```
 
-## 生成 Prisma Client
+默认开发数据库连接为 `postgresql://areaforge:areaforge@127.0.0.1:54329/areaforge`。
+
+## 2. 配置环境变量
+
+从 `.env.example` 复制创建本地 `.env`：
+
+```bash
+cp .env.example .env
+```
+
+首次启动至少确认以下配置项：
+
+- `DATABASE_URL`：指向本地 PostgreSQL 实例。
+- `AUTH_SESSION_SECRET`：不少于 32 字符的本地随机密钥。
+- `AUTH_ADMIN_EMAIL`：管理员登录邮箱。
+- `AUTH_ADMIN_PASSWORD_HASH`：通过 `pnpm auth:hash '<your-password>'` 生成的密码哈希。
+- `UPLOAD_DIR`：指向 `apps/web/public` 之外的本机可写绝对路径。
+- `APP_VERSION`：与根 `package.json` 的版本号保持一致。
+
+## 3. 数据库迁移与初始化
 
 ```bash
 pnpm db:generate
-```
-
-## 数据库迁移
-
-第一版初始 migration 已放在 `prisma/migrations/20260706000000_init/migration.sql`。
-
-本地开发新建或调整 schema 时使用：
-
-```bash
 pnpm db:migrate:dev
+pnpm db:seed
 ```
 
-生产部署只使用 deploy 流程，但必须先满足 Package E 的发布确认、备份点和 migration deploy 执行载体要求。当前 standalone Web runtime 镜像只包含 Next 运行产物，不能默认视为可执行 Prisma migrate deploy 的环境；生产迁移需要受控 release 工作目录或一次性 migration job。
+普通 seed 只初始化管理员账户，不预置业务科目；首次登录后在 `/settings/exams` 建立备考工作区和自定义科目即可。如需填充完整演示数据用于本地体验或验证，可运行：
 
 ```bash
-pnpm db:migrate:deploy
+pnpm db:seed:test
 ```
 
-确认前不要对生产数据库运行该命令；本地或临时库验证应显式指定 `DATABASE_URL`。
-
-## 完整本地测试数据
-
-需要重建全流程测试数据时，先单独备份数据库，再显式确认运行：
+## 4. 启动应用与日常检查
 
 ```bash
-DATABASE_URL=postgresql://areaforge:areaforge@127.0.0.1:54329/areaforge \
-AREAFORGE_CONFIRM_FULL_TEST_RESET=true \
-pnpm db:seed:complete-test
+pnpm dev        # 启动开发服务器（http://localhost:3000）
+pnpm check      # 运行完整质量门禁（架构边界、文档链接、类型检查、测试、Lint、Prisma 校验、构建）
+pnpm test       # 运行全部 workspace 单元测试
+pnpm typecheck  # 运行全部 workspace TypeScript 检查
 ```
 
-该命令只接受上述 loopback 数据库 URL，会清空除 Prisma migration ledger 外的全部业务表，并重建单管理员合成数据。固定测试账号的用户名和密码均为 `admin@areasong.local`。数据覆盖学习、知识、任务、计时、复盘、检验、阶段调整与确认场景；不会创建磁盘附件、AI Provider 密钥或生产证据。命令本身不创建备份，也不得用于生产数据库。
+## 5. 本地容器测试池（可选）
 
-## 启动 Web
+需要用生产构建（`next build` + standalone）进行浏览器验证或版本对比时，使用内置的三槽位测试池（端口 `43171/43172/43173`）：
 
 ```bash
-pnpm dev
+pnpm dev:test:refresh -- --note "当前迭代"
+pnpm dev:test:snapshot -- --note "保留对比版本"
+pnpm dev:test:latest
+pnpm dev:test:list
+pnpm dev:test:stop -- --slot 1
 ```
 
-默认地址：
-
-```text
-http://localhost:3000
-```
-
-## v1.4 身份与 Workspace 本地验证
-
-v1.4 多人功能默认关闭。开发者只有在全新或明确隔离的 PostgreSQL 已应用当前 migration、设置独立的 `AUTH_ACTION_TOKEN_SECRET`，并确认测试邮件使用 memory transport 或安全 SMTP 后，才可设置 `AUTH_MULTI_USER_ENABLED=true`。专项 runtime 还要求精确数据库名、loopback host 和显式 isolation flag；脚本会清空该隔离库的业务表，禁止指向默认开发库或生产库。
-
-```bash
-DATABASE_URL=<精确隔离数据库 URL> \
-AREAFORGE_V14_AUTH_ISOLATED_DB=1 \
-AREAFORGE_V14_AUTH_EXPECTED_DATABASE=<精确数据库名> \
-AUTH_MULTI_USER_ENABLED=true \
-pnpm ops:v14:auth:runtime:selftest
-```
-
-浏览器验收使用共享测试池 `pnpm dev:test:refresh` 和 `pnpm dev:test:latest -- --json` 返回的 URL，不另起长期容器。
-
-## 检查
-
-```bash
-pnpm check
-```
-
-针对空库建表 SQL 的只读检查可运行：
-
-```bash
-pnpm db:migrate:diff:empty
-```
+测试池只负责构建和替换本地 Web 容器，不会自动执行破坏性迁移，也不会触碰生产环境。更多 Docker 部署细节见 [Docker Compose 部署](../deployment/docker-compose.md)。

@@ -24,7 +24,6 @@ import {
 } from "@areaforge/auth";
 import { prisma, type Prisma } from "@areaforge/db";
 import { ApiError } from "@/lib/api/responses";
-import { requireWorkspaceOwner, workspaceOwnerWhere } from "@/lib/workspace/access-service";
 import { getAuthEnv } from "@/lib/auth/env";
 import type {
   LearningTreeConfirmResultDto,
@@ -75,7 +74,7 @@ export async function exportActiveLearningTreeMarkdown(
         orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
       },
       notes: {
-        where: { ownerUserId: actorId, archivedAt: null },
+        where: { archivedAt: null },
         orderBy: [{ title: "asc" }, { id: "asc" }],
         include: {
           syllabusNode: { select: { id: true, stableKey: true } },
@@ -85,7 +84,7 @@ export async function exportActiveLearningTreeMarkdown(
         },
       },
       studyResources: {
-        where: { ownerUserId: actorId, archivedAt: null, sourceType: "LINK" },
+        where: { archivedAt: null, sourceType: "LINK" },
         orderBy: [{ title: "asc" }, { id: "asc" }],
         include: {
           syllabusNodeLinks: { select: { syllabusNodeId: true } },
@@ -131,7 +130,6 @@ export async function exportActiveLearningTreeMarkdown(
   const plans = await prisma.planInboxItem.findMany({
     where: {
       workspaceId: workspace.id,
-      ownerUserId: actorId,
       status: "OPEN",
       supersededByItemId: null,
       originType: "learning_tree_plan",
@@ -466,12 +464,12 @@ export async function previewLearningTreeImport(
   const parseOk = parsed.ok && errors.length === 0;
   const sourceSha256 = sha256Hex(input.markdown);
   const canonicalPlanHash = parsed.canonicalMarkdown ? sha256Hex(parsed.canonicalMarkdown) : "";
-  const existing = parseOk ? await loadExistingRefs(workspace.id, actorId) : [];
+  const existing = parseOk ? await loadExistingRefs(workspace.id) : [];
   if (parseOk) prepareLearningTreePlans(parsed.objects, existing, sourceSha256, canonicalPlanHash);
   const items = parseOk ? buildLearningTreeDiff({ incoming: parsed.objects, existing }) : [];
   protectBranchRootMove(items, parsed.objects, existing, input.scope ?? parsed.frontmatter?.scope);
   const missingMilestoneKeys = parseOk
-    ? await findMissingPlanMilestoneKeys(workspace.id, actorId, parsed.objects)
+    ? await findMissingPlanMilestoneKeys(workspace.id, parsed.objects)
     : [];
   if (missingMilestoneKeys.length) {
     markMissingPlanMilestones(items, parsed.objects, missingMilestoneKeys);
@@ -541,7 +539,6 @@ type LearningTreeReadClient = Pick<
 
 async function loadExistingRefs(
   workspaceId: string,
-  ownerUserId: string,
   client: LearningTreeReadClient = prisma,
 ): Promise<LearningTreeExistingRef[]> {
   const groups = await client.subjectGroup.findMany({
@@ -554,7 +551,6 @@ async function loadExistingRefs(
       group: { select: { stableKey: true } },
       syllabusNodes: true,
       notes: {
-        where: { ownerUserId },
         include: {
           syllabusNode: { select: { id: true, stableKey: true } },
           relatedSyllabusNodes: {
@@ -565,7 +561,7 @@ async function loadExistingRefs(
     },
   });
   const resources = await client.studyResource.findMany({
-    where: { workspaceId, ownerUserId },
+    where: { workspaceId },
     select: {
       id: true,
       title: true,
@@ -579,7 +575,7 @@ async function loadExistingRefs(
     },
   });
   const plans = await client.planInboxItem.findMany({
-    where: { workspaceId, ownerUserId, originType: "learning_tree_plan" },
+    where: { workspaceId, originType: "learning_tree_plan" },
     orderBy: [{ originVersion: "desc" }, { updatedAt: "desc" }],
     include: {
       planMilestone: { select: { stableKey: true } },
@@ -954,7 +950,7 @@ export async function confirmLearningTreeImport(
   }
 
   const claimedWorkspace = await prisma.examWorkspace.findFirst({
-    where: { id: claims.workspaceId, ...workspaceOwnerWhere(actorId) },
+    where: { id: claims.workspaceId, userId: actorId },
     select: { id: true, stableKey: true, status: true, revision: true },
   });
   if (!claimedWorkspace) {
@@ -1069,15 +1065,15 @@ export async function confirmLearningTreeImport(
     return await prisma.$transaction(async (tx) => {
       const lockedRows = await tx.$queryRaw<Array<{ revision: number }>>`
         SELECT revision FROM "ExamWorkspace"
-        WHERE id = ${workspace.id} AND status = 'ACTIVE'
+        WHERE id = ${workspace.id} AND "userId" = ${actorId} AND status = 'ACTIVE'
         FOR UPDATE
       `;
-      await requireWorkspaceOwner(tx, actorId, workspace.id, { active: true });
-      const prior = await tx.learningTreeImportBatch.findFirst({
+      const prior = await tx.learningTreeImportBatch.findUnique({
         where: {
-          workspaceId: workspace.id,
-          idempotencyKey: input.idempotencyKey,
-          ...learningTreeImportActorWhere(actorId),
+          workspaceId_idempotencyKey: {
+            workspaceId: workspace.id,
+            idempotencyKey: input.idempotencyKey,
+          },
         },
       });
       if (prior) return reuseLearningTreeImport(prior, requestFingerprint);
@@ -1111,11 +1107,11 @@ export async function confirmLearningTreeImport(
         );
       }
 
-      const existing = await loadExistingRefs(workspace.id, actorId, tx);
+      const existing = await loadExistingRefs(workspace.id, tx);
       prepareLearningTreePlans(parsed.objects, existing, sourceSha256, canonicalPlanHash);
       const diffItems = buildLearningTreeDiff({ incoming: parsed.objects, existing });
       protectBranchRootMove(diffItems, parsed.objects, existing, claims.scope);
-      const missingMilestoneKeys = await findMissingPlanMilestoneKeys(workspace.id, actorId, parsed.objects, tx);
+      const missingMilestoneKeys = await findMissingPlanMilestoneKeys(workspace.id, parsed.objects, tx);
       markMissingPlanMilestones(diffItems, parsed.objects, missingMilestoneKeys);
       const currentDiffSnapshotHash = createLearningTreeDiffSnapshotHash(diffItems, existing);
       if (currentDiffSnapshotHash !== claims.diffSnapshotHash) {
@@ -1320,7 +1316,7 @@ export async function confirmLearningTreeImport(
       }
 
       const revisionChanged = await tx.examWorkspace.updateMany({
-        where: { id: workspace.id, ...workspaceOwnerWhere(actorId), status: "ACTIVE", revision: claims.rootRevision },
+        where: { id: workspace.id, userId: actorId, status: "ACTIVE", revision: claims.rootRevision },
         data: { revision: { increment: 1 } },
       });
       if (revisionChanged.count !== 1) {
@@ -1388,7 +1384,7 @@ export async function confirmLearningTreeImport(
     if (error instanceof ApiError) {
       if (error.status !== 409) throw error;
       const latestWorkspace = await prisma.examWorkspace.findFirst({
-        where: { id: workspace.id, ...workspaceOwnerWhere(actorId) },
+        where: { id: workspace.id, userId: actorId },
         select: { id: true, status: true, revision: true },
       });
       throw completeLearningTreeConfirmConflict(error, {
@@ -1399,11 +1395,12 @@ export async function confirmLearningTreeImport(
     }
     const retryable = isRetryableTransactionError(error);
     if (isUnique(error) || retryable) {
-      const raced = await prisma.learningTreeImportBatch.findFirst({
+      const raced = await prisma.learningTreeImportBatch.findUnique({
         where: {
-          workspaceId: workspace.id,
-          idempotencyKey: input.idempotencyKey,
-          ...learningTreeImportActorWhere(actorId),
+          workspaceId_idempotencyKey: {
+            workspaceId: workspace.id,
+            idempotencyKey: input.idempotencyKey,
+          },
         },
       });
       if (raced) return reuseLearningTreeImport(raced, requestFingerprint);
@@ -1637,7 +1634,6 @@ function isRetryableTransactionError(error: unknown): boolean {
 
 async function findMissingPlanMilestoneKeys(
   workspaceId: string,
-  ownerUserId: string,
   objects: LearningTreeObject[],
   client: Pick<Prisma.TransactionClient, "planMilestone"> = prisma,
 ): Promise<string[]> {
@@ -1646,7 +1642,7 @@ async function findMissingPlanMilestoneKeys(
   )));
   if (!keys.length) return [];
   const existing = await client.planMilestone.findMany({
-    where: { workspaceId, ownerUserId, stableKey: { in: keys }, archivedAt: null },
+    where: { workspaceId, stableKey: { in: keys }, archivedAt: null },
     select: { stableKey: true },
   });
   const existingKeys = new Set(existing.map((milestone) => milestone.stableKey));
@@ -1676,8 +1672,7 @@ export async function listLearningTreeImports(
 ): Promise<LearningTreeImportBatchSummaryDto[]> {
   const rows = await prisma.learningTreeImportBatch.findMany({
     where: {
-      ...learningTreeImportActorWhere(actorId),
-      workspace: workspaceOwnerWhere(actorId),
+      workspace: { userId: actorId },
       archivedAt: options?.includeArchived ? undefined : null,
     },
     orderBy: [{ confirmedAt: "desc" }],
@@ -1710,7 +1705,7 @@ export async function getLearningTreeImport(
   batchId: string,
 ): Promise<LearningTreeImportBatchDetailDto> {
   const row = await prisma.learningTreeImportBatch.findFirst({
-    where: { id: batchId, ...learningTreeImportActorWhere(actorId), workspace: workspaceOwnerWhere(actorId) },
+    where: { id: batchId, workspace: { userId: actorId } },
     include: {
       workspace: { select: { status: true, revision: true } },
       items: { orderBy: [{ createdAt: "asc" }] },
@@ -1758,7 +1753,7 @@ export async function setLearningTreeImportArchived(
   return prisma.$transaction(async (tx) => {
     const workspace = await lockActiveWorkspaceForWrite(tx, actorId);
     const row = await tx.learningTreeImportBatch.findFirst({
-      where: { id: batchId, workspaceId: workspace.id, ...learningTreeImportActorWhere(actorId) },
+      where: { id: batchId, workspaceId: workspace.id },
       include: {
         workspace: { select: { status: true, revision: true } },
         _count: { select: { items: true } },
@@ -1793,7 +1788,7 @@ export async function exportLearningTreeImportCanonical(
   batchId: string,
 ): Promise<{ markdown: string; filename: string; workspaceId: string }> {
   const row = await prisma.learningTreeImportBatch.findFirst({
-    where: { id: batchId, ...learningTreeImportActorWhere(actorId), workspace: workspaceOwnerWhere(actorId) },
+    where: { id: batchId, workspace: { userId: actorId } },
     select: {
       id: true,
       workspaceId: true,
@@ -1811,12 +1806,6 @@ export async function exportLearningTreeImportCanonical(
 
 function isUnique(error: unknown): boolean {
   return typeof error === "object" && error !== null && "code" in error && error.code === "P2002";
-}
-
-function learningTreeImportActorWhere(actorId: string): { actorId?: string } {
-  // Legacy single-user imports may have a null actorId.  Once multi-user is
-  // enabled, null/other-actor history is intentionally fail-closed.
-  return getAuthEnv().AUTH_MULTI_USER_ENABLED ? { actorId } : {};
 }
 
 function serializeLearningTreeImportSummary(row: {

@@ -50,4 +50,3 @@
 
 历史文本解析回填、删除旧字段、复测失败自动降级。
 
-实现进度与批次证据（含 Package B Batch 4 的确认边界）见 [功能追踪矩阵](../development/feature-traceability.md)。

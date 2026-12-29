@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { requireApiUser, readJson, requireSameOrigin } from "@/lib/api/auth";
+import { requireApiUser, readJson } from "@/lib/api/auth";
 import { apiErrorResponse, zodErrorResponse } from "@/lib/api/responses";
 import { updateExamWorkspace } from "@/lib/study/exam-workspace-service";
 
@@ -10,18 +10,10 @@ const patchSchema = z.object({
   name: z.string().trim().min(1).max(120).optional(),
   targetExamDate: z.string().datetime().nullable().optional(),
   stageSummary: z.string().trim().max(500).nullable().optional(),
-  archived: z.boolean().optional(),
-})
-  .refine((value) => Object.keys(value).some((key) => key !== "expectedRevision"), { message: "at least one field is required" })
-  .refine(
-    (value) => value.archived === undefined
-      || [value.name, value.targetExamDate, value.stageSummary].every((field) => field === undefined),
-    { message: "archived cannot be combined with workspace content fields" },
-  );
+}).refine((value) => Object.keys(value).some((key) => key !== "expectedRevision"), { message: "at least one field is required" });
 
 export async function PATCH(request: NextRequest, context: { params: Promise<{ id: string }> }) {
   try {
-    requireSameOrigin(request);
     const user = await requireApiUser(request);
     const { id } = await context.params;
     const parsed = patchSchema.safeParse(await readJson(request));
