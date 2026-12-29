@@ -1,10 +1,12 @@
-import { CheckCircle2, Edit3, Eye, Play, Plus, Trash2, XCircle } from "lucide-react";
-import { useMemo, useState } from "react";
+import { ArchiveRestore, CheckCircle2, Edit3, Eye, History, Play, Plus, Trash2, XCircle } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { forgeApi } from "../../bridge/transport";
 import { LatexBlock } from "../../components/common/LatexBlock";
 import { Badge, Button, Card, KpiTile, PageHeader } from "../../components/common/Primitives";
+import { ArchiveDrawerModal } from "../../components/overlays/ArchiveDrawerModal";
 import type { BootstrapPayload, KnowledgeCard } from "../../types/domain";
 import { VaultCardEditor } from "../VaultCardEditor";
+import { CardDetailModal } from "./CardDetailModal";
 
 const MASTERY_STATES: Record<string, string> = {
   understood: "理解了",
@@ -12,6 +14,7 @@ const MASTERY_STATES: Record<string, string> = {
   unknown: "不会",
   relearn: "需要重学",
   pre_exam: "考前再看",
+  suspended: "已暂停排期",
 };
 
 const ERROR_TAGS = ["概念混淆", "公式不熟", "方法错误", "计算粗心", "时间压力", "题型陌生", "未分类"];
@@ -29,6 +32,8 @@ export function CardsWorkstation({
   const [mastery, setMastery] = useState("all");
   const [editorOpen, setEditorOpen] = useState(false);
   const [editing, setEditing] = useState<KnowledgeCard | null>(null);
+  const [detailCard, setDetailCard] = useState<KnowledgeCard | null>(null);
+  const [archiveOpen, setArchiveOpen] = useState(false);
 
   const dueSet = useMemo(() => new Set(data.dueCardIds), [data.dueCardIds]);
   const cards = data.cards.filter((c) => {
@@ -41,19 +46,24 @@ export function CardsWorkstation({
     <div className="space-y-4">
       <PageHeader
         eyebrow="KNOWLEDGE CARDS · 知识卡片库"
-        title="双列高密度 LaTeX 卡片库"
-        subtitle="按掌握 5 态（理解了/似懂非懂/不会/需要重学/考前再看）与 FSRS 间隔精细检索。"
+        title="双列高密度 LaTeX 卡片库与历史评分流水"
+        subtitle="支持掌握 5 态 + 暂停排期筛选、点开卡片查看完整 FSRS 复习历史与一键转正式任务。"
         actions={
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => {
-              setEditing(null);
-              setEditorOpen(true);
-            }}
-          >
-            <Plus className="size-3.5" /> 新建卡片
-          </Button>
+          <div className="flex gap-1.5">
+            <Button variant="secondary" size="sm" onClick={() => setArchiveOpen(true)}>
+              <ArchiveRestore className="size-3.5" /> 已归档恢复
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => {
+                setEditing(null);
+                setEditorOpen(true);
+              }}
+            >
+              <Plus className="size-3.5" /> 新建卡片
+            </Button>
+          </div>
         }
       />
 
@@ -118,11 +128,16 @@ export function CardsWorkstation({
                     {c.kind === "mistake" ? "错题" : "闪卡"}
                   </Badge>
                   {subj ? <Badge tone="neutral">{subj.name}</Badge> : null}
-                  <Badge tone="sky">{MASTERY_STATES[c.masteryState] ?? c.masteryState}</Badge>
+                  <Badge tone={c.masteryState === "suspended" ? "amber" : "sky"}>
+                    {MASTERY_STATES[c.masteryState] ?? c.masteryState}
+                  </Badge>
                   <span className="font-mono-num text-[10px] text-zinc-500">r{c.revision}</span>
                   {dueSet.has(c.id) ? <Badge tone="amber">到期</Badge> : null}
                 </div>
                 <div className="flex items-center gap-1">
+                  <Button variant="ghost" size="sm" onClick={() => setDetailCard(c)} title="详情与评分流水">
+                    <History className="size-3.5 text-teal-300" />
+                  </Button>
                   <Button
                     variant="ghost"
                     size="sm"
@@ -139,6 +154,7 @@ export function CardsWorkstation({
                     onClick={async () => {
                       await forgeApi.deleteCard(c.id);
                       await onRefresh();
+                      onNotify("已归档该卡片（可在已归档恢复）");
                     }}
                   >
                     <Trash2 className="size-3.5 text-zinc-500" />
@@ -153,23 +169,53 @@ export function CardsWorkstation({
           );
         })}
       </div>
+
+      <CardDetailModal
+        card={detailCard}
+        subjects={data.subjects}
+        syllabusNodes={data.syllabusNodes}
+        serverBaseUrl={data.settings.syncServerUrl}
+        syncToken={data.settings.syncToken}
+        onClose={() => setDetailCard(null)}
+        onRefresh={onRefresh}
+        onNotify={onNotify}
+      />
+
+      <ArchiveDrawerModal
+        open={archiveOpen}
+        workspaceId={data.workspace.id}
+        initialTab="cards"
+        onClose={() => setArchiveOpen(false)}
+        onRestored={onRefresh}
+        onNotify={onNotify}
+      />
     </div>
   );
 }
 
 export function MistakesWorkstation({
   data,
+  initialPractice = false,
   onRefresh,
+  onNavigate,
   onNotify,
 }: {
   data: BootstrapPayload;
+  initialPractice?: boolean;
   onRefresh: () => Promise<void>;
+  onNavigate: (path: string) => void;
   onNotify: (msg: string) => void;
 }) {
   const [errorTag, setErrorTag] = useState("all");
-  const [practicing, setPracticing] = useState(false);
+  const [practicing, setPracticing] = useState(initialPractice);
   const [idx, setIdx] = useState(0);
   const [shown, setShown] = useState(false);
+  const [detailCard, setDetailCard] = useState<KnowledgeCard | null>(null);
+  const [archiveOpen, setArchiveOpen] = useState(false);
+
+  useEffect(() => {
+    setPracticing(initialPractice);
+  }, [initialPractice]);
 
   const mistakes = data.cards.filter((c) => c.kind === "mistake");
   const filtered = mistakes.filter((m) => errorTag === "all" || (m.errorTag ?? "未分类") === errorTag);
@@ -196,7 +242,14 @@ export function MistakesWorkstation({
           title="独立练习模式（绝不污染 FSRS 遗忘曲线排期）"
           subtitle="先独立闭卷作答再揭示答案；每题通过/失败独立保存，不影响间隔复习排期。"
           actions={
-            <Button variant="secondary" size="sm" onClick={() => setPracticing(false)}>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                setPracticing(false);
+                onNavigate("/knowledge/mistakes");
+              }}
+            >
               结束练习返回
             </Button>
           }
@@ -231,7 +284,14 @@ export function MistakesWorkstation({
         ) : (
           <Card className="py-10 text-center space-y-3">
             <p className="text-sm text-teal-200">本轮错题专项练习已全部完成！</p>
-            <Button variant="primary" onClick={() => { setPracticing(false); setIdx(0); }}>
+            <Button
+              variant="primary"
+              onClick={() => {
+                setPracticing(false);
+                setIdx(0);
+                onNavigate("/knowledge/mistakes");
+              }}
+            >
               返回错题本
             </Button>
           </Card>
@@ -245,16 +305,26 @@ export function MistakesWorkstation({
       <PageHeader
         eyebrow="MISTAKE LIBRARY · 错题证据库"
         title="7 类错因归因与不污染排期的专项练习"
-        subtitle="区分正式 FSRS 复习与专项抽题训练，保留每次练习通过/失败记录。"
+        subtitle="区分正式 FSRS 复习与专项抽题训练，保留每次练习通过/失败记录与详情流水。"
         actions={
-          <Button
-            variant="primary"
-            size="sm"
-            disabled={filtered.length === 0}
-            onClick={() => { setIdx(0); setShown(false); setPracticing(true); }}
-          >
-            <Play className="size-3.5" /> 开始专项练习 ({filtered.length})
-          </Button>
+          <div className="flex gap-1.5">
+            <Button variant="secondary" size="sm" onClick={() => setArchiveOpen(true)}>
+              <ArchiveRestore className="size-3.5" /> 已归档
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              disabled={filtered.length === 0}
+              onClick={() => {
+                setIdx(0);
+                setShown(false);
+                setPracticing(true);
+                onNavigate("/knowledge/mistakes/practice");
+              }}
+            >
+              <Play className="size-3.5" /> 开始专项练习 ({filtered.length})
+            </Button>
+          </div>
         }
       />
 
@@ -298,7 +368,12 @@ export function MistakesWorkstation({
                 {m.lastPracticePassed === true ? <Badge tone="emerald">最近通过</Badge> : null}
                 {m.lastPracticePassed === false ? <Badge tone="rose">最近失败</Badge> : null}
               </div>
-              <span className="font-mono-num text-[11px] text-zinc-500">已练 {m.practiceCount} 次</span>
+              <div className="flex items-center gap-2">
+                <span className="font-mono-num text-[11px] text-zinc-500">已练 {m.practiceCount} 次</span>
+                <Button variant="ghost" size="sm" onClick={() => setDetailCard(m)}>
+                  <History className="size-3.5 text-teal-300" /> 详情
+                </Button>
+              </div>
             </div>
             <LatexBlock text={m.front} className="text-sm text-white" />
             <div className="rounded-xl bg-black/25 p-2.5">
@@ -307,6 +382,26 @@ export function MistakesWorkstation({
           </Card>
         ))}
       </div>
+
+      <CardDetailModal
+        card={detailCard}
+        subjects={data.subjects}
+        syllabusNodes={data.syllabusNodes}
+        serverBaseUrl={data.settings.syncServerUrl}
+        syncToken={data.settings.syncToken}
+        onClose={() => setDetailCard(null)}
+        onRefresh={onRefresh}
+        onNotify={onNotify}
+      />
+
+      <ArchiveDrawerModal
+        open={archiveOpen}
+        workspaceId={data.workspace.id}
+        initialTab="cards"
+        onClose={() => setArchiveOpen(false)}
+        onRestored={onRefresh}
+        onNotify={onNotify}
+      />
     </div>
   );
 }

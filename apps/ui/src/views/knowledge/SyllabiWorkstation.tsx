@@ -1,8 +1,10 @@
-import { FolderPlus, Upload } from "lucide-react";
+import { ArchiveRestore, Eye, FolderPlus, Upload } from "lucide-react";
 import { useMemo, useState } from "react";
 import { forgeApi } from "../../bridge/transport";
 import { Badge, Button, Card, KpiTile, PageHeader, ProgressBar } from "../../components/common/Primitives";
-import type { BootstrapPayload } from "../../types/domain";
+import { ArchiveDrawerModal } from "../../components/overlays/ArchiveDrawerModal";
+import type { BootstrapPayload, SyllabusNode } from "../../types/domain";
+import { SyllabusDetailDrawer } from "./SyllabusDetailDrawer";
 
 const STATUS_META: Record<string, { label: string; tone: "neutral" | "sky" | "teal" | "emerald" | "amber" }> = {
   unstarted: { label: "未开始", tone: "neutral" },
@@ -15,16 +17,20 @@ const STATUS_META: Record<string, { label: string; tone: "neutral" | "sky" | "te
 interface SyllabiWorkstationProps {
   data: BootstrapPayload;
   onRefresh: () => Promise<void>;
+  onNavigate: (path: string) => void;
   onNotify: (msg: string) => void;
 }
 
-export function SyllabiWorkstation({ data, onRefresh, onNotify }: SyllabiWorkstationProps) {
+export function SyllabiWorkstation({ data, onRefresh, onNavigate, onNotify }: SyllabiWorkstationProps) {
   const [subjectId, setSubjectId] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [riskOnly, setRiskOnly] = useState(false);
   const [newTitle, setNewTitle] = useState("");
-  const [importOpen, setImportOpen] = useState(false);
-  const [outline, setOutline] = useState("- 第一章 核心概念\n  - 1.1 定义与边界\n  - 1.2 高频题型与反例");
+  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const [archiveOpen, setArchiveOpen] = useState(false);
+
+  const selectedNode: SyllabusNode | null =
+    data.syllabusNodes.find((n) => n.id === selectedNodeId) ?? null;
 
   const nodes = useMemo(() => {
     return data.syllabusNodes.filter((n) => {
@@ -60,25 +66,21 @@ export function SyllabiWorkstation({ data, onRefresh, onNotify }: SyllabiWorksta
     onNotify("已新增考纲章节节点");
   }
 
-  async function handleImport() {
-    const targetSubj = subjectId === "all" ? data.subjects[0]?.id : subjectId;
-    if (!targetSubj || !outline.trim()) return;
-    const res = await forgeApi.importLearningTree(targetSubj, outline);
-    setImportOpen(false);
-    await onRefresh();
-    onNotify(`已批量导入 ${res.length} 个考纲章节节点`);
-  }
-
   return (
     <div className="space-y-4">
       <PageHeader
         eyebrow="SYLLABI BATTLE MAP · 考纲作战地图"
-        title="多级考纲知识树与风险筛选"
-        subtitle="支持缩进 Markdown 批量导入整本大纲，按覆盖率、复测验证率与薄弱风险精准推进。"
+        title="多级考纲知识树与三段掌握证明链"
+        subtitle="点击任意章节节点展开「掌握条件 + 卡片资料证据 + 复测记录」三段证明抽屉；支持前往导入导出工作台。"
         actions={
-          <Button variant="primary" size="sm" onClick={() => setImportOpen((v) => !v)}>
-            <Upload className="size-3.5" /> 批量导入学习树
-          </Button>
+          <div className="flex flex-wrap gap-1.5">
+            <Button variant="secondary" size="sm" onClick={() => setArchiveOpen(true)}>
+              <ArchiveRestore className="size-3.5 text-zinc-300" /> 已归档恢复
+            </Button>
+            <Button variant="primary" size="sm" onClick={() => onNavigate("/knowledge/imports")}>
+              <Upload className="size-3.5" /> 导入/导出学习树
+            </Button>
+          </div>
         }
       />
 
@@ -87,28 +89,6 @@ export function SyllabiWorkstation({ data, onRefresh, onNotify }: SyllabiWorksta
         <KpiTile label="复测验证率" value={verifiedPct} unit="%" tone="text-emerald-300" />
         <KpiTile label="薄弱风险节点" value={weakCount} unit="个" tone="text-rose-300" hint="掌握度 < 60%" />
       </div>
-
-      {importOpen ? (
-        <Card className="border-teal-400/30 space-y-3">
-          <div className="text-xs font-semibold text-teal-200">
-            粘贴缩进 Markdown 大纲（按 2 空格缩进自动构建父子章节树）
-          </div>
-          <textarea
-            rows={5}
-            value={outline}
-            onChange={(e) => setOutline(e.target.value)}
-            className="w-full rounded-xl border border-white/10 bg-black/40 p-3 font-mono-num text-xs text-zinc-100"
-          />
-          <div className="flex justify-end gap-2">
-            <Button variant="ghost" size="sm" onClick={() => setImportOpen(false)}>
-              取消
-            </Button>
-            <Button variant="primary" size="sm" onClick={() => void handleImport()}>
-              解析并导入至当前科目
-            </Button>
-          </div>
-        </Card>
-      ) : null}
 
       {/* Dual-Layer Filters */}
       <Card className="space-y-3">
@@ -177,16 +157,27 @@ export function SyllabiWorkstation({ data, onRefresh, onNotify }: SyllabiWorksta
         {nodes.map((node) => {
           const subj = data.subjects.find((s) => s.id === node.subjectId);
           const meta = STATUS_META[node.status] ?? STATUS_META.learning;
+          const cardCnt = data.cards.filter((c) => c.syllabusNodeId === node.id).length;
           return (
             <Card key={node.id} className={`space-y-2 ${node.parentId ? "ml-6 border-l-2 border-l-teal-400/30" : ""}`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => setSelectedNodeId(node.id)}
+                  className="flex flex-wrap items-center gap-2 min-w-0 text-left cursor-pointer group"
+                >
                   <span className="size-2.5 rounded-full shrink-0" style={{ backgroundColor: subj?.color ?? "#2dd4bf" }} />
-                  <span className="text-sm font-medium text-white truncate">{node.title}</span>
+                  <span className="text-sm font-medium text-white truncate group-hover:text-teal-200">
+                    {node.title}
+                  </span>
                   <Badge tone={meta.tone}>{meta.label}</Badge>
                   {subj ? <span className="text-[11px] text-zinc-500">{subj.name}</span> : null}
-                </div>
+                  {cardCnt > 0 ? <span className="text-[10px] text-zinc-500">证据 {cardCnt}</span> : null}
+                </button>
                 <div className="flex items-center gap-2">
+                  <Button variant="ghost" size="sm" onClick={() => setSelectedNodeId(node.id)}>
+                    <Eye className="size-3.5 text-teal-300" /> 证明链
+                  </Button>
                   <select
                     value={node.status}
                     onChange={async (e) => {
@@ -219,6 +210,24 @@ export function SyllabiWorkstation({ data, onRefresh, onNotify }: SyllabiWorksta
           );
         })}
       </div>
+
+      <SyllabusDetailDrawer
+        node={selectedNode}
+        data={data}
+        onClose={() => setSelectedNodeId(null)}
+        onRefresh={onRefresh}
+        onNavigate={onNavigate}
+        onNotify={onNotify}
+      />
+
+      <ArchiveDrawerModal
+        open={archiveOpen}
+        workspaceId={data.workspace.id}
+        initialTab="syllabus_nodes"
+        onClose={() => setArchiveOpen(false)}
+        onRestored={onRefresh}
+        onNotify={onNotify}
+      />
     </div>
   );
 }

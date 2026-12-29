@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { ApiHttpError } from "../bridge/transport";
+import { parseAttachmentMeta } from "../bridge/transport-parity";
 import { getBreadcrumbTrail, normalizeRoutePath, resolveWorkbench } from "../navigation/routes";
 import { computeElapsedSecs, formatStopwatch, resolveDeviceTier, splitLatexSegments } from "./format";
+import { isWithinQuietHours } from "./notifications";
 
 test("splitLatexSegments parses inline and display LaTeX expressions cleanly", () => {
   const segs = splitLatexSegments("已知 $f(x)=x^2$，则 $$\\int_0^1 x^2 dx = \\frac{1}{3}$$ 成立。");
@@ -58,4 +61,36 @@ test("canonical routes resolve workbenches and breadcrumb trails accurately", ()
   assert.equal(trail.length, 2);
   assert.equal(trail[0].label, "路线");
   assert.equal(trail[1].label, "晚间复盘");
+
+  const importTrail = getBreadcrumbTrail("/knowledge/imports");
+  assert.equal(importTrail[1]?.label, "学习树导入");
+
+  const sysTrail = getBreadcrumbTrail("/settings/system");
+  assert.equal(sysTrail[1]?.label, "系统与更新");
+
+  const practiceTrail = getBreadcrumbTrail("/knowledge/mistakes/practice");
+  assert.equal(practiceTrail.length, 3);
+  assert.equal(practiceTrail[2]?.label, "错题专项练习");
+});
+
+test("parseAttachmentMeta and ApiHttpError preserve metadata and HTTP status", () => {
+  const sha = "a".repeat(64);
+  const parsed = parseAttachmentMeta(
+    `/api/attachments/${sha}#name=${encodeURIComponent("408讲义.pdf")}&mime=${encodeURIComponent("application/pdf")}`,
+  );
+  assert.equal(parsed.sha256, sha);
+  assert.equal(parsed.fileName, "408讲义.pdf");
+  assert.equal(parsed.mimeType, "application/pdf");
+
+  const err = new ApiHttpError("未授权", 401);
+  assert.equal(err.status, 401);
+  assert.equal(err.message, "未授权");
+});
+
+test("isWithinQuietHours supports overnight and daytime quiet windows", () => {
+  assert.equal(isWithinQuietHours("23:45", "23:30", "07:00"), true);
+  assert.equal(isWithinQuietHours("02:15", "23:30", "07:00"), true);
+  assert.equal(isWithinQuietHours("09:00", "23:30", "07:00"), false);
+  assert.equal(isWithinQuietHours("13:00", "12:00", "14:00"), true);
+  assert.equal(isWithinQuietHours("15:00", "12:00", "14:00"), false);
 });

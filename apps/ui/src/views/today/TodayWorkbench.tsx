@@ -1,9 +1,11 @@
 import {
   ArrowRight,
+  CalendarClock,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Circle,
+  Edit3,
   Flame,
   Play,
   Plus,
@@ -13,8 +15,9 @@ import {
 import { useState } from "react";
 import { forgeApi } from "../../bridge/transport";
 import { Badge, Button, Card, PageHeader } from "../../components/common/Primitives";
-import type { BootstrapPayload, InsightsSummary } from "../../types/domain";
+import type { BootstrapPayload, InsightsSummary, StudyTask } from "../../types/domain";
 import { daysUntilDate } from "../../utils/format";
+import { DebtReorderModal, TaskDetailModal } from "../roadmap/TaskDetailModal";
 import { TodayFactsPanel } from "./TodayFactsPanel";
 
 interface TodayWorkbenchProps {
@@ -46,6 +49,10 @@ export function TodayWorkbench({
   const [newTitle, setNewTitle] = useState("");
   const [newSubjectId, setNewSubjectId] = useState(data.subjects[0]?.id ?? "");
   const [newMins, setNewMins] = useState(45);
+  const [detailTask, setDetailTask] = useState<StudyTask | null>(null);
+  const [debtOpen, setDebtOpen] = useState(false);
+
+  const taskById = new Map(data.tasks.map((t) => [t.id, t]));
 
   const daysLeft = daysUntilDate(data.workspace.targetExamDate);
   const dayTasks = data.tasks.filter((t) => t.plannedDate === selectedDate);
@@ -211,11 +218,13 @@ export function TodayWorkbench({
           {/* Overdue Debt Pool (if any) */}
           {overdueTasks.length > 0 ? (
             <Card className="border-rose-400/25 bg-rose-950/10 space-y-2.5">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-rose-200">
                   逾期任务债务池（{overdueTasks.length} 项昨日及以前未完）
                 </span>
-                <span className="text-[11px] text-zinc-500">结转今日、拆小为 25m 或顺延明日</span>
+                <Button variant="secondary" size="sm" onClick={() => setDebtOpen(true)}>
+                  <CalendarClock className="size-3.5 text-amber-300" /> 智能重排欠账
+                </Button>
               </div>
               <div className="space-y-1.5">
                 {overdueTasks.map((t) => (
@@ -342,6 +351,9 @@ export function TodayWorkbench({
                 <div className="divide-y divide-white/[0.06]">
                   {dayTasks.map((task) => {
                     const subj = data.subjects.find((s) => s.id === task.subjectId);
+                    const blocked = (data.taskMeta[task.id]?.prerequisiteIds ?? []).some(
+                      (pid) => taskById.get(pid) && !taskById.get(pid)!.completed,
+                    );
                     return (
                       <div key={task.id} className="flex items-center justify-between gap-2 py-2.5">
                         <button
@@ -364,10 +376,14 @@ export function TodayWorkbench({
                             <div className="flex items-center gap-2 text-[11px] text-zinc-500">
                               <span style={{ color: subj?.color }}>{subj?.name}</span>
                               <span className="font-mono-num">{task.estimatedMinutes} 分钟</span>
+                              {blocked ? <Badge tone="amber">前置未完</Badge> : null}
                             </div>
                           </div>
                         </button>
                         <div className="flex items-center gap-1">
+                          <Button variant="ghost" size="sm" title="任务详情与前置依赖" onClick={() => setDetailTask(task)}>
+                            <Edit3 className="size-3.5 text-zinc-400 hover:text-teal-200" />
+                          </Button>
                           {!task.completed ? (
                             <Button
                               variant="ghost"
@@ -439,6 +455,20 @@ export function TodayWorkbench({
           />
         </div>
       </div>
+      <TaskDetailModal
+        task={detailTask}
+        data={data}
+        onClose={() => setDetailTask(null)}
+        onRefresh={onRefresh}
+        onNotify={onNotify}
+      />
+      <DebtReorderModal
+        open={debtOpen}
+        workspaceId={data.workspace.id}
+        onClose={() => setDebtOpen(false)}
+        onRefresh={onRefresh}
+        onNotify={onNotify}
+      />
     </div>
   );
 }

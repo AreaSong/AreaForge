@@ -302,3 +302,81 @@ pub struct SetRecoveryInput {
     pub workspace_id: String,
     pub stage: i64,
 }
+
+// --- V2.2 Parity Inputs ---
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SwitchWorkspaceInput {
+    pub workspace_id: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MergeSubjectsInput {
+    pub workspace_id: String,
+    pub source_subject_id: String,
+    pub target_subject_id: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RestoreArchivedInput {
+    pub table: String,
+    pub entity_id: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SaveTaskMetaInput {
+    pub workspace_id: String,
+    pub task_id: String,
+    pub prerequisite_ids: Vec<String>,
+    pub note: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DeferTaskInput {
+    pub workspace_id: String,
+    pub task_id: String,
+    pub action: String,
+    pub target_date: Option<String>,
+    pub reason: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DebtReorderInput {
+    pub workspace_id: String,
+    pub spread_days: i64,
+    pub dry_run: bool,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RestoreCardSnapshotInput {
+    pub card_id: String,
+    pub stability: f64,
+    pub difficulty: f64,
+    pub reps: i64,
+    pub lapses: i64,
+    pub due_at: String,
+    pub mastery_state: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CommitTreeImportInput {
+    pub workspace_id: String,
+    pub subject_id: String,
+    pub label: Option<String>,
+    pub markdown_outline: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RollbackTreeBatchInput {
+    pub workspace_id: String,
+    pub batch_id: String,
+}

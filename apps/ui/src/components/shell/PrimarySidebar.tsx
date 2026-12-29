@@ -2,6 +2,7 @@ import {
   BookOpen,
   CalendarCheck2,
   FileCheck2,
+  LockKeyhole,
   PanelLeftClose,
   PanelLeftOpen,
   Route,
@@ -9,6 +10,7 @@ import {
   Timer,
   type LucideIcon,
 } from "lucide-react";
+import { isTauriRuntime } from "../../bridge/transport";
 import { PRIMARY_WORKBENCHES, SETTINGS_WORKBENCH, resolveWorkbench } from "../../navigation/routes";
 import type { WorkbenchId } from "../../types/domain";
 
@@ -29,6 +31,7 @@ interface PrimarySidebarProps {
   nodeId: string;
   onToggleCollapse: () => void;
   onNavigate: (path: string) => void;
+  onLockSession: () => void;
 }
 
 export function PrimarySidebar({
@@ -39,6 +42,7 @@ export function PrimarySidebar({
   nodeId,
   onToggleCollapse,
   onNavigate,
+  onLockSession,
 }: PrimarySidebarProps) {
   const activeWb = resolveWorkbench(route);
 
@@ -117,9 +121,30 @@ export function PrimarySidebar({
           {!collapsed ? <span>设置</span> : null}
         </button>
 
+        {!isTauriRuntime() ? (
+          <button
+            type="button"
+            onClick={onLockSession}
+            title={collapsed ? "锁定并退出 Web 会话" : undefined}
+            className={`flex w-full items-center rounded-md py-1.5 text-xs text-zinc-400 hover:bg-rose-500/10 hover:text-rose-200 transition-colors cursor-pointer ${
+              collapsed ? "justify-center px-2" : "gap-2.5 px-3"
+            }`}
+          >
+            <LockKeyhole className="size-3.5 shrink-0" />
+            {!collapsed ? <span>锁定退出</span> : null}
+          </button>
+        ) : null}
+
         {!collapsed ? (
           <div className="px-2 space-y-0.5 text-[11px] text-zinc-500">
-            <div className="truncate text-zinc-400">{workspaceName}</div>
+            <button
+              type="button"
+              onClick={() => onNavigate("/settings/exams")}
+              title="点击切换工作区"
+              className="truncate text-zinc-400 hover:text-teal-300 cursor-pointer block w-full text-left"
+            >
+              {workspaceName}
+            </button>
             <div className="font-mono-num truncate opacity-75">节点 {nodeId}</div>
           </div>
         ) : null}

@@ -1,4 +1,4 @@
-import { Check, CheckSquare, Minus, X, XCircle } from "lucide-react";
+import { Check, CheckSquare, Minus, RotateCcw, X, XCircle } from "lucide-react";
 import { useState } from "react";
 import { forgeApi } from "../../bridge/transport";
 import type { BootstrapPayload } from "../../types/domain";
@@ -39,12 +39,18 @@ export function ConfirmationWindow({
   const resolved = data.planDrafts.filter((d) => d.status !== "pending");
   const list = tab === "pending" ? pending : resolved;
 
-  async function handleResolve(id: string, action: "confirm" | "dismiss") {
+  async function handleResolve(id: string, action: "confirm" | "dismiss" | "reopen") {
     setBusyId(id);
     try {
       await forgeApi.resolvePlanDraft(id, action);
       await onRefresh();
-      onNotify(action === "confirm" ? "已确认并转入正式学习计划" : "已忽略该建议草稿");
+      onNotify(
+        action === "confirm"
+          ? "已确认并转入正式学习计划"
+          : action === "reopen"
+            ? "已重新放回待确认队列"
+            : "已忽略该建议草稿",
+      );
     } finally {
       setBusyId(null);
     }
@@ -137,6 +143,17 @@ export function ConfirmationWindow({
                       onClick={() => void handleResolve(item.id, "confirm")}
                     >
                       <Check className="size-3.5" /> 确认并转入正式任务
+                    </Button>
+                  </div>
+                ) : item.status === "dismissed" ? (
+                  <div className="flex items-center justify-end pt-1">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      disabled={busyId === item.id}
+                      onClick={() => void handleResolve(item.id, "reopen")}
+                    >
+                      <RotateCcw className="size-3.5 text-amber-300" /> 重新放回待确认
                     </Button>
                   </div>
                 ) : null}

@@ -11,6 +11,10 @@ export interface LocalUiPrefs {
   deviceLabel: string;
   quietStart: string;
   quietEnd: string;
+  notifyDueReviews: boolean;
+  notifyDailyPlan: boolean;
+  notifyEveningClosure: boolean;
+  notifySpecificTitle: boolean;
 }
 
 const PREFS_KEY = "areaforge.v2.ui.prefs";
@@ -26,6 +30,10 @@ const DEFAULT_PREFS: LocalUiPrefs = {
   deviceLabel: typeof navigator !== "undefined" && navigator.platform.includes("Mac") ? "Mac" : "本机",
   quietStart: "23:30",
   quietEnd: "07:00",
+  notifyDueReviews: true,
+  notifyDailyPlan: true,
+  notifyEveningClosure: true,
+  notifySpecificTitle: false,
 };
 
 function readInitialPrefs(): LocalUiPrefs {

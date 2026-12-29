@@ -21,8 +21,18 @@ import type {
   Workspace,
 } from "../types/domain";
 import { cockpitApi } from "./transport-cockpit";
+import { parityApi } from "./transport-parity";
 
 const WEB_TOKEN_STORAGE_KEY = "areaforge.v2.web.syncToken";
+
+export class ApiHttpError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiHttpError";
+    this.status = status;
+  }
+}
 
 export function isTauriRuntime(): boolean {
   return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
@@ -54,13 +64,14 @@ export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T
   const body = await response.json().catch(() => ({}));
   if (!response.ok) {
     const message = typeof body?.error === "string" ? body.error : `请求失败 (${response.status})`;
-    throw new Error(message);
+    throw new ApiHttpError(message, response.status);
   }
   return body as T;
 }
 
 export const forgeApi = {
   ...cockpitApi,
+  ...parityApi,
 
   bootstrap(): Promise<BootstrapPayload> {
     return isTauriRuntime() ? invoke("bootstrap") : apiRequest("/api/bootstrap");
@@ -284,20 +295,31 @@ export const forgeApi = {
   },
 
   async uploadAttachment(file: File, serverBaseUrl?: string, token?: string): Promise<UploadResponse> {
-    const form = new FormData();
-    form.append("file", file);
-    if (isTauriRuntime() && serverBaseUrl?.trim()) {
-      const headers = new Headers();
-      if (token?.trim()) headers.set("Authorization", `Bearer ${token.trim()}`);
-      const res = await fetch(`${serverBaseUrl.trim().replace(/\/$/, "")}/api/attachments`, {
-        method: "POST",
-        headers,
-        body: form,
+    let out: UploadResponse;
+    if (isTauriRuntime()) {
+      const bytes = Array.from(new Uint8Array(await file.arrayBuffer()));
+      out = await invoke<UploadResponse>("upload_local_attachment", {
+        fileName: file.name,
+        bytes,
       });
-      if (!res.ok) throw new Error("上传图片到同步服务器失败");
-      return (await res.json()) as UploadResponse;
+      if (serverBaseUrl?.trim()) {
+        const form = new FormData();
+        form.append("file", file);
+        const headers = new Headers();
+        if (token?.trim()) headers.set("Authorization", `Bearer ${token.trim()}`);
+        await fetch(`${serverBaseUrl.trim().replace(/\/$/, "")}/api/attachments`, {
+          method: "POST",
+          headers,
+          body: form,
+        }).catch(() => undefined);
+      }
+    } else {
+      const form = new FormData();
+      form.append("file", file);
+      out = await apiRequest<UploadResponse>("/api/attachments", { method: "POST", body: form });
     }
-    return apiRequest("/api/attachments", { method: "POST", body: form });
+    const meta = `name=${encodeURIComponent(file.name)}&mime=${encodeURIComponent(out.mimeType)}`;
+    return { ...out, url: `${out.url}#${meta}` };
   },
 
   generateAiCoach(serverBaseUrl?: string, token?: string): Promise<AiCoachResponse> {

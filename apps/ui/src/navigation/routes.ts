@@ -25,6 +25,7 @@ export const WORKBENCHES: WorkbenchDef[] = [
       { path: "/knowledge", label: "概览" },
       { path: "/knowledge/points", label: "知识点" },
       { path: "/knowledge/syllabi", label: "考纲" },
+      { path: "/knowledge/imports", label: "学习树导入" },
       { path: "/knowledge/resources", label: "学习资料" },
       { path: "/knowledge/cards", label: "知识卡片" },
       { path: "/knowledge/mistakes", label: "错题" },
@@ -68,6 +69,7 @@ export const WORKBENCHES: WorkbenchDef[] = [
       { path: "/settings/learning", label: "学习与提醒" },
       { path: "/settings/ai", label: "AI 与隐私" },
       { path: "/settings/data", label: "数据与同步" },
+      { path: "/settings/system", label: "系统与更新" },
     ],
   },
 ];
@@ -95,6 +97,11 @@ export function getBreadcrumbTrail(routePath: string): Array<{ path: string; lab
   const clean = normalizeRoutePath(routePath);
   const wb = resolveWorkbench(clean);
   const trail = [{ path: wb.path, label: wb.label }];
+  if (clean === "/knowledge/mistakes/practice") {
+    trail.push({ path: "/knowledge/mistakes", label: "错题" });
+    trail.push({ path: clean, label: "错题专项练习" });
+    return trail;
+  }
   const child = wb.children.find((c) => c.path === clean);
   if (child && child.path !== wb.path) {
     trail.push(child);

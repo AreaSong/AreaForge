@@ -1,12 +1,13 @@
-import { ArrowRight, Plus, Save, Trash2 } from "lucide-react";
+import { ArrowRight, Bell, Send } from "lucide-react";
 import { useState } from "react";
-import { forgeApi, isTauriRuntime } from "../../bridge/transport";
+import { isTauriRuntime } from "../../bridge/transport";
 import { Badge, Button, Card, InputField, KpiTile, PageHeader } from "../../components/common/Primitives";
 import type { LocalUiPrefs } from "../../state/use-ui-prefs";
 import type { BootstrapPayload } from "../../types/domain";
+import { sendTestReminder, type ReminderCategory } from "../../utils/notifications";
+import { ExamsWorkspacesSection } from "./ExamsWorkspacesSection";
 import { AiPrivacySection, DataSyncSection, ProfileMotivationSection } from "./SettingsAdvanced";
-
-const SWATCHES = ["#2dd4bf", "#34d399", "#fbbf24", "#38bdf8", "#f87171", "#a78bfa", "#f472b6"];
+import { SystemDiagnosticsSection } from "./SystemDiagnosticsSection";
 
 interface SettingsHubProps {
   route: string;
@@ -24,13 +25,21 @@ export function SettingsHub(props: SettingsHubProps) {
   const { route, data, prefs, onUpdatePrefs, onRefresh, onNavigate, onNotify } = props;
 
   if (route === "/settings/exams") {
-    return <ExamsSubjectsSection data={data} onRefresh={onRefresh} onNotify={onNotify} />;
+    return <ExamsWorkspacesSection data={data} onRefresh={onRefresh} onNotify={onNotify} />;
   }
   if (route === "/settings/profile") {
     return <ProfileMotivationSection data={data} onRefresh={onRefresh} onNotify={onNotify} />;
   }
   if (route === "/settings/learning") {
-    return <LearningPrefsSection prefs={prefs} onUpdatePrefs={onUpdatePrefs} onNotify={onNotify} />;
+    return (
+      <LearningPrefsSection
+        data={data}
+        prefs={prefs}
+        onUpdatePrefs={onUpdatePrefs}
+        onNavigate={onNavigate}
+        onNotify={onNotify}
+      />
+    );
   }
   if (route === "/settings/ai") {
     return (
@@ -54,13 +63,17 @@ export function SettingsHub(props: SettingsHubProps) {
       />
     );
   }
+  if (route === "/settings/system") {
+    return <SystemDiagnosticsSection data={data} onNotify={onNotify} />;
+  }
 
   const cards = [
-    { path: "/settings/exams", title: "考试与科目分组", desc: "目标考日、动态科目、408 分组与周预算配额" },
+    { path: "/settings/exams", title: "考试、工作区与科目", desc: "多工作区切换、动态科目行内编辑、重复科目事务合并与撤销" },
     { path: "/settings/profile", title: "个人与恢复", desc: "动机封存保险箱、应急语录库与恢复阶梯" },
     { path: "/settings/learning", title: "学习与界面偏好", desc: "标准深色/纯黑/高对比、紧凑密度与字号比例（纯本机）" },
     { path: "/settings/ai", title: "AI 与隐私闸门", desc: "三层独立授权、OpenAI 兼容配置与零静默外发" },
     { path: "/settings/data", title: "数据与多端同步", desc: "HLC/LWW 私有云同步、全量 JSON 备份导出与合并恢复" },
+    { path: "/settings/system", title: "系统与更新诊断", desc: "实时健康探活、SQLite WAL 体积、同步日志与 14 张表数据统计" },
   ];
 
   return (
@@ -72,9 +85,9 @@ export function SettingsHub(props: SettingsHubProps) {
       />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-        <KpiTile label="科目 / 考纲" value={`${data.subjects.length}/${data.syllabusNodes.length}`} />
+        <KpiTile label="工作区 / 科目" value={`${data.workspaces.length}/${data.subjects.length}`} />
+        <KpiTile label="考纲 / 考点" value={`${data.syllabusNodes.length}/${data.knowledgePoints.length}`} />
         <KpiTile label="闪卡 / 错题" value={data.cards.length} unit="张" />
-        <KpiTile label="考点 / 资料" value={`${data.knowledgePoints.length}/${data.resources.length}`} />
         <KpiTile label="模考 / 复测" value={`${data.exams.length}/${data.retests.length}`} />
         <KpiTile label="运行模式" value={isTauriRuntime() ? "原生" : "Web"} tone="text-teal-300" hint={`节点 ${data.settings.nodeId}`} />
       </div>
@@ -97,142 +110,47 @@ export function SettingsHub(props: SettingsHubProps) {
       </div>
 
       <Card className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400">
-        <span>AreaForge V2.1 Cockpit · 存储引擎：SQLite WAL（本地优先）· 同步协议：HLC / LWW</span>
+        <span>AreaForge V2.2 Cockpit · 存储引擎：SQLite WAL（本地优先）· 同步协议：HLC / LWW</span>
         <Badge tone="emerald">Fail-Closed Bearer + SHA-256 私有附件</Badge>
       </Card>
     </div>
   );
 }
 
-function ExamsSubjectsSection({
+function LearningPrefsSection({
   data,
-  onRefresh,
+  prefs,
+  onUpdatePrefs,
+  onNavigate,
   onNotify,
 }: {
   data: BootstrapPayload;
-  onRefresh: () => Promise<void>;
-  onNotify: (msg: string) => void;
-}) {
-  const [wsName, setWsName] = useState(data.workspace.name);
-  const [examDate, setExamDate] = useState(data.workspace.targetExamDate ?? "");
-  const [dailyGoal, setDailyGoal] = useState(String(data.workspace.dailyGoalMinutes));
-  const [subjName, setSubjName] = useState("");
-  const [groupName, setGroupName] = useState("408 统考");
-  const [budget, setBudget] = useState("300");
-  const [color, setColor] = useState(SWATCHES[0]);
-
-  async function saveWs(e: React.FormEvent) {
-    e.preventDefault();
-    await forgeApi.upsertWorkspace({
-      id: data.workspace.id,
-      name: wsName.trim() || "我的备考空间",
-      targetExamDate: examDate.trim() || null,
-      dailyGoalMinutes: Number(dailyGoal) || 240,
-    });
-    await onRefresh();
-    onNotify("工作区与目标考日已更新");
-  }
-
-  async function addSubject(e: React.FormEvent) {
-    e.preventDefault();
-    if (!subjName.trim()) return;
-    await forgeApi.upsertSubject({
-      workspaceId: data.workspace.id,
-      name: subjName.trim(),
-      color,
-      groupName: groupName.trim() || null,
-      weeklyBudgetMinutes: Number(budget) || 300,
-      targetWeight: 20,
-      sortOrder: data.subjects.length,
-    });
-    setSubjName("");
-    await onRefresh();
-    onNotify("已添加科目及周预算配额");
-  }
-
-  return (
-    <div className="space-y-4">
-      <PageHeader
-        eyebrow="SETTINGS / EXAMS & SUBJECTS"
-        title="考试目标、动态科目与周预算分组"
-        subtitle="为每个科目设置独立色标、分组（如 408 统考）和周预算时长，自动驱动路线转化表。"
-      />
-
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Card>
-          <form onSubmit={saveWs} className="space-y-3">
-            <InputField label="工作区名称" value={wsName} onChange={setWsName} />
-            <div className="grid grid-cols-2 gap-3">
-              <InputField label="目标考试日期" type="date" value={examDate} onChange={setExamDate} />
-              <InputField label="每日专注目标（分钟）" type="number" value={dailyGoal} onChange={setDailyGoal} />
-            </div>
-            <Button type="submit" variant="primary" size="sm">
-              <Save className="size-3.5" /> 保存工作区
-            </Button>
-          </form>
-        </Card>
-
-        <Card className="space-y-3">
-          <div className="space-y-1.5 max-h-52 overflow-y-auto pr-1">
-            {data.subjects.map((s) => (
-              <div key={s.id} className="forge-tile flex items-center justify-between rounded-xl px-3 py-2 text-xs">
-                <span className="flex items-center gap-2">
-                  <span className="size-2.5 rounded-full" style={{ backgroundColor: s.color }} />
-                  <strong className="text-zinc-100">{s.name}</strong>
-                  {s.groupName ? <Badge tone="neutral">{s.groupName}</Badge> : null}
-                  <span className="font-mono-num text-zinc-500">{s.weeklyBudgetMinutes}m/周</span>
-                </span>
-                <Button variant="ghost" size="sm" onClick={async () => { await forgeApi.deleteSubject(s.id); await onRefresh(); }}>
-                  <Trash2 className="size-3.5 text-zinc-500" />
-                </Button>
-              </div>
-            ))}
-          </div>
-
-          <form onSubmit={addSubject} className="space-y-2 border-t border-white/[0.06] pt-3">
-            <div className="grid grid-cols-3 gap-2">
-              <input value={subjName} onChange={(e) => setSubjName(e.target.value)} placeholder="新科目名" className="h-9 rounded-xl border border-white/10 bg-black/40 px-2.5 text-xs text-white" />
-              <input value={groupName} onChange={(e) => setGroupName(e.target.value)} placeholder="分组（可选）" className="h-9 rounded-xl border border-white/10 bg-black/40 px-2.5 text-xs text-zinc-200" />
-              <input type="number" value={budget} onChange={(e) => setBudget(e.target.value)} placeholder="周预算(分)" className="h-9 rounded-xl border border-white/10 bg-black/40 px-2.5 text-xs text-zinc-200" />
-            </div>
-            <div className="flex items-center justify-between">
-              <div className="flex gap-1.5">
-                {SWATCHES.map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => setColor(c)}
-                    className={`size-5 rounded-full cursor-pointer ${color === c ? "ring-2 ring-white" : ""}`}
-                    style={{ backgroundColor: c }}
-                  />
-                ))}
-              </div>
-              <Button type="submit" variant="secondary" size="sm">
-                <Plus className="size-3.5" /> 添加科目
-              </Button>
-            </div>
-          </form>
-        </Card>
-      </div>
-    </div>
-  );
-}
-
-function LearningPrefsSection({
-  prefs,
-  onUpdatePrefs,
-  onNotify,
-}: {
   prefs: LocalUiPrefs;
   onUpdatePrefs: (p: Partial<LocalUiPrefs>) => void;
+  onNavigate: (path: string) => void;
   onNotify: (msg: string) => void;
 }) {
+  const [testCat, setTestCat] = useState<ReminderCategory>("review");
+  const [perm, setPerm] = useState<string>(() =>
+    typeof window !== "undefined" && "Notification" in window ? Notification.permission : "unsupported",
+  );
+
+  async function requestPerm() {
+    if (typeof window === "undefined" || !("Notification" in window)) {
+      onNotify("当前运行环境不支持系统通知，测试提醒将通过内置提示条显示");
+      return;
+    }
+    const next = await Notification.requestPermission();
+    setPerm(next);
+    onNotify(next === "granted" ? "已获得系统前台通知权限" : `通知权限当前为：${next}`);
+  }
+
   return (
     <div className="space-y-4">
       <PageHeader
-        eyebrow="SETTINGS / LEARNING & APPEARANCE · 纯本机偏好"
-        title="主题风格、信息密度、字号比例与安静时段"
-        subtitle="本页偏好仅保存在当前设备（不跨端互相覆盖），电脑可设高密度、手机/iPad 可设大字号。"
+        eyebrow="SETTINGS / LEARNING & REMINDERS · 纯本机偏好与前台提醒"
+        title="主题风格、信息密度、安静时段与前台提醒策略"
+        subtitle="本页偏好仅保存在当前设备（不跨端互相覆盖）；专注计时中与安静时段内自动静默免打扰。"
       />
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -289,6 +207,15 @@ function LearningPrefsSection({
               </button>
             ))}
           </div>
+
+          <label className="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer pt-1">
+            <input
+              type="checkbox"
+              checked={prefs.motion === "reduced"}
+              onChange={(e) => onUpdatePrefs({ motion: e.target.checked ? "reduced" : "system" })}
+            />
+            减弱界面动效（Reduced Motion）
+          </label>
         </Card>
 
         <Card className="space-y-3">
@@ -311,14 +238,78 @@ function LearningPrefsSection({
               onChange={(v) => onUpdatePrefs({ quietEnd: v })}
             />
           </div>
-          <label className="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer pt-1">
-            <input
-              type="checkbox"
-              checked={prefs.motion === "reduced"}
-              onChange={(e) => onUpdatePrefs({ motion: e.target.checked ? "reduced" : "system" })}
-            />
-            减弱界面动效（Reduced Motion）
-          </label>
+
+          <div className="border-t border-white/[0.08] pt-3 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="flex items-center gap-1.5 text-xs font-semibold text-white">
+                <Bell className="size-3.5 text-teal-300" /> 前台学习提醒（不后台静默唤醒）
+              </span>
+              <div className="flex items-center gap-1.5">
+                <Badge tone={perm === "granted" ? "emerald" : "neutral"}>
+                  权限：{perm === "granted" ? "已授权" : perm === "denied" ? "已拒绝" : perm === "unsupported" ? "仅内置" : "未授权"}
+                </Badge>
+                {perm !== "granted" && perm !== "unsupported" ? (
+                  <Button variant="secondary" size="sm" onClick={() => void requestPerm()}>
+                    请求通知权限
+                  </Button>
+                ) : null}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-zinc-300">
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={prefs.notifyDueReviews}
+                  onChange={(e) => onUpdatePrefs({ notifyDueReviews: e.target.checked })}
+                />
+                到期复习提醒
+              </label>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={prefs.notifyDailyPlan}
+                  onChange={(e) => onUpdatePrefs({ notifyDailyPlan: e.target.checked })}
+                />
+                今日任务行动提醒
+              </label>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={prefs.notifyEveningClosure}
+                  onChange={(e) => onUpdatePrefs({ notifyEveningClosure: e.target.checked })}
+                />
+                晚间 20:00 后复盘提醒
+              </label>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={prefs.notifySpecificTitle}
+                  onChange={(e) => onUpdatePrefs({ notifySpecificTitle: e.target.checked })}
+                />
+                通知显示具体科目/数量
+              </label>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <select
+                value={testCat}
+                onChange={(e) => setTestCat(e.target.value as ReminderCategory)}
+                className="h-8 rounded-lg border border-white/10 bg-black/40 px-2 text-xs text-zinc-200"
+              >
+                <option value="review">测试类别：到期复习</option>
+                <option value="plan">测试类别：今日计划</option>
+                <option value="evening">测试类别：晚间复盘</option>
+              </select>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => sendTestReminder(testCat, data, prefs, onNotify, onNavigate)}
+              >
+                <Send className="size-3.5 text-teal-300" /> 发送测试提醒
+              </Button>
+            </div>
+          </div>
         </Card>
       </div>
     </div>

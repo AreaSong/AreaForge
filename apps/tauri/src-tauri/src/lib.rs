@@ -1,8 +1,10 @@
 mod commands;
 mod commands_cockpit;
+mod commands_parity;
 #[cfg(desktop)]
 mod tray;
 
+use std::path::PathBuf;
 use std::sync::Arc;
 
 use forge_core::seed::seed_demo_if_empty;
@@ -11,6 +13,7 @@ use tauri::Manager;
 
 pub struct NativeState {
     pub store: Arc<ForgeStore>,
+    pub uploads_dir: PathBuf,
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -22,12 +25,15 @@ pub fn run() {
                 .app_data_dir()
                 .map_err(|e| format!("无法获取应用数据目录: {e}"))?;
             std::fs::create_dir_all(&data_dir)?;
+            let uploads_dir = data_dir.join("uploads");
+            std::fs::create_dir_all(&uploads_dir)?;
             let db_path = data_dir.join("areaforge.db");
             let store = Arc::new(ForgeStore::open(&db_path)?);
             seed_demo_if_empty(&store)?;
 
             app.manage(NativeState {
                 store: Arc::clone(&store),
+                uploads_dir,
             });
 
             #[cfg(desktop)]
@@ -80,6 +86,25 @@ pub fn run() {
             commands_cockpit::save_canvas_layout,
             commands_cockpit::export_full_bundle,
             commands_cockpit::import_full_bundle,
+            commands_parity::get_system_health,
+            commands_parity::switch_workspace,
+            commands_parity::delete_workspace,
+            commands_parity::merge_subjects,
+            commands_parity::undo_subject_merge,
+            commands_parity::list_archived_items,
+            commands_parity::restore_archived_item,
+            commands_parity::save_task_meta,
+            commands_parity::defer_or_drop_task,
+            commands_parity::reorder_overdue_tasks,
+            commands_parity::restore_card_snapshot,
+            commands_parity::list_card_reviews,
+            commands_parity::preview_learning_tree,
+            commands_parity::commit_learning_tree,
+            commands_parity::rollback_learning_tree_batch,
+            commands_parity::export_learning_tree,
+            commands_parity::get_system_diagnostics,
+            commands_parity::upload_local_attachment,
+            commands_parity::read_local_attachment,
         ])
         .run(tauri::generate_context!())
         .expect("运行 AreaForge 原生宿主失败");

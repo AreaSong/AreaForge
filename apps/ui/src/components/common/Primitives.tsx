@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from "react";
 
 export function PageHeader({
   eyebrow,
@@ -26,11 +26,16 @@ export function PageHeader({
 export function Card({
   children,
   className = "",
-}: {
+  ...rest
+}: HTMLAttributes<HTMLElement> & {
   children: ReactNode;
   className?: string;
 }) {
-  return <section className={`forge-card rounded-2xl ${className}`}>{children}</section>;
+  return (
+    <section {...rest} className={`forge-card rounded-2xl ${className}`}>
+      {children}
+    </section>
+  );
 }
 
 export function KpiTile({

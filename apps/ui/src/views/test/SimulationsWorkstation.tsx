@@ -1,23 +1,27 @@
-import { Award, CheckCircle2, Plus, Trash2 } from "lucide-react";
+import { Award, CheckCircle2, Edit3, Plus, Timer, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { forgeApi } from "../../bridge/transport";
 import { Badge, Button, Card, PageHeader } from "../../components/common/Primitives";
-import type { BootstrapPayload, ExamLossItem, ExamSubjectScore } from "../../types/domain";
+import type { BootstrapPayload, ExamLossItem, ExamRecord, ExamSubjectScore } from "../../types/domain";
 
 const LOSS_REASONS = ["概念漏洞", "公式不熟", "方法错误", "计算粗心", "时间失控", "题型陌生"];
 
 export function SimulationsWorkstation({
   data,
   onRefresh,
+  onStartTimedExam,
   onNotify,
 }: {
   data: BootstrapPayload;
   onRefresh: () => Promise<void>;
+  onStartTimedExam: (mins: number, title: string) => void;
   onNotify: (msg: string) => void;
 }) {
+  const [editingExamId, setEditingExamId] = useState<string | null>(null);
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [title, setTitle] = useState("");
   const [examDate, setExamDate] = useState(new Date().toISOString().slice(0, 10));
+  const [durationMinutes, setDurationMinutes] = useState(180);
   const [fullScore, setFullScore] = useState(500);
   const [targetScore, setTargetScore] = useState(390);
   const [subjScores, setSubjScores] = useState<Record<string, number>>({});
@@ -29,6 +33,32 @@ export function SimulationsWorkstation({
   const [notes, setNotes] = useState("");
 
   const totalScore = Object.values(subjScores).reduce((a, b) => a + b, 0);
+
+  function loadExamIntoWizard(ex: ExamRecord) {
+    setEditingExamId(ex.id);
+    setTitle(ex.title);
+    setExamDate(ex.examDate);
+    setDurationMinutes(ex.durationMinutes || 180);
+    setFullScore(ex.fullScore);
+    setTargetScore(ex.targetScore);
+    const map: Record<string, number> = {};
+    for (const s of ex.subjectScores) map[s.subjectId] = s.score;
+    setSubjScores(map);
+    setLossItems(ex.lossItems);
+    setNotes(ex.notes ?? "");
+    setStep(ex.status === "draft" ? 2 : 1);
+    onNotify(`已将「${ex.title}」载入 3 步向导继续编辑`);
+  }
+
+  function resetWizard() {
+    setEditingExamId(null);
+    setTitle("");
+    setSubjScores({});
+    setLossItems([]);
+    setNotes("");
+    setDurationMinutes(180);
+    setStep(1);
+  }
 
   function addLoss() {
     if (!lossDetail.trim()) return;
@@ -47,8 +77,9 @@ export function SimulationsWorkstation({
     setLossDetail("");
   }
 
-  async function saveSimulation(status: "draft" | "confirmed", createRemedy: boolean) {
-    if (!title.trim()) return;
+  async function saveSimulation(status: "draft" | "confirmed", createRemedy: boolean, launchTimed = false) {
+    const cleanTitle = title.trim();
+    if (!cleanTitle) return;
     const subjectScores: ExamSubjectScore[] = data.subjects
       .filter((s) => (subjScores[s.id] ?? 0) > 0)
       .map((s) => ({ subjectId: s.id, score: subjScores[s.id], fullScore: 150 }));
@@ -56,13 +87,15 @@ export function SimulationsWorkstation({
       new Set(lossItems.map((l) => l.syllabusNodeId).filter((x): x is string => Boolean(x))),
     );
     await forgeApi.createExam({
+      id: editingExamId ?? undefined,
       workspaceId: data.workspace.id,
-      title: title.trim(),
+      title: cleanTitle,
       examDate,
-      totalScore: totalScore > 0 ? totalScore : 360,
+      totalScore: totalScore > 0 ? totalScore : 0,
       fullScore,
       targetScore,
       status,
+      durationMinutes,
       subjectScores,
       weakNodeIds,
       lossItems,
@@ -77,51 +110,62 @@ export function SimulationsWorkstation({
           subjectId: item.subjectId,
           syllabusNodeId: item.syllabusNodeId,
           title: `模考补救（-${item.lostScore}分·${item.reasonCategory}）：${item.detail}`,
-          rationale: `来自模考「${title.trim()}」第 2 步失分归因`,
+          rationale: `来自模考「${cleanTitle}」第 2 步失分归因`,
           estimatedMinutes: 45,
         });
       }
     }
-    setTitle("");
-    setLossItems([]);
-    setNotes("");
-    setStep(1);
+    resetWizard();
     await onRefresh();
-    onNotify(createRemedy ? "模考已归档，失分补救项已送入确认中心草稿箱" : "模考记录已保存");
+    if (launchTimed) {
+      onStartTimedExam(durationMinutes, cleanTitle);
+    } else {
+      onNotify(createRemedy ? "模考已归档，失分补救项已送入确认中心草稿箱" : "模考草稿已保存，可随时从下方继续编辑");
+    }
   }
 
   return (
     <div className="space-y-4">
       <PageHeader
         eyebrow="SIMULATIONS · 全真模拟考试 3 步闭环"
-        title="1. 分科录分 → 2. 结构化失分归因 → 3. 补救入草稿"
-        subtitle="每次模考不只是记总分，而是把每一分失分精准绑定到考纲节点与 6 类错因。"
+        title="1. 分科配置/限时开考 → 2. 结构化失分归因 → 3. 补救入草稿"
+        subtitle="支持先建草稿直接带入专注页限时开考，也支持随时重开草稿模考续填失分项。"
       />
 
       {/* 3-Step Wizard */}
       <Card className="border-teal-400/25 space-y-4">
-        <div className="flex flex-wrap items-center gap-2">
-          {[
-            [1, "1. 录入分科成绩"],
-            [2, "2. 结构化分析失分"],
-            [3, "3. 安排补救并确认"],
-          ].map(([n, lbl]) => (
-            <button
-              key={n}
-              type="button"
-              onClick={() => setStep(n as 1 | 2 | 3)}
-              className={`rounded-full px-3 py-1 text-xs cursor-pointer ${
-                step === n ? "bg-teal-400/20 text-teal-200 border border-teal-400/40 font-medium" : "bg-white/[0.03] text-zinc-400"
-              }`}
-            >
-              {lbl}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {[
+              [1, "1. 配置试卷与分科成绩"],
+              [2, "2. 结构化分析失分"],
+              [3, "3. 安排补救并确认"],
+            ].map(([n, lbl]) => (
+              <button
+                key={n}
+                type="button"
+                onClick={() => setStep(n as 1 | 2 | 3)}
+                className={`rounded-full px-3 py-1 text-xs cursor-pointer ${
+                  step === n ? "bg-teal-400/20 text-teal-200 border border-teal-400/40 font-medium" : "bg-white/[0.03] text-zinc-400"
+                }`}
+              >
+                {lbl}
+              </button>
+            ))}
+          </div>
+          {editingExamId ? (
+            <div className="flex items-center gap-2">
+              <Badge tone="amber">正在续填草稿/档案</Badge>
+              <Button variant="ghost" size="sm" onClick={resetWizard}>
+                新建空白场次
+              </Button>
+            </div>
+          ) : null}
         </div>
 
         {step === 1 ? (
           <div className="space-y-3">
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-6">
               <input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
@@ -132,24 +176,30 @@ export function SimulationsWorkstation({
                 type="date"
                 value={examDate}
                 onChange={(e) => setExamDate(e.target.value)}
-                className="h-9 rounded-xl border border-white/10 bg-black/40 px-3 text-xs text-zinc-200"
+                className="h-9 rounded-xl border border-white/10 bg-black/40 px-2.5 text-xs text-zinc-200"
               />
-              <div className="flex gap-1.5">
-                <input
-                  type="number"
-                  value={targetScore}
-                  onChange={(e) => setTargetScore(Number(e.target.value) || 380)}
-                  title="目标线"
-                  className="h-9 w-1/2 rounded-xl border border-white/10 bg-black/40 px-2 text-xs text-amber-200"
-                />
-                <input
-                  type="number"
-                  value={fullScore}
-                  onChange={(e) => setFullScore(Number(e.target.value) || 500)}
-                  title="满分"
-                  className="h-9 w-1/2 rounded-xl border border-white/10 bg-black/40 px-2 text-xs text-zinc-300"
-                />
-              </div>
+              <input
+                type="number"
+                value={durationMinutes}
+                onChange={(e) => setDurationMinutes(Number(e.target.value) || 180)}
+                title="考试时长(分)"
+                placeholder="时长(分)"
+                className="h-9 rounded-xl border border-white/10 bg-black/40 px-2.5 text-xs text-teal-200"
+              />
+              <input
+                type="number"
+                value={targetScore}
+                onChange={(e) => setTargetScore(Number(e.target.value) || 380)}
+                title="目标线"
+                className="h-9 rounded-xl border border-white/10 bg-black/40 px-2 text-xs text-amber-200"
+              />
+              <input
+                type="number"
+                value={fullScore}
+                onChange={(e) => setFullScore(Number(e.target.value) || 500)}
+                title="满分"
+                className="h-9 rounded-xl border border-white/10 bg-black/40 px-2 text-xs text-zinc-300"
+              />
             </div>
 
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -173,13 +223,23 @@ export function SimulationsWorkstation({
               ))}
             </div>
 
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-mono-num text-xs text-teal-300">
-                当前合计：{totalScore} / {fullScore}（目标线 {targetScore}）
+                当前合计：{totalScore} / {fullScore}（目标线 {targetScore} · 限时 {durationMinutes}m）
               </span>
-              <Button variant="primary" size="sm" onClick={() => setStep(2)}>
-                下一步：分析失分 →
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={!title.trim()}
+                  onClick={() => void saveSimulation("draft", false, true)}
+                >
+                  <Timer className="size-3.5 text-teal-300" /> 保存草稿并限时开考
+                </Button>
+                <Button variant="primary" size="sm" onClick={() => setStep(2)}>
+                  下一步：分析失分 →
+                </Button>
+              </div>
             </div>
           </div>
         ) : step === 2 ? (
@@ -284,16 +344,23 @@ export function SimulationsWorkstation({
           {data.exams.slice().reverse().map((ex) => (
             <div key={ex.id} className="py-3 space-y-1.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="text-sm font-semibold text-white">{ex.title}</span>
                   <Badge tone={ex.status === "confirmed" ? "emerald" : "amber"}>
-                    {ex.status === "confirmed" ? "已确认追溯" : "草稿"}
+                    {ex.status === "confirmed" ? "已确认追溯" : "草稿待补录"}
                   </Badge>
-                  <span className="font-mono-num text-[11px] text-zinc-500">{ex.examDate}</span>
+                  <span className="font-mono-num text-[11px] text-zinc-500">
+                    {ex.examDate} · {ex.durationMinutes}m
+                  </span>
                 </div>
-                <Badge tone={ex.totalScore >= ex.targetScore ? "emerald" : "amber"}>
-                  <Award className="size-3" /> {ex.totalScore} / {ex.fullScore}（目标 {ex.targetScore}）
-                </Badge>
+                <div className="flex items-center gap-2">
+                  <Badge tone={ex.totalScore >= ex.targetScore ? "emerald" : "amber"}>
+                    <Award className="size-3" /> {ex.totalScore} / {ex.fullScore}（目标 {ex.targetScore}）
+                  </Badge>
+                  <Button variant="secondary" size="sm" onClick={() => loadExamIntoWizard(ex)}>
+                    <Edit3 className="size-3 text-teal-300" /> {ex.status === "draft" ? "继续编辑草稿" : "修订"}
+                  </Button>
+                </div>
               </div>
               {ex.lossItems.length > 0 ? (
                 <div className="flex flex-wrap gap-1.5">

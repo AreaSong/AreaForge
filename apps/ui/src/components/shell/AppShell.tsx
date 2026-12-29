@@ -50,6 +50,7 @@ interface AppShellProps {
   onToggleMini: () => void;
   onPauseResume: () => void;
   onSync: () => void;
+  onLockSession: () => void;
   children: ReactNode;
 }
 
@@ -70,6 +71,7 @@ export function AppShell(props: AppShellProps) {
           nodeId={data.settings.nodeId}
           onToggleCollapse={props.onToggleSidebar}
           onNavigate={onNavigate}
+          onLockSession={props.onLockSession}
         />
 
         <SecondaryRailDesktop

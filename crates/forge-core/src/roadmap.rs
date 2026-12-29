@@ -102,17 +102,17 @@ impl ForgeStore {
         Ok(draft)
     }
 
-    /// 确认中心 & 投入草稿箱统一裁决：`confirm` 时将任务类草稿转为正式任务，`dismiss` 归档忽略。
+    /// 确认中心 & 投入草稿箱统一裁决：`confirm` 转正式任务，`reopen` 放回待确认，`dismiss` 归档忽略。
     pub fn resolve_plan_draft(&self, input: ResolveDraftInput) -> ForgeResult<PlanDraft> {
         let draft = {
             let mut guard = self.lock()?;
             let Some(mut item) = load_draft_opt(&guard.conn, &input.draft_id)? else {
                 return Err(ForgeError::NotFound("待确认草稿不存在".into()));
             };
-            item.status = if input.action == "confirm" {
-                "confirmed".into()
-            } else {
-                "dismissed".into()
+            item.status = match input.action.as_str() {
+                "confirm" => "confirmed".into(),
+                "reopen" => "pending".into(),
+                _ => "dismissed".into(),
             };
             let hlc = guard.next_hlc()?;
             item.updated_hlc = hlc.clone();
@@ -395,7 +395,7 @@ fn row_to_stage(row: &rusqlite::Row<'_>) -> rusqlite::Result<RoadmapStage> {
     })
 }
 
-fn row_to_draft(row: &rusqlite::Row<'_>) -> rusqlite::Result<PlanDraft> {
+pub(crate) fn row_to_draft(row: &rusqlite::Row<'_>) -> rusqlite::Result<PlanDraft> {
     Ok(PlanDraft {
         id: row.get(0)?,
         workspace_id: row.get(1)?,

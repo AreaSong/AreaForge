@@ -1,8 +1,10 @@
-import { Check, Plus, Trash2, XCircle } from "lucide-react";
+import { ArchiveRestore, CalendarClock, Check, Edit3, Plus, Trash2, XCircle } from "lucide-react";
 import { useState } from "react";
 import { forgeApi } from "../../bridge/transport";
 import { Badge, Button, Card, PageHeader } from "../../components/common/Primitives";
-import type { BootstrapPayload, InsightsSummary } from "../../types/domain";
+import { ArchiveDrawerModal } from "../../components/overlays/ArchiveDrawerModal";
+import type { BootstrapPayload, InsightsSummary, RoadmapStage, StudyTask } from "../../types/domain";
+import { DebtReorderModal, TaskDetailModal } from "./TaskDetailModal";
 
 const STAGE_MODES: Record<string, { label: string; tone: "neutral" | "amber" | "teal" | "rose" }> = {
   sustain: { label: "维持", tone: "neutral" },
@@ -24,6 +26,11 @@ export function AllocationBoard({
   const [title, setTitle] = useState("");
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const [mins, setMins] = useState(45);
+  const [selectedTask, setSelectedTask] = useState<StudyTask | null>(null);
+  const [debtOpen, setDebtOpen] = useState(false);
+  const [archiveOpen, setArchiveOpen] = useState(false);
+
+  const taskById = new Map(data.tasks.map((t) => [t.id, t]));
 
   const days = Array.from({ length: 7 }, (_, i) => {
     const d = new Date();
@@ -66,8 +73,18 @@ export function AllocationBoard({
     <div className="space-y-4">
       <PageHeader
         eyebrow="ROLLING ALLOCATION · 未来 7 天投入安排"
-        title="7 天日历列排课看板与投入草稿箱"
-        subtitle="统筹未来一周各科任务负荷，支持一键直达正式排期或先暂存草稿箱再裁决。"
+        title="7 天日历列排课看板、前置依赖与投入草稿箱"
+        subtitle="点击任意任务卡打开详情与前置依赖配置；支持一键智能重排逾期欠账与归档恢复。"
+        actions={
+          <div className="flex gap-1.5">
+            <Button variant="secondary" size="sm" onClick={() => setDebtOpen(true)}>
+              <CalendarClock className="size-3.5 text-amber-300" /> 智能重排逾期
+            </Button>
+            <Button variant="secondary" size="sm" onClick={() => setArchiveOpen(true)}>
+              <ArchiveRestore className="size-3.5" /> 已归档
+            </Button>
+          </div>
+        }
       />
 
       <Card>
@@ -124,16 +141,27 @@ export function AllocationBoard({
               <div className="space-y-1.5 min-h-[110px]">
                 {items.map((t) => {
                   const subj = data.subjects.find((s) => s.id === t.subjectId);
+                  const blocked = (data.taskMeta[t.id]?.prerequisiteIds ?? []).some(
+                    (pid) => taskById.get(pid) && !taskById.get(pid)!.completed,
+                  );
                   return (
-                    <div key={t.id} className="forge-tile rounded-lg p-2 text-[11px] space-y-1">
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setSelectedTask(t)}
+                      className="forge-tile w-full text-left rounded-lg p-2 text-[11px] space-y-1 hover:border-teal-400/35 cursor-pointer"
+                    >
                       <div className={`leading-snug ${t.completed ? "line-through text-zinc-500" : "text-zinc-100"}`}>
                         {t.title}
                       </div>
                       <div className="flex items-center justify-between text-[10px] text-zinc-500">
                         <span style={{ color: subj?.color }}>{subj?.name}</span>
-                        <span className="font-mono-num">{t.estimatedMinutes}m</span>
+                        <span className="font-mono-num">
+                          {blocked ? <span className="text-amber-300 mr-1">前置未完</span> : null}
+                          {t.estimatedMinutes}m
+                        </span>
                       </div>
-                    </div>
+                    </button>
                   );
                 })}
                 {items.length === 0 ? <div className="py-6 text-center text-[10px] text-zinc-600">空闲</div> : null}
@@ -168,6 +196,29 @@ export function AllocationBoard({
           ))}
         </div>
       </Card>
+
+      <TaskDetailModal
+        task={selectedTask}
+        data={data}
+        onClose={() => setSelectedTask(null)}
+        onRefresh={onRefresh}
+        onNotify={onNotify}
+      />
+      <DebtReorderModal
+        open={debtOpen}
+        workspaceId={data.workspace.id}
+        onClose={() => setDebtOpen(false)}
+        onRefresh={onRefresh}
+        onNotify={onNotify}
+      />
+      <ArchiveDrawerModal
+        open={archiveOpen}
+        workspaceId={data.workspace.id}
+        initialTab="tasks"
+        onClose={() => setArchiveOpen(false)}
+        onRestored={onRefresh}
+        onNotify={onNotify}
+      />
     </div>
   );
 }
@@ -184,6 +235,7 @@ export function StagesTrendView({
   onNotify: (msg: string) => void;
 }) {
   const [windowDays, setWindowDays] = useState<7 | 30>(14 as unknown as 7 | 30);
+  const [editingStage, setEditingStage] = useState<RoadmapStage | null>(null);
   const [name, setName] = useState("");
   const [mode, setMode] = useState("reinforce");
   const [startDate, setStartDate] = useState(new Date().toISOString().slice(0, 10));
@@ -194,10 +246,27 @@ export function StagesTrendView({
   const heat = (insights?.dailyHeat ?? []).slice(-(windowDays === 7 ? 7 : 30));
   const maxMins = Math.max(60, ...heat.map((h) => h.minutes));
 
+  function startEditStage(st: RoadmapStage) {
+    setEditingStage(st);
+    setName(st.name);
+    setMode(st.mode);
+    setStartDate(st.startDate);
+    setEndDate(st.endDate);
+    setHours(st.targetHours);
+    setGoal(st.milestoneGoal);
+  }
+
+  function resetStageForm() {
+    setEditingStage(null);
+    setName("");
+    setGoal("");
+  }
+
   async function handleAddStage(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim()) return;
     await forgeApi.upsertStage({
+      id: editingStage?.id,
       workspaceId: data.workspace.id,
       name: name.trim(),
       mode,
@@ -205,12 +274,12 @@ export function StagesTrendView({
       endDate,
       targetHours: hours,
       milestoneGoal: goal,
-      sortOrder: data.stages.length,
+      sortOrder: editingStage?.sortOrder ?? data.stages.length,
     });
-    setName("");
-    setGoal("");
+    const wasEdit = Boolean(editingStage);
+    resetStageForm();
     await onRefresh();
-    onNotify("已保存长期阶段里程碑");
+    onNotify(wasEdit ? "已更新长期阶段与里程碑参数" : "已保存长期阶段里程碑");
   }
 
   return (
@@ -288,9 +357,14 @@ export function StagesTrendView({
                       {st.startDate} ~ {st.endDate} · 目标 {st.targetHours}h
                     </span>
                   </div>
-                  <Button variant="ghost" size="sm" onClick={async () => { await forgeApi.deleteStage(st.id); await onRefresh(); }}>
-                    <Trash2 className="size-3.5 text-zinc-500" />
-                  </Button>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <Button variant="ghost" size="sm" title="编辑阶段" onClick={() => startEditStage(st)}>
+                      <Edit3 className="size-3.5 text-teal-300" />
+                    </Button>
+                    <Button variant="ghost" size="sm" onClick={async () => { await forgeApi.deleteStage(st.id); await onRefresh(); }}>
+                      <Trash2 className="size-3.5 text-zinc-500" />
+                    </Button>
+                  </div>
                 </div>
                 {st.milestoneGoal ? <p className="text-xs text-zinc-400">{st.milestoneGoal}</p> : null}
               </div>
@@ -299,7 +373,16 @@ export function StagesTrendView({
         </Card>
 
         <Card className="lg:col-span-5 space-y-3">
-          <h3 className="text-sm font-semibold text-white">新增长期阶段</h3>
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-white">
+              {editingStage ? `编辑阶段：${editingStage.name}` : "新增长期阶段"}
+            </h3>
+            {editingStage ? (
+              <button type="button" onClick={resetStageForm} className="text-xs text-teal-300 cursor-pointer">
+                取消编辑
+              </button>
+            ) : null}
+          </div>
           <form onSubmit={handleAddStage} className="space-y-2.5">
             <input value={name} onChange={(e) => setName(e.target.value)} placeholder="阶段名称（例：考前押题冲刺）" className="w-full h-9 rounded-xl border border-white/10 bg-black/40 px-3 text-xs text-white" />
             <div className="grid grid-cols-2 gap-2">

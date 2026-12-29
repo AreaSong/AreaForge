@@ -10,15 +10,23 @@ interface TestHubProps {
   insights: InsightsSummary | null;
   onRefresh: () => Promise<void>;
   onNavigate: (path: string) => void;
+  onStartTimedExam: (mins: number, title: string) => void;
   onNotify: (msg: string) => void;
 }
 
-export function TestHub({ route, data, insights, onRefresh, onNavigate, onNotify }: TestHubProps) {
+export function TestHub({ route, data, insights, onRefresh, onNavigate, onStartTimedExam, onNotify }: TestHubProps) {
   if (route === "/test/retests") {
     return <RetestsWorkstation data={data} onRefresh={onRefresh} onNotify={onNotify} />;
   }
   if (route === "/test/simulations") {
-    return <SimulationsWorkstation data={data} onRefresh={onRefresh} onNotify={onNotify} />;
+    return (
+      <SimulationsWorkstation
+        data={data}
+        onRefresh={onRefresh}
+        onStartTimedExam={onStartTimedExam}
+        onNotify={onNotify}
+      />
+    );
   }
 
   const avgExam =

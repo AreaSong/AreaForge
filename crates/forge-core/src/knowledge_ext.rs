@@ -236,7 +236,7 @@ pub(crate) fn load_point_opt(conn: &Connection, id: &str) -> ForgeResult<Option<
     .map_err(ForgeError::from)
 }
 
-fn load_resource_opt(conn: &Connection, id: &str) -> ForgeResult<Option<StudyResource>> {
+pub(crate) fn load_resource_opt(conn: &Connection, id: &str) -> ForgeResult<Option<StudyResource>> {
     conn.query_row(
         "SELECT id, workspace_id, subject_id, syllabus_node_id, kind, title, content_markdown,
                 external_url, attachments_json, progress_percent, updated_hlc, deleted
@@ -248,7 +248,7 @@ fn load_resource_opt(conn: &Connection, id: &str) -> ForgeResult<Option<StudyRes
     .map_err(ForgeError::from)
 }
 
-fn row_to_point(row: &rusqlite::Row<'_>) -> rusqlite::Result<KnowledgePoint> {
+pub(crate) fn row_to_point(row: &rusqlite::Row<'_>) -> rusqlite::Result<KnowledgePoint> {
     Ok(KnowledgePoint {
         id: row.get(0)?,
         workspace_id: row.get(1)?,
@@ -263,7 +263,7 @@ fn row_to_point(row: &rusqlite::Row<'_>) -> rusqlite::Result<KnowledgePoint> {
     })
 }
 
-fn row_to_resource(row: &rusqlite::Row<'_>) -> rusqlite::Result<StudyResource> {
+pub(crate) fn row_to_resource(row: &rusqlite::Row<'_>) -> rusqlite::Result<StudyResource> {
     let raw_att: String = row.get(8)?;
     let attachments: Vec<String> = serde_json::from_str(&raw_att).unwrap_or_default();
     Ok(StudyResource {

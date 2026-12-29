@@ -218,3 +218,109 @@ pub struct InsightsSummary {
     pub subject_insights: Vec<SubjectInsight>,
     pub weak_nodes: Vec<WeakNodeInsight>,
 }
+
+// --- V2.2 Full Parity DTOs ---
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SubjectMergeReport {
+    pub source_id: String,
+    pub target_id: String,
+    pub moved_count: usize,
+    pub can_undo: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ArchivedItemsPayload {
+    pub syllabus_nodes: Vec<crate::models::SyllabusNode>,
+    pub tasks: Vec<crate::models::StudyTask>,
+    pub cards: Vec<crate::models::KnowledgeCard>,
+    pub knowledge_points: Vec<KnowledgePoint>,
+    pub resources: Vec<StudyResource>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TaskRelationMeta {
+    #[serde(default)]
+    pub prerequisite_ids: Vec<String>,
+    #[serde(default)]
+    pub note: String,
+    #[serde(default)]
+    pub defer_count: i64,
+    #[serde(default)]
+    pub last_deferred_reason: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CardReviewLog {
+    pub id: String,
+    pub card_id: String,
+    pub rating: String,
+    pub duration_ms: i64,
+    pub reviewed_at: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TreePreviewNode {
+    pub title: String,
+    pub parent_title: Option<String>,
+    pub depth: usize,
+    pub action: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TreeImportPreview {
+    pub subject_id: String,
+    pub create_count: usize,
+    pub skip_count: usize,
+    pub nodes: Vec<TreePreviewNode>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TreeImportBatch {
+    pub id: String,
+    pub subject_id: String,
+    pub label: String,
+    pub imported_at: String,
+    pub created_ids: Vec<String>,
+    pub skipped_count: usize,
+    pub rolled_back: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LearningTreeExport {
+    pub subject_id: Option<String>,
+    pub markdown: String,
+    pub json_tree: serde_json::Value,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TableCountStat {
+    pub table: String,
+    pub label: String,
+    pub active: i64,
+    pub archived: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SystemDiagnostics {
+    pub version: String,
+    pub journal_mode: String,
+    pub db_size_bytes: i64,
+    pub oplog_count: i64,
+    pub attachment_count: i64,
+    pub attachment_bytes: i64,
+    pub node_id: String,
+    pub last_hlc: String,
+    pub last_synced_hlc: String,
+    pub tables: Vec<TableCountStat>,
+}

@@ -294,7 +294,7 @@ pub(crate) fn save_review_row(conn: &Connection, r: &DailyReview) -> ForgeResult
     Ok(())
 }
 
-fn load_task_by_id(conn: &Connection, task_id: &str) -> ForgeResult<StudyTask> {
+pub(crate) fn load_task_by_id(conn: &Connection, task_id: &str) -> ForgeResult<StudyTask> {
     conn.query_row(
         "SELECT id, workspace_id, subject_id, syllabus_node_id, title, planned_date,
                 priority, estimated_minutes, completed, completed_at, updated_hlc, deleted
@@ -306,7 +306,7 @@ fn load_task_by_id(conn: &Connection, task_id: &str) -> ForgeResult<StudyTask> {
     .ok_or_else(|| ForgeError::NotFound("任务不存在".into()))
 }
 
-fn row_to_task(row: &rusqlite::Row<'_>) -> rusqlite::Result<StudyTask> {
+pub(crate) fn row_to_task(row: &rusqlite::Row<'_>) -> rusqlite::Result<StudyTask> {
     Ok(StudyTask {
         id: row.get(0)?,
         workspace_id: row.get(1)?,

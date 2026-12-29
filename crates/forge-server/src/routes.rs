@@ -74,6 +74,7 @@ pub fn api_router() -> Router<AppState> {
         .route("/ai/coach", post(ai::generate_coach_brief))
         .route("/ai/card-draft", post(ai::generate_card_draft))
         .merge(crate::routes_cockpit::cockpit_router())
+        .merge(crate::routes_parity::parity_router())
 }
 
 async fn health(State(state): State<AppState>) -> Json<serde_json::Value> {

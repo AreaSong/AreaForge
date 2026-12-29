@@ -8,6 +8,8 @@ import type {
   StudyTask,
   Subject,
   SyllabusNode,
+  TaskRelationMeta,
+  TreeImportBatch,
   Workspace,
 } from "./domain";
 
@@ -123,9 +125,11 @@ export interface CanvasLayoutNode {
 
 export interface BootstrapPayload {
   workspace: Workspace;
+  workspaces: Workspace[];
   subjects: Subject[];
   syllabusNodes: SyllabusNode[];
   tasks: StudyTask[];
+  taskMeta: Record<string, TaskRelationMeta>;
   activeFocus: FocusSession | null;
   recentSessions: FocusSession[];
   todayFocusMinutes: number;
@@ -141,6 +145,8 @@ export interface BootstrapPayload {
   periodReviews: PeriodReview[];
   motivations: MotivationEntry[];
   canvasLayouts: CanvasLayoutNode[];
+  treeImportBatches: TreeImportBatch[];
+  canUndoSubjectMerge: boolean;
   todayReview: DailyReview | null;
   nextAction: NextActionSuggestion;
   settings: AppSettings;

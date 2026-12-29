@@ -1,4 +1,5 @@
 export * from "./cockpit";
+export * from "./parity";
 
 export type ReviewRating = "again" | "hard" | "good" | "easy";
 export type DeviceTier = "desktop" | "tablet" | "mobile";
@@ -84,7 +85,7 @@ export interface KnowledgeCard {
   front: string;
   back: string;
   errorTag: string | null;
-  masteryState: "understood" | "fuzzy" | "unknown" | "relearn" | "pre_exam";
+  masteryState: "understood" | "fuzzy" | "unknown" | "relearn" | "pre_exam" | "suspended";
   revision: number;
   lastPracticePassed: boolean | null;
   practiceCount: number;

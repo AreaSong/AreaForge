@@ -1,5 +1,5 @@
-import { CheckCircle2, Moon, ScrollText } from "lucide-react";
-import { useState } from "react";
+import { CheckCircle2, ChevronDown, ChevronUp, Moon, ScrollText, Sparkles, XCircle } from "lucide-react";
+import { useMemo, useState } from "react";
 import { forgeApi } from "../../bridge/transport";
 import { Badge, Button, Card, KpiTile, PageHeader } from "../../components/common/Primitives";
 import type { BootstrapPayload, InsightsSummary } from "../../types/domain";
@@ -21,12 +21,40 @@ export function PeriodReviewsView({
   const [shortcoming, setShortcoming] = useState("");
   const [nextFocus, setNextFocus] = useState("");
   const [sendDraft, setSendDraft] = useState(true);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const list = data.periodReviews.filter((r) => r.periodKind === periodKind);
 
-  async function handleConfirmReport(e: React.FormEvent) {
-    e.preventDefault();
-    if (!shortcoming.trim() || !nextFocus.trim()) return;
+  // 规则引擎自动诊断草稿：识别预算缺口/有效转化率最低科目 + 最薄弱考纲节点
+  const autoDraft = useMemo(() => {
+    const subs = insights?.subjectInsights ?? [];
+    const worstSubj = subs
+      .slice()
+      .sort((a, b) => {
+        const ratioA = a.focusMinutes7d / Math.max(1, a.weeklyBudgetMinutes);
+        const ratioB = b.focusMinutes7d / Math.max(1, b.weeklyBudgetMinutes);
+        return ratioA - ratioB;
+      })[0];
+    const weakNode = insights?.weakNodes[0];
+    const gapMins = worstSubj
+      ? Math.max(0, worstSubj.weeklyBudgetMinutes - worstSubj.focusMinutes7d)
+      : 0;
+    const diagnosedShortcoming = worstSubj
+      ? `「${worstSubj.name}」近 7 天仅投入 ${worstSubj.focusMinutes7d}m（周预算 ${worstSubj.weeklyBudgetMinutes}m，缺口 ${gapMins}m，有效转化率 ${worstSubj.conversionPercent}%）${weakNode ? `；薄弱节点「${weakNode.title}」掌握度仅 ${weakNode.masteryScore}%` : ""}。`
+      : "本周整体数据较少，需先稳定每日最低专注节奏。";
+    const diagnosedFocus = worstSubj
+      ? `下周期优先锁定「${worstSubj.name}」每日 45 分钟保底推进${weakNode ? `，集中突破「${weakNode.title}」并完成 1 次专项复测` : ""}。`
+      : "下周期每日锁定 1 个 25m 最小启动块，建立连续记录。";
+    return { diagnosedShortcoming, diagnosedFocus };
+  }, [insights]);
+
+  async function savePeriodDecision(
+    status: "confirmed" | "rejected",
+    shortText: string,
+    focusText: string,
+    withDraft: boolean,
+  ) {
+    if (!shortText.trim() || !focusText.trim()) return;
     const end = new Date().toISOString().slice(0, 10);
     const start = new Date(Date.now() - (periodKind === "weekly" ? 6 : 29) * 86400_000)
       .toISOString()
@@ -37,19 +65,31 @@ export function PeriodReviewsView({
       periodLabel: periodKind === "weekly" ? `周审判报告 (${start} ~ ${end})` : `月度复盘 (${end.slice(0, 7)})`,
       startDate: start,
       endDate: end,
-      biggestShortcoming: shortcoming.trim(),
-      singleNextFocus: nextFocus.trim(),
+      biggestShortcoming: shortText.trim(),
+      singleNextFocus: focusText.trim(),
       facts: {
         focus7d: insights?.totalFocusMinutes7d ?? 0,
         effective7d: insights?.totalEffectiveMinutes7d ?? 0,
+        avgUnderstanding14d: Number((insights?.avgUnderstanding14d ?? 0).toFixed(2)),
+        retestPassRate: insights?.retestPassRate ?? 0,
+        subjects: (insights?.subjectInsights ?? []).map((s) => ({
+          name: s.name,
+          focus7d: s.focusMinutes7d,
+          budget: s.weeklyBudgetMinutes,
+          conversion: s.conversionPercent,
+        })),
       },
-      status: "confirmed",
-      sendToDraft: sendDraft,
+      status,
+      sendToDraft: status === "confirmed" && withDraft,
     });
     setShortcoming("");
     setNextFocus("");
     await onRefresh();
-    onNotify("周期报告已冻结归档，纠偏策略已送入确认中心");
+    onNotify(
+      status === "rejected"
+        ? "已记录驳回该自动诊断建议，原排期未受影响"
+        : "周期报告已冻结归档，纠偏策略已送入确认中心",
+    );
   }
 
   return (
@@ -57,7 +97,7 @@ export function PeriodReviewsView({
       <PageHeader
         eyebrow="PERIOD AUDIT · 周期复盘与周审判"
         title="本周期唯一最大短板 + 下周期只压这一件事"
-        subtitle="冻结周期真实执行事实，不自动篡改现有排期；纠偏动作经草稿箱确认后落地。"
+        subtitle="基于真实投入事实自动生成规则诊断草稿，支持确认冻结、微调或驳回；历史快照随时回看。"
         actions={
           <div className="flex gap-1 rounded-lg border border-white/10 p-1 text-xs">
             {(["weekly", "monthly"] as const).map((k) => (
@@ -83,11 +123,59 @@ export function PeriodReviewsView({
         <KpiTile label="复测通过率" value={insights?.retestPassRate ?? 0} unit="%" tone="text-emerald-300" />
       </div>
 
+      {/* Auto Rule-Based Diagnostic Draft */}
+      <Card className="border-amber-400/25 bg-amber-950/10 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="flex items-center gap-1.5 text-xs font-semibold text-amber-200">
+            <Sparkles className="size-3.5" /> 规则引擎自动诊断草稿（纯本地事实测算）
+          </span>
+          <div className="flex flex-wrap gap-1.5">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                setShortcoming(autoDraft.diagnosedShortcoming);
+                setNextFocus(autoDraft.diagnosedFocus);
+                onNotify("已将自动诊断载入下方编辑器，可自由修改");
+              }}
+            >
+              带入编辑器微调
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() =>
+                void savePeriodDecision("confirmed", autoDraft.diagnosedShortcoming, autoDraft.diagnosedFocus, sendDraft)
+              }
+            >
+              <CheckCircle2 className="size-3.5" /> 采纳并冻结
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() =>
+                void savePeriodDecision("rejected", autoDraft.diagnosedShortcoming, autoDraft.diagnosedFocus, false)
+              }
+            >
+              <XCircle className="size-3.5 text-zinc-400" /> 驳回建议
+            </Button>
+          </div>
+        </div>
+        <div className="text-xs text-rose-200">短板识别：{autoDraft.diagnosedShortcoming}</div>
+        <div className="text-xs text-teal-200">纠偏提案：{autoDraft.diagnosedFocus}</div>
+      </Card>
+
       <Card className="border-teal-400/25 space-y-3">
         <h3 className="flex items-center gap-1.5 text-sm font-semibold text-white">
-          <ScrollText className="size-4 text-teal-300" /> 撰写并冻结本周期裁决
+          <ScrollText className="size-4 text-teal-300" /> 手动撰写 / 微调并冻结本周期裁决
         </h3>
-        <form onSubmit={handleConfirmReport} className="space-y-3">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void savePeriodDecision("confirmed", shortcoming, nextFocus, sendDraft);
+          }}
+          className="space-y-3"
+        >
           <textarea
             rows={2}
             value={shortcoming}
@@ -115,16 +203,31 @@ export function PeriodReviewsView({
       </Card>
 
       <div className="space-y-2.5">
-        {list.map((r) => (
-          <Card key={r.id} className="space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-sm font-semibold text-white">{r.periodLabel}</span>
-              <Badge tone="emerald">已冻结事实</Badge>
-            </div>
-            <div className="text-xs text-rose-200">最大短板：{r.biggestShortcoming}</div>
-            <div className="text-xs text-teal-200">唯一焦点：{r.singleNextFocus}</div>
-          </Card>
-        ))}
+        {list.map((r) => {
+          const open = expandedId === r.id;
+          return (
+            <Card key={r.id} className="space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-sm font-semibold text-white">{r.periodLabel}</span>
+                <div className="flex items-center gap-2">
+                  <Badge tone={r.status === "rejected" ? "neutral" : "emerald"}>
+                    {r.status === "rejected" ? "已驳回记录" : "已冻结事实"}
+                  </Badge>
+                  <Button variant="ghost" size="sm" onClick={() => setExpandedId(open ? null : r.id)}>
+                    {open ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />} 快照
+                  </Button>
+                </div>
+              </div>
+              <div className="text-xs text-rose-200">最大短板：{r.biggestShortcoming}</div>
+              <div className="text-xs text-teal-200">唯一焦点：{r.singleNextFocus}</div>
+              {open ? (
+                <pre className="rounded-xl border border-white/[0.06] bg-black/35 p-3 font-mono-num text-[11px] text-zinc-300 overflow-x-auto">
+                  {JSON.stringify(r.facts, null, 2)}
+                </pre>
+              ) : null}
+            </Card>
+          );
+        })}
       </div>
     </div>
   );
@@ -176,7 +279,6 @@ export function EveningReviewView({
         subtitle="事实与情绪分离记录，睡前固定明日唯一的最低阻力启动动作。"
       />
 
-      {/* Top Half: Read-Only Facts */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <KpiTile label="今日实际投入" value={data.todayFocusMinutes} unit="分" />
         <KpiTile label="今日有效学习" value={data.todayEffectiveMinutes} unit="分" tone="text-teal-300" />
@@ -184,7 +286,6 @@ export function EveningReviewView({
         <KpiTile label="剩余到期复习" value={data.dueCardIds.length} unit="张" tone="text-amber-300" />
       </div>
 
-      {/* Bottom Half: 3-Step Judgment */}
       <Card className="border-indigo-400/25 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="flex items-center gap-1.5 text-sm font-semibold text-white">

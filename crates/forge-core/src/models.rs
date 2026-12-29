@@ -241,9 +241,13 @@ pub struct NextActionSuggestion {
 #[serde(rename_all = "camelCase")]
 pub struct BootstrapPayload {
     pub workspace: Workspace,
+    #[serde(default)]
+    pub workspaces: Vec<Workspace>,
     pub subjects: Vec<Subject>,
     pub syllabus_nodes: Vec<SyllabusNode>,
     pub tasks: Vec<StudyTask>,
+    #[serde(default)]
+    pub task_meta: std::collections::BTreeMap<String, TaskRelationMeta>,
     pub active_focus: Option<FocusSession>,
     pub recent_sessions: Vec<FocusSession>,
     pub today_focus_minutes: i64,
@@ -259,6 +263,10 @@ pub struct BootstrapPayload {
     pub period_reviews: Vec<PeriodReview>,
     pub motivations: Vec<MotivationEntry>,
     pub canvas_layouts: Vec<CanvasLayoutNode>,
+    #[serde(default)]
+    pub tree_import_batches: Vec<TreeImportBatch>,
+    #[serde(default)]
+    pub can_undo_subject_merge: bool,
     pub today_review: Option<DailyReview>,
     pub next_action: NextActionSuggestion,
     pub settings: AppSettings,

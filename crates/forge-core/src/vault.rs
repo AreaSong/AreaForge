@@ -248,7 +248,7 @@ fn normalize_syllabus_status(status: Option<&str>) -> String {
     }
 }
 
-fn refresh_node_mastery(conn: &Connection, node_id: &str, hlc: &str) -> ForgeResult<()> {
+pub(crate) fn refresh_node_mastery(conn: &Connection, node_id: &str, hlc: &str) -> ForgeResult<()> {
     let avg_stability: Option<f64> = conn
         .query_row(
             "SELECT AVG(stability) FROM cards WHERE syllabus_node_id = ?1 AND deleted = 0",
@@ -289,6 +289,7 @@ pub(crate) fn save_syllabus_row(conn: &Connection, n: &SyllabusNode) -> ForgeRes
            id, subject_id, parent_id, title, status, importance, mastery_score, sort_order, updated_hlc, deleted
          ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
          ON CONFLICT(id) DO UPDATE SET
+           subject_id = excluded.subject_id,
            parent_id = excluded.parent_id,
            title = excluded.title,
            status = excluded.status,
@@ -343,7 +344,10 @@ pub(crate) fn save_card_row(conn: &Connection, c: &KnowledgeCard) -> ForgeResult
     Ok(())
 }
 
-fn load_card_opt(conn: &Connection, card_id: &str) -> ForgeResult<Option<KnowledgeCard>> {
+pub(crate) fn load_card_opt(
+    conn: &Connection,
+    card_id: &str,
+) -> ForgeResult<Option<KnowledgeCard>> {
     conn.query_row(
         "SELECT id, workspace_id, subject_id, syllabus_node_id, kind, front, back, error_tag,
                 mastery_state, revision, last_practice_passed, practice_count,
@@ -356,7 +360,7 @@ fn load_card_opt(conn: &Connection, card_id: &str) -> ForgeResult<Option<Knowled
     .map_err(ForgeError::from)
 }
 
-fn row_to_syllabus(row: &rusqlite::Row<'_>) -> rusqlite::Result<SyllabusNode> {
+pub(crate) fn row_to_syllabus(row: &rusqlite::Row<'_>) -> rusqlite::Result<SyllabusNode> {
     Ok(SyllabusNode {
         id: row.get(0)?,
         subject_id: row.get(1)?,
@@ -371,7 +375,7 @@ fn row_to_syllabus(row: &rusqlite::Row<'_>) -> rusqlite::Result<SyllabusNode> {
     })
 }
 
-fn row_to_card(row: &rusqlite::Row<'_>) -> rusqlite::Result<KnowledgeCard> {
+pub(crate) fn row_to_card(row: &rusqlite::Row<'_>) -> rusqlite::Result<KnowledgeCard> {
     let raw_att: String = row.get(12)?;
     let attachments: Vec<String> = serde_json::from_str(&raw_att).unwrap_or_default();
     let passed: Option<i64> = row.get(10)?;

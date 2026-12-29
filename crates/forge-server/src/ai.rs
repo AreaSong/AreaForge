@@ -299,3 +299,77 @@ async fn call_openai_compatible(
         .as_str()
         .map(String::from)
 }
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AiTestRequest {
+    pub base_url: Option<String>,
+    pub api_key: Option<String>,
+    pub model: Option<String>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AiTestResponse {
+    pub ok: bool,
+    pub mode: String,
+    pub model: String,
+    pub latency_ms: u64,
+    pub message: String,
+}
+
+pub async fn test_ai_provider(
+    State(state): State<AppState>,
+    Json(input): Json<AiTestRequest>,
+) -> Json<AiTestResponse> {
+    let (base, key, model) = resolve_test_creds(&state, &input);
+    if base.is_empty() || key.is_empty() {
+        return Json(AiTestResponse {
+            ok: true,
+            mode: "local_rule_fallback".into(),
+            model: "builtin-rule-engine".into(),
+            latency_ms: 1,
+            message: "未配置外部 API 密钥，当前已启用零外发本地规则引擎回退。".into(),
+        });
+    }
+    let started = std::time::Instant::now();
+    let ping = call_openai_compatible(&base, &key, &model, "请仅返回 JSON：{\"ok\":true}").await;
+    let latency_ms = started.elapsed().as_millis().max(1) as u64;
+    if ping.is_some() {
+        return Json(AiTestResponse {
+            ok: true,
+            mode: "openai_compatible".into(),
+            model: model.clone(),
+            latency_ms,
+            message: format!("远端模型「{model}」连通正常（耗时 {latency_ms} ms）。"),
+        });
+    }
+    Json(AiTestResponse {
+        ok: false,
+        mode: "openai_compatible".into(),
+        model,
+        latency_ms,
+        message: "远端 AI 接口连接失败，请核对 Base URL、API Key 与模型名称；未连通时系统仍自动回退本地规则引擎。".into(),
+    })
+}
+
+fn resolve_test_creds(state: &AppState, input: &AiTestRequest) -> (String, String, String) {
+    let saved = state.store.get_settings().ok();
+    let (sb, sk, sm) = saved
+        .as_ref()
+        .map(|s| resolve_ai_creds(s, &state.ai_env))
+        .unwrap_or((
+            state.ai_env.base_url.as_str(),
+            state.ai_env.api_key.as_str(),
+            state.ai_env.model.as_str(),
+        ));
+    let pick = |opt: &Option<String>, fallback: &str| {
+        opt.as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .unwrap_or(fallback)
+            .to_string()
+    };
+    let model = pick(&input.model, if sm.is_empty() { "gpt-4o-mini" } else { sm });
+    (pick(&input.base_url, sb), pick(&input.api_key, sk), model)
+}

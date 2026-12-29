@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { runBidirectionalSync } from "../bridge/sync-client";
-import { forgeApi } from "../bridge/transport";
+import { ApiHttpError, forgeApi, isTauriRuntime, setWebSyncToken } from "../bridge/transport";
 import { getRouteLabel, normalizeRoutePath } from "../navigation/routes";
 import type { BootstrapPayload, DeviceTier, InsightsSummary } from "../types/domain";
 import { computeElapsedSecs, resolveDeviceTier } from "../utils/format";
@@ -15,6 +15,7 @@ export function useForgeApp() {
   );
   const [previousRoute, setPreviousRoute] = useState<{ path: string; label: string } | null>(null);
   const [loading, setLoading] = useState(true);
+  const [authLocked, setAuthLocked] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [syncing, setSyncing] = useState(false);
@@ -55,15 +56,31 @@ export function useForgeApp() {
       const boot = await forgeApi.bootstrap();
       setData(boot);
       setElapsedSecs(computeElapsedSecs(boot.activeFocus));
+      setAuthLocked(false);
       setError(null);
       const summary = await forgeApi.getInsights(boot.workspace.id);
       setInsights(summary);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "加载数据失败");
+      if (!isTauriRuntime() && err instanceof ApiHttpError && err.status === 401) {
+        setAuthLocked(true);
+        setError(err.message);
+      } else {
+        setError(err instanceof Error ? err.message : "加载数据失败");
+      }
     } finally {
       setLoading(false);
     }
   }, []);
+
+  const lockWebSession = useCallback(() => {
+    if (isTauriRuntime()) return;
+    setWebSyncToken("");
+    setData(null);
+    setInsights(null);
+    setAuthLocked(true);
+    setError(null);
+    notify("已锁定当前浏览器会话");
+  }, [notify]);
 
   useEffect(() => {
     void refresh();
@@ -144,6 +161,8 @@ export function useForgeApp() {
     navigate,
     previousRoute,
     loading,
+    authLocked,
+    lockWebSession,
     error,
     toast,
     notify,

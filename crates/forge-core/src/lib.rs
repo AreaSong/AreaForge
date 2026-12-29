@@ -1,4 +1,6 @@
 pub mod analytics;
+pub mod cockpit_ext;
+pub mod cockpit_merge;
 pub mod error;
 pub mod focus;
 pub mod fsrs;
@@ -14,7 +16,9 @@ pub mod seed_cockpit;
 pub mod store;
 pub mod sync;
 pub mod tasks;
+pub mod tasks_ext;
 pub mod testing;
+pub mod tree_import;
 pub mod vault;
 
 pub use error::{ForgeError, ForgeResult};

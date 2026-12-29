@@ -285,7 +285,7 @@ fn elapsed_since(iso: Option<&str>) -> i64 {
     (Utc::now() - dt.with_timezone(&Utc)).num_seconds().max(0)
 }
 
-fn row_to_focus(row: &rusqlite::Row<'_>) -> rusqlite::Result<FocusSession> {
+pub(crate) fn row_to_focus(row: &rusqlite::Row<'_>) -> rusqlite::Result<FocusSession> {
     Ok(FocusSession {
         id: row.get(0)?,
         workspace_id: row.get(1)?,

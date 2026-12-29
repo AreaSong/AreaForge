@@ -1,9 +1,9 @@
-import { Cloud, Cpu, Download, Lock, Plus, RefreshCw, Save, ShieldCheck, Trash2, Upload } from "lucide-react";
+import { Cloud, Cpu, Download, Lock, Plus, RefreshCw, Save, ShieldCheck, Trash2, Upload, Wifi } from "lucide-react";
 import { useState } from "react";
 import { forgeApi, getWebSyncToken, isTauriRuntime, setWebSyncToken } from "../../bridge/transport";
 import { Badge, Button, Card, InputField, PageHeader } from "../../components/common/Primitives";
 import type { LocalUiPrefs } from "../../state/use-ui-prefs";
-import type { BootstrapPayload, SyncBatch } from "../../types/domain";
+import type { AiTestResponse, BootstrapPayload, SyncBatch } from "../../types/domain";
 
 const VAULT_KINDS = [
   { id: "vault_why", label: "为什么开始" },
@@ -128,6 +128,8 @@ export function AiPrivacySection({
   const [baseUrl, setBaseUrl] = useState(data.settings.aiBaseUrl);
   const [apiKey, setApiKey] = useState(data.settings.aiApiKey);
   const [model, setModel] = useState(data.settings.aiModel);
+  const [testing, setTesting] = useState(false);
+  const [testResult, setTestResult] = useState<AiTestResponse | null>(null);
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
@@ -138,6 +140,37 @@ export function AiPrivacySection({
     });
     await onRefresh();
     onNotify("AI Provider 配置已保存");
+  }
+
+  async function handleTestConnection() {
+    setTesting(true);
+    try {
+      const res = await forgeApi.testAiProvider(
+        { baseUrl: baseUrl.trim(), apiKey: apiKey.trim(), model: model.trim() },
+        data.settings.syncServerUrl,
+        data.settings.syncToken,
+      );
+      setTestResult(res);
+      onNotify(res.ok ? `AI 连通性探测正常 (${res.latencyMs}ms)` : "AI 连通性探测失败，请检查配置");
+    } catch (e) {
+      setTestResult({
+        ok: false,
+        mode: "error",
+        model: model || "unknown",
+        latencyMs: 0,
+        message: e instanceof Error ? e.message : "连通性探测请求异常",
+      });
+    } finally {
+      setTesting(false);
+    }
+  }
+
+  async function handleClearKey() {
+    setApiKey("");
+    await forgeApi.updateSettings({ aiApiKey: "" });
+    setTestResult(null);
+    await onRefresh();
+    onNotify("已清除本地保存的 AI API Key，现自动使用本地规则引擎");
   }
 
   return (
@@ -186,9 +219,31 @@ export function AiPrivacySection({
             <InputField label="API Key" type="password" value={apiKey} onChange={setApiKey} placeholder="sk-..." />
             <InputField label="模型名称" value={model} onChange={setModel} placeholder="gpt-4o-mini" />
           </div>
-          <Button type="submit" variant="primary" size="sm">
-            <Save className="size-3.5" /> 保存 AI 配置
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="submit" variant="primary" size="sm">
+              <Save className="size-3.5" /> 保存 AI 配置
+            </Button>
+            <Button type="button" variant="secondary" size="sm" disabled={testing} onClick={() => void handleTestConnection()}>
+              <Wifi className="size-3.5 text-teal-300" /> {testing ? "探测中..." : "测试连通性"}
+            </Button>
+            {apiKey.trim() || data.settings.aiApiKey.trim() ? (
+              <Button type="button" variant="ghost" size="sm" onClick={() => void handleClearKey()}>
+                <Trash2 className="size-3.5 text-rose-300" /> 清除已存密钥
+              </Button>
+            ) : null}
+          </div>
+          {testResult ? (
+            <div
+              className={`rounded-xl border px-3 py-2 text-xs ${
+                testResult.ok
+                  ? "border-emerald-400/35 bg-emerald-500/10 text-emerald-100"
+                  : "border-rose-400/35 bg-rose-500/10 text-rose-200"
+              }`}
+            >
+              <span className="font-mono-num mr-2">[{testResult.mode} · {testResult.latencyMs}ms]</span>
+              {testResult.message}
+            </div>
+          ) : null}
         </form>
       </Card>
     </div>

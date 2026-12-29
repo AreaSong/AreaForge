@@ -150,7 +150,7 @@ export const cockpitApi = {
 
   resolvePlanDraft(
     draftId: string,
-    action: "confirm" | "dismiss",
+    action: "confirm" | "dismiss" | "reopen",
     targetDate?: string,
   ): Promise<PlanDraft> {
     const input = { draftId, action, targetDate };
