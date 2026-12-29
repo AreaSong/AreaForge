@@ -98,34 +98,34 @@ export function AppShell(props: AppShellProps) {
             onPauseResume={props.onPauseResume}
           />
 
-          {/* Breadcrumb & Contextual Quick Strip */}
-          <div className="flex items-center justify-between gap-2 border-b border-white/[0.06] bg-[var(--af-surface-panel)]/45 px-3 sm:px-5 py-1.5 text-xs">
-            <div className="flex items-center gap-1 min-w-0 text-zinc-400">
-              {trail.map((step, i) => (
-                <span key={step.path} className="flex items-center gap-1 min-w-0">
-                  {i > 0 ? <ChevronRight className="size-3 text-zinc-600 shrink-0" /> : null}
+          {/* Breadcrumb & Contextual Quick Strip (hidden on /focus & /today per full-stage layout) */}
+          {route !== "/focus" && route !== "/today" ? (
+            <div className="flex items-center justify-between gap-2 border-b border-white/[0.06] bg-[var(--af-surface-panel)]/45 px-3 sm:px-5 py-1.5 text-xs">
+              <div className="flex items-center gap-1 min-w-0 text-zinc-400">
+                {trail.map((step, i) => (
+                  <span key={step.path} className="flex items-center gap-1 min-w-0">
+                    {i > 0 ? <ChevronRight className="size-3 text-zinc-600 shrink-0" /> : null}
+                    <button
+                      type="button"
+                      onClick={() => onNavigate(step.path)}
+                      className={`truncate cursor-pointer ${i === trail.length - 1 ? "text-zinc-100 font-medium" : "hover:text-zinc-200"}`}
+                    >
+                      {step.label}
+                    </button>
+                  </span>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                {activeWb.id === "knowledge" && route !== "/knowledge/canvas" ? (
                   <button
                     type="button"
-                    onClick={() => onNavigate(step.path)}
-                    className={`truncate cursor-pointer ${i === trail.length - 1 ? "text-zinc-100 font-medium" : "hover:text-zinc-200"}`}
+                    onClick={() => onNavigate("/knowledge/canvas")}
+                    className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/[0.03] px-2 py-0.5 text-[11px] text-teal-200 hover:bg-teal-400/15 cursor-pointer"
                   >
-                    {step.label}
+                    <GitBranch className="size-3" /> 关联图谱
                   </button>
-                </span>
-              ))}
-            </div>
-
-            <div className="flex items-center gap-2 shrink-0">
-              {activeWb.id === "knowledge" && route !== "/knowledge/canvas" ? (
-                <button
-                  type="button"
-                  onClick={() => onNavigate("/knowledge/canvas")}
-                  className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/[0.03] px-2 py-0.5 text-[11px] text-teal-200 hover:bg-teal-400/15 cursor-pointer"
-                >
-                  <GitBranch className="size-3" /> 关联图谱
-                </button>
-              ) : null}
-              {route !== "/today" ? (
+                ) : null}
                 <button
                   type="button"
                   onClick={() => onNavigate("/today")}
@@ -133,16 +133,16 @@ export function AppShell(props: AppShellProps) {
                 >
                   今日行动
                 </button>
-              ) : null}
+              </div>
             </div>
-          </div>
+          ) : null}
 
           <SecondaryStripCompact workbench={activeWb} route={route} onNavigate={onNavigate} />
 
           <main
-            className={`mx-auto w-full max-w-[1320px] flex-1 md:overflow-y-auto p-3 sm:p-5 ${
-              tier === "mobile" ? "pb-24" : "pb-6"
-            }`}
+            className={`mx-auto w-full flex-1 md:overflow-y-auto p-3 sm:p-5 ${
+              route === "/focus" ? "max-w-[1440px] flex flex-col" : "max-w-[1320px]"
+            } ${tier === "mobile" ? "pb-24" : "pb-5"}`}
           >
             {props.children}
           </main>

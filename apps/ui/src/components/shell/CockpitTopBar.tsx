@@ -76,15 +76,16 @@ export function CockpitTopBar({
         onPauseResume={onPauseResume}
       />
 
-      {/* Right: 4 Global Cockpit Tool Buttons + Desktop Mini-Timer */}
+      {/* Right: 4 Global Cockpit Tool Buttons (labeled on desktop, compact icons below lg) + Mini-Timer */}
       <div className="flex items-center gap-1.5 shrink-0">
         <button
           type="button"
           onClick={() => onOpenOverlay("confirmations")}
           title="确认中心（待裁决报告与草稿）"
-          className="relative flex h-8 items-center gap-1 rounded-lg border border-white/10 bg-white/[0.03] px-2 text-xs text-zinc-300 hover:border-amber-400/35 hover:text-white cursor-pointer"
+          className="relative flex h-8 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2 lg:px-2.5 text-xs text-zinc-200 hover:border-amber-400/35 hover:bg-white/[0.07] hover:text-white cursor-pointer"
         >
-          <CheckSquare className="size-3.5 text-amber-300" />
+          <CheckSquare className="size-3.5 text-amber-300 shrink-0" />
+          <span className="hidden lg:inline">确认</span>
           {pendingConfirmations > 0 ? (
             <span className="rounded-full bg-amber-400/25 px-1.5 font-mono-num text-[10px] font-bold text-amber-200">
               {pendingConfirmations}
@@ -96,25 +97,27 @@ export function CockpitTopBar({
           type="button"
           onClick={() => onOpenOverlay("ai")}
           title="AI 助手（白名单上下文预览草稿）"
-          className="flex size-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-zinc-300 hover:border-teal-400/40 hover:text-teal-200 cursor-pointer"
+          className="flex h-8 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2 xl:px-2.5 text-xs text-zinc-200 hover:border-teal-400/40 hover:bg-white/[0.07] hover:text-teal-200 cursor-pointer"
         >
-          <Sparkles className="size-3.5 text-teal-300" />
+          <Sparkles className="size-3.5 text-teal-300 shrink-0" />
+          <span className="hidden xl:inline">AI 助手</span>
         </button>
 
         <button
           type="button"
           onClick={() => onOpenOverlay("rescue")}
           title="我学不下去了（心态应急与 5 分钟重启）"
-          className="flex size-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-zinc-300 hover:border-rose-400/40 hover:text-rose-200 cursor-pointer"
+          className="flex h-8 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2 lg:px-2.5 text-xs text-zinc-200 hover:border-rose-400/40 hover:bg-white/[0.07] hover:text-rose-200 cursor-pointer"
         >
-          <AlertTriangle className="size-3.5 text-amber-300" />
+          <AlertTriangle className="size-3.5 text-amber-300 shrink-0" />
+          <span className="hidden lg:inline">我学不下去了</span>
         </button>
 
         <button
           type="button"
           onClick={() => onOpenOverlay("quickCreate")}
           title="快捷创建（任务 / 考纲 / 卡片 / 错题 / 资料）"
-          className="flex size-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-zinc-200 hover:border-teal-400/40 hover:text-white cursor-pointer"
+          className="flex size-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-zinc-200 hover:border-teal-400/40 hover:bg-white/[0.07] hover:text-white cursor-pointer"
         >
           <Plus className="size-4" />
         </button>

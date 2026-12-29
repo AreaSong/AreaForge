@@ -6,10 +6,20 @@ import type { BootstrapPayload, Subject } from "../../types/domain";
 
 const SWATCHES = ["#2dd4bf", "#34d399", "#fbbf24", "#38bdf8", "#f87171", "#a78bfa", "#f472b6"];
 
+const STANDARD_408_SUBJECTS = [
+  { name: "高等数学", color: "#2dd4bf", groupName: "公共课", weeklyBudgetMinutes: 420 },
+  { name: "数据结构", color: "#34d399", groupName: "408 统考", weeklyBudgetMinutes: 300 },
+  { name: "英语", color: "#22d3ee", groupName: "公共课", weeklyBudgetMinutes: 240 },
+  { name: "计算机组成原理", color: "#fbbf24", groupName: "408 统考", weeklyBudgetMinutes: 270 },
+  { name: "政治", color: "#f87171", groupName: "公共课", weeklyBudgetMinutes: 150 },
+  { name: "操作系统", color: "#60a5fa", groupName: "408 统考", weeklyBudgetMinutes: 240 },
+  { name: "计算机网络", color: "#fb7185", groupName: "408 统考", weeklyBudgetMinutes: 180 },
+] as const;
+
 const WORKSPACE_TEMPLATES = [
-  { label: "考研 408 统考", name: "2027 考研 408 备考空间", goal: 300 },
-  { label: "公考行测申论", name: "国考/省考上岸空间", goal: 240 },
-  { label: "CPA / 法考", name: "职业资格冲刺空间", goal: 180 },
+  { label: "考研 408 统考 (7科)", name: "2027 考研 408 备考空间", goal: 300, seed408: true },
+  { label: "公考行测申论", name: "国考/省考上岸空间", goal: 240, seed408: false },
+  { label: "CPA / 法考", name: "职业资格冲刺空间", goal: 180, seed408: false },
 ];
 
 export function ExamsWorkspacesSection({
@@ -71,7 +81,7 @@ export function ExamsWorkspacesSection({
     onNotify("当前工作区配置已保存");
   }
 
-  async function createWorkspace(nameOverride?: string, goalOverride?: number) {
+  async function createWorkspace(nameOverride?: string, goalOverride?: number, seed408 = false) {
     const name = (nameOverride ?? newWsName).trim();
     if (!name) return;
     const created = await forgeApi.upsertWorkspace({
@@ -79,10 +89,24 @@ export function ExamsWorkspacesSection({
       targetExamDate: null,
       dailyGoalMinutes: goalOverride ?? (Number(newWsGoal) || 240),
     });
+    if (seed408) {
+      for (let i = 0; i < STANDARD_408_SUBJECTS.length; i++) {
+        const s = STANDARD_408_SUBJECTS[i];
+        await forgeApi.upsertSubject({
+          workspaceId: created.id,
+          name: s.name,
+          color: s.color,
+          groupName: s.groupName,
+          weeklyBudgetMinutes: s.weeklyBudgetMinutes,
+          targetWeight: 15,
+          sortOrder: i,
+        });
+      }
+    }
     await forgeApi.switchWorkspace(created.id);
     setNewWsName("");
     await onRefresh();
-    onNotify(`已新建并切换至工作区「${created.name}」`);
+    onNotify(seed408 ? `已新建 7 科 408 空间「${created.name}」并切换` : `已新建并切换至工作区「${created.name}」`);
   }
 
   async function saveSubjectForm(e: React.FormEvent) {
@@ -148,7 +172,7 @@ export function ExamsWorkspacesSection({
               <button
                 key={tpl.label}
                 type="button"
-                onClick={() => void createWorkspace(tpl.name, tpl.goal)}
+                onClick={() => void createWorkspace(tpl.name, tpl.goal, tpl.seed408)}
                 className="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[11px] text-zinc-300 hover:border-teal-400/40 hover:text-teal-200 cursor-pointer"
               >
                 + 模板：{tpl.label}

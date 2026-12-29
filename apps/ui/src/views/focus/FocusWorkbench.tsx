@@ -1,18 +1,11 @@
-import { Clock, Flame, Minus, Pause, Play, Plus, Square, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { BookOpen, Clock, ListTodo, Play } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { forgeApi } from "../../bridge/transport";
-import { Badge, Button, Card, PageHeader } from "../../components/common/Primitives";
+import { Button, Card } from "../../components/common/Primitives";
 import type { BootstrapPayload, InsightsSummary } from "../../types/domain";
-import { formatMinutesBrief, formatStopwatch } from "../../utils/format";
 import { FocusCloseoutPanel } from "./FocusCloseoutPanel";
-
-const PRESETS = [
-  { mode: "flow", label: "自由心流", mins: 45 },
-  { mode: "pomo25", label: "25m 番茄", mins: 25 },
-  { mode: "spec45", label: "45m 专项", mins: 45 },
-  { mode: "deep60", label: "60m 强化", mins: 60 },
-  { mode: "deep90", label: "90m 深度", mins: 90 },
-] as const;
+import { FOCUS_DURATION_PRESETS, FocusHeroDial } from "./FocusHeroDial";
+import { FocusRunningStage } from "./FocusRunningStage";
 
 interface FocusWorkbenchProps {
   data: BootstrapPayload;
@@ -30,36 +23,85 @@ export function FocusWorkbench({
   onNotify,
 }: FocusWorkbenchProps) {
   const active = data.activeFocus;
-  const [subjectId, setSubjectId] = useState(active?.subjectId ?? data.subjects[0]?.id ?? "");
-  const [mode, setMode] = useState<string>(active?.mode ?? "spec45");
-  const [goalMinutes, setGoalMinutes] = useState(active?.goalMinutes ?? 45);
+  const [subjectId, setSubjectId] = useState(active?.subjectId ?? "");
+  const [taskId, setTaskId] = useState("");
+  const [durationMinutes, setDurationMinutes] = useState(0); // 0 = 自由心流（与线上默认一致）
   const [closing, setClosing] = useState(false);
+  const [closeoutSummary, setCloseoutSummary] = useState("");
   const [manualOpen, setManualOpen] = useState(false);
   const [manualMins, setManualMins] = useState(40);
   const [manualNote, setManualNote] = useState("");
+  const [busy, setBusy] = useState(false);
 
-  const currentSubject = data.subjects.find((s) => s.id === (active?.subjectId ?? subjectId));
-  const subjInsight = insights?.subjectInsights.find((s) => s.subjectId === currentSubject?.id);
-  const openTasksForSubj = data.tasks.filter((t) => !t.completed && t.subjectId === currentSubject?.id).length;
+  const selectedSubject = useMemo(
+    () => data.subjects.find((s) => s.id === (active?.subjectId ?? subjectId)) ?? null,
+    [data.subjects, active?.subjectId, subjectId],
+  );
 
-  async function handleStart() {
-    if (!subjectId || active) return;
-    await forgeApi.startFocus({
-      workspaceId: data.workspace.id,
-      subjectId,
-      mode,
-      goalMinutes,
-    });
-    await onRefresh();
-    onNotify(`已开启「${currentSubject?.name ?? "科目"}」专注计时`);
-  }
+  const relatedTasks = useMemo(
+    () =>
+      selectedSubject
+        ? data.tasks.filter((t) => !t.completed && t.subjectId === selectedSubject.id)
+        : [],
+    [data.tasks, selectedSubject],
+  );
+
+  const todayPrefix = new Date().toISOString().slice(0, 10);
+  const todaySessionsCount = data.recentSessions.filter((s) =>
+    s.startedAt.startsWith(todayPrefix),
+  ).length;
+
+  const handleStart = useCallback(async () => {
+    if (!subjectId || active || busy) return;
+    setBusy(true);
+    try {
+      const matched = FOCUS_DURATION_PRESETS.find((p) => p.value === durationMinutes);
+      const mode = durationMinutes === 0 ? "flow" : matched?.mode ?? "spec45";
+      await forgeApi.startFocus({
+        workspaceId: data.workspace.id,
+        subjectId,
+        taskId: taskId || null,
+        mode,
+        goalMinutes: durationMinutes === 0 ? 60 : durationMinutes,
+      });
+      await onRefresh();
+      onNotify(`已开启「${selectedSubject?.name ?? "科目"}」专注计时`);
+    } finally {
+      setBusy(false);
+    }
+  }, [active, busy, data.workspace.id, durationMinutes, onNotify, onRefresh, selectedSubject?.name, subjectId, taskId]);
+
+  useEffect(() => {
+    if (active) return;
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      const num = Number(e.key);
+      if (num >= 1 && num <= 9 && data.subjects[num - 1]) {
+        setSubjectId(data.subjects[num - 1].id);
+        setTaskId("");
+      } else if (e.key === "ArrowRight" || e.key === "+" || e.key === "=" || e.key === "]") {
+        e.preventDefault();
+        setDurationMinutes((m) => (m === 0 ? 25 : Math.min(180, m + 5)));
+      } else if (e.key === "ArrowLeft" || e.key === "-" || e.key === "[") {
+        e.preventDefault();
+        setDurationMinutes((m) => (m <= 5 ? 0 : m - 5));
+      } else if (e.key === "Enter" && !manualOpen && subjectId) {
+        e.preventDefault();
+        void handleStart();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [active, data.subjects, handleStart, manualOpen, subjectId]);
 
   async function handleManualLog(e: React.FormEvent) {
     e.preventDefault();
-    if (!subjectId) return;
+    const targetSubj = subjectId || data.subjects[0]?.id;
+    if (!targetSubj) return;
     await forgeApi.logManualFocus({
       workspaceId: data.workspace.id,
-      subjectId,
+      subjectId: targetSubj,
       minutes: manualMins,
       effectiveMinutes: manualMins,
       understanding: 4,
@@ -71,261 +113,236 @@ export function FocusWorkbench({
     onNotify(`已补录 ${manualMins} 分钟专注事实`);
   }
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (active || e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      const num = Number(e.key);
-      if (num >= 1 && num <= 9 && data.subjects[num - 1]) {
-        setSubjectId(data.subjects[num - 1].id);
-      } else if (e.key === "+" || e.key === "=") {
-        setGoalMinutes((m) => Math.min(180, m + 5));
-      } else if (e.key === "-") {
-        setGoalMinutes((m) => Math.max(5, m - 5));
-      } else if (e.key === "Enter" && !manualOpen) {
-        void handleStart();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  });
-
-  const goalSecs = (active?.goalMinutes ?? goalMinutes) * 60;
-  const pct = Math.min(100, Math.round((elapsedSecs / Math.max(1, goalSecs)) * 100));
-
-  return (
-    <div className="space-y-4">
-      <PageHeader
-        eyebrow="FOCUS WORKBENCH · 开始学习"
-        title="零阻力沉浸开钟台"
-        subtitle="科目是开始学习的唯一必选项；多标签页与多端单实例互斥，离开页面计时后台继续。"
-        actions={
-          <Button variant="secondary" size="sm" onClick={() => setManualOpen((v) => !v)}>
-            <Clock className="size-3.5 text-teal-300" /> 忘开表手动补录
-          </Button>
-        }
+  // Active Focus Session Stage (60s Sweeping Dial -> Closeout Panel)
+  if (active) {
+    const activeTask = active.taskId ? data.tasks.find((t) => t.id === active.taskId) : null;
+    if (closing) {
+      return (
+        <div className="mx-auto w-full max-w-3xl py-4">
+          <FocusCloseoutPanel
+            active={active}
+            elapsedSecs={elapsedSecs}
+            initialSummary={closeoutSummary}
+            onDone={async () => {
+              setClosing(false);
+              setCloseoutSummary("");
+              await onRefresh();
+            }}
+            onCancel={() => setClosing(false)}
+            onNotify={onNotify}
+          />
+        </div>
+      );
+    }
+    return (
+      <FocusRunningStage
+        active={active}
+        subjectName={selectedSubject?.name ?? "当前科目"}
+        accentColor={selectedSubject?.color ?? "#2dd4bf"}
+        taskTitle={activeTask?.title ?? null}
+        elapsedSecs={elapsedSecs}
+        onPause={async () => {
+          await forgeApi.pauseFocus(active.id);
+          await onRefresh();
+        }}
+        onResume={async () => {
+          await forgeApi.resumeFocus(active.id);
+          await onRefresh();
+        }}
+        onCancel={async () => {
+          await forgeApi.cancelFocus(active.id);
+          setClosing(false);
+          await onRefresh();
+          onNotify("已放弃本轮计时");
+        }}
+        onEnterCloseout={(scratchNotes) => {
+          setCloseoutSummary(scratchNotes.join("；"));
+          setClosing(true);
+        }}
       />
+    );
+  }
 
-      {manualOpen ? (
-        <Card className="border-teal-400/25">
-          <form onSubmit={handleManualLog} className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-teal-200">补录专注：</span>
-            <select
-              value={subjectId}
-              onChange={(e) => setSubjectId(e.target.value)}
-              className="h-8 rounded-lg border border-white/10 bg-black/40 px-2 text-xs text-zinc-200"
-            >
-              {data.subjects.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
-            <input
-              type="number"
-              min={5}
-              max={240}
-              value={manualMins}
-              onChange={(e) => setManualMins(Number(e.target.value) || 30)}
-              className="h-8 w-20 rounded-lg border border-white/10 bg-black/40 px-2 text-xs text-zinc-100"
-            />
-            <span className="text-xs text-zinc-400">分钟</span>
-            <input
-              value={manualNote}
-              onChange={(e) => setManualNote(e.target.value)}
-              placeholder="简短学习产出..."
-              className="h-8 min-w-[180px] flex-1 rounded-lg border border-white/10 bg-black/40 px-3 text-xs text-zinc-100"
-            />
-            <Button type="submit" variant="primary" size="sm">
-              入库
-            </Button>
-          </form>
-        </Card>
-      ) : null}
+  // Full-Viewport 2-Column Focus Launcher (1:1 to V1.3.0 /focus)
+  return (
+    <div className="grid flex-1 grid-cols-1 gap-4 lg:grid-cols-12 items-stretch">
+      <div className="lg:col-span-7 flex flex-col">
+        <FocusHeroDial
+          selectedSubject={selectedSubject}
+          subjectsCount={data.subjects.length}
+          todayFocusMinutes={data.todayFocusMinutes}
+          todaySessionsCount={todaySessionsCount}
+          streakDays={insights?.streakDays ?? 0}
+          durationMinutes={durationMinutes}
+          onDurationChange={setDurationMinutes}
+          insights={insights}
+          tasks={data.tasks}
+          recentSessions={data.recentSessions}
+        />
+      </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        {/* Left: Circular Dial & Subject Battle Stats */}
-        <Card className="lg:col-span-7 flex flex-col justify-between gap-5 p-6 bg-gradient-to-b from-[#0f1a1f] to-[#0b1115] border-teal-400/20">
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <Badge tone="teal">连续备考 {insights?.streakDays ?? 1} 天</Badge>
-            <Badge tone="neutral">今日已专注 {data.todayFocusMinutes}m</Badge>
-            <Badge tone="emerald">今日有效 {data.todayEffectiveMinutes}m · {data.recentSessions.length} 次沉淀</Badge>
+      {/* Right Panel: FOCUS SETUP ("今天先学什么？") */}
+      <aside className="lg:col-span-5 flex flex-col justify-between rounded-2xl border border-white/10 bg-[var(--af-surface-panel)]/70 p-4 sm:p-6 min-h-[32rem]">
+        <div className="space-y-4 flex-1 overflow-y-auto pr-0.5">
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-teal-300">
+                <BookOpen className="size-4" />
+                <span className="text-[11px] font-semibold uppercase tracking-wider">FOCUS SETUP</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setManualOpen((v) => !v)}
+                className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.03] px-2 py-1 text-[11px] text-zinc-400 hover:text-teal-200 cursor-pointer"
+              >
+                <Clock className="size-3" /> 忘开表补录
+              </button>
+            </div>
+            <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">今天先学什么？</h1>
+            <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+              科目是开始学习的唯一必选项。具体学了什么，结束后再按实际情况沉淀。
+            </p>
           </div>
 
-          <div className="flex flex-col items-center justify-center gap-4 py-2">
-            <div className="relative flex size-56 items-center justify-center rounded-full border border-white/10 bg-[#080d10] shadow-[0_0_40px_rgba(45,212,191,0.12)]">
-              <svg className="absolute inset-0 size-full -rotate-90" viewBox="0 0 220 220">
-                <circle cx="110" cy="110" r="100" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="6" />
-                <circle
-                  cx="110"
-                  cy="110"
-                  r="100"
-                  fill="none"
-                  stroke={currentSubject?.color ?? "#2dd4bf"}
-                  strokeWidth="6"
-                  strokeLinecap="round"
-                  strokeDasharray={628}
-                  strokeDashoffset={628 - (628 * pct) / 100}
-                />
-              </svg>
-              <div className="relative text-center space-y-1">
-                <div className="text-[11px] font-medium text-teal-300">
-                  {active ? (active.status === "running" ? "心流进行中" : "已暂停") : PRESETS.find((p) => p.mode === mode)?.label}
+          {manualOpen ? (
+            <Card className="border-teal-400/25 p-3 space-y-2">
+              <form onSubmit={handleManualLog} className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <input
+                    type="number"
+                    min={5}
+                    max={240}
+                    value={manualMins}
+                    onChange={(e) => setManualMins(Number(e.target.value) || 30)}
+                    className="h-8 w-20 rounded-lg border border-white/10 bg-black/40 px-2 font-mono-num text-xs text-white"
+                  />
+                  <span className="text-xs text-zinc-400">分钟</span>
+                  <input
+                    value={manualNote}
+                    onChange={(e) => setManualNote(e.target.value)}
+                    placeholder="简短产出..."
+                    className="h-8 flex-1 rounded-lg border border-white/10 bg-black/40 px-2.5 text-xs text-white"
+                  />
+                  <Button type="submit" variant="primary" size="sm">
+                    入库
+                  </Button>
                 </div>
-                <div className="font-mono-num text-4xl font-bold tracking-tight text-white">
-                  {active ? formatStopwatch(elapsedSecs) : `${String(goalMinutes).padStart(2, "0")}:00`}
-                </div>
-                <div className="text-xs text-zinc-400">{currentSubject?.name ?? "请选择科目"}</div>
-              </div>
+              </form>
+            </Card>
+          ) : null}
+
+          <div className="space-y-2">
+            <div className="text-xs text-zinc-300 font-medium">
+              选择科目{" "}
+              <span className="text-[11px] text-zinc-500">
+                (按数字键 1-{Math.max(1, Math.min(data.subjects.length, 9))} 快捷选择)
+              </span>
             </div>
 
-            {!active ? (
-              <div className="flex flex-wrap items-center justify-center gap-1.5">
-                <Button variant="ghost" size="sm" onClick={() => setGoalMinutes((m) => Math.max(5, m - 5))}>
-                  <Minus className="size-3.5" />
-                </Button>
-                {PRESETS.map((p) => (
-                  <button
-                    key={p.mode}
-                    type="button"
-                    onClick={() => {
-                      setMode(p.mode);
-                      setGoalMinutes(p.mins);
-                    }}
-                    className={`rounded-full px-3 py-1 text-xs cursor-pointer transition-colors ${
-                      mode === p.mode
-                        ? "bg-teal-400/20 text-teal-200 border border-teal-400/35 font-medium"
-                        : "border border-white/10 bg-white/[0.03] text-zinc-400 hover:text-zinc-200"
-                    }`}
-                  >
-                    {p.label}
-                  </button>
-                ))}
-                <Button variant="ghost" size="sm" onClick={() => setGoalMinutes((m) => Math.min(180, m + 5))}>
-                  <Plus className="size-3.5" />
-                </Button>
-              </div>
-            ) : (
-              <div className="flex flex-wrap items-center justify-center gap-2.5">
-                <Button
-                  variant="primary"
-                  onClick={async () => {
-                    if (active.status === "running") await forgeApi.pauseFocus(active.id);
-                    else await forgeApi.resumeFocus(active.id);
-                    await onRefresh();
-                  }}
-                >
-                  {active.status === "running" ? <><Pause className="size-4" /> 暂停</> : <><Play className="size-4" /> 继续</>}
-                </Button>
-                <Button variant="secondary" onClick={() => setClosing(true)}>
-                  <Square className="size-3.5 text-teal-300" /> 完成并收口
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={async () => {
-                    await forgeApi.cancelFocus(active.id);
-                    setClosing(false);
-                    await onRefresh();
-                    onNotify("已取消本轮计时");
-                  }}
-                >
-                  <X className="size-3.5" /> 放弃
-                </Button>
-              </div>
-            )}
-          </div>
-
-          {/* Current Subject Battle Stats */}
-          <div className="grid grid-cols-3 gap-2 border-t border-white/[0.07] pt-3 text-center">
-            <div className="forge-tile rounded-xl p-2">
-              <div className="font-mono-num text-sm font-bold text-white">
-                {formatMinutesBrief(subjInsight?.focusMinutes7d ?? 0)}
-              </div>
-              <div className="text-[10px] text-zinc-500">本周本科目投入</div>
-            </div>
-            <div className="forge-tile rounded-xl p-2">
-              <div className="font-mono-num text-sm font-bold text-teal-300">
-                {subjInsight?.conversionPercent ?? 0}%
-              </div>
-              <div className="text-[10px] text-zinc-500">有效专注转化率</div>
-            </div>
-            <div className="forge-tile rounded-xl p-2">
-              <div className="font-mono-num text-sm font-bold text-amber-300">{openTasksForSubj} 项</div>
-              <div className="text-[10px] text-zinc-500">本科目待办任务</div>
-            </div>
-          </div>
-        </Card>
-
-        {/* Right: FOCUS SETUP — 7-Subject Numbered Grid */}
-        <Card className="lg:col-span-5 flex flex-col justify-between gap-4">
-          <div className="space-y-3">
-            <div>
-              <div className="af-eyebrow">FOCUS SETUP</div>
-              <h3 className="text-sm font-semibold text-white">按数字键 1~7 极速选科启程</h3>
-              <p className="text-[11px] text-zinc-500">快捷键：1~7 选科目 · +/- 调时 · Enter 启程</p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
-              {data.subjects.map((s, idx) => {
-                const selected = (active?.subjectId ?? subjectId) === s.id;
-                const info = insights?.subjectInsights.find((x) => x.subjectId === s.id);
+            {/* 2-Column Subject Tile Grid (odd last item spans full width) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {data.subjects.map((subj, idx) => {
+                const selected = subj.id === subjectId;
+                const pendingCnt = data.tasks.filter((t) => !t.completed && t.subjectId === subj.id).length;
+                const isLastOdd = idx === data.subjects.length - 1 && data.subjects.length % 2 !== 0;
                 return (
                   <button
-                    key={s.id}
+                    key={subj.id}
                     type="button"
-                    disabled={Boolean(active)}
-                    onClick={() => setSubjectId(s.id)}
-                    className={`flex items-center justify-between rounded-xl border px-3 py-2.5 text-left transition-all cursor-pointer disabled:opacity-65 ${
+                    onClick={() => {
+                      setSubjectId(subj.id);
+                      setTaskId("");
+                    }}
+                    className={`group flex flex-col justify-between rounded-xl border p-3 text-left transition-all cursor-pointer ${
+                      isLastOdd ? "sm:col-span-2" : ""
+                    } ${
                       selected
-                        ? "border-teal-400/50 bg-teal-400/12 text-white shadow-[0_0_16px_rgba(45,212,191,0.12)]"
-                        : "border-white/[0.07] bg-white/[0.025] text-zinc-300 hover:bg-white/[0.06]"
+                        ? "border-teal-400 bg-teal-500/12 shadow-[0_0_20px_rgba(45,212,191,0.16)] ring-1 ring-teal-400/40"
+                        : "border-white/10 bg-white/[0.02] hover:border-white/20 hover:bg-white/[0.05]"
                     }`}
                   >
-                    <span className="flex items-center gap-2.5 min-w-0">
-                      <span className="flex size-5 shrink-0 items-center justify-center rounded-md bg-white/[0.06] font-mono-num text-[11px] text-zinc-400">
-                        {idx + 1}
-                      </span>
-                      <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: s.color }} />
-                      <span className="truncate text-xs font-medium">{s.name}</span>
-                      {s.groupName ? (
-                        <span className="rounded bg-white/[0.05] px-1.5 py-0.5 text-[10px] text-zinc-500">
-                          {s.groupName}
+                    <div className="flex w-full items-center justify-between gap-2">
+                      <span className="flex items-center gap-2 min-w-0">
+                        <span
+                          className="size-2 shrink-0 rounded-full ring-2 ring-white/10"
+                          style={{ backgroundColor: subj.color }}
+                        />
+                        <span className={`truncate text-sm ${selected ? "text-white font-semibold" : "text-zinc-200 font-medium"}`}>
+                          {subj.name}
                         </span>
+                      </span>
+                      {idx < 9 ? (
+                        <kbd
+                          className={`shrink-0 rounded border px-1.5 py-0.5 font-mono-num text-[10px] ${
+                            selected
+                              ? "border-teal-400/45 bg-teal-500/20 text-teal-200"
+                              : "border-white/10 bg-white/5 text-zinc-400"
+                          }`}
+                        >
+                          {idx + 1}
+                        </kbd>
                       ) : null}
-                    </span>
-                    <span className="font-mono-num text-[11px] text-zinc-500">
-                      {info?.focusMinutes7d ?? 0}m/周
-                    </span>
+                    </div>
+                    <div className="mt-1.5 text-[11px] text-zinc-500">
+                      {pendingCnt > 0 ? `${pendingCnt} 个待办任务` : "自由专注"}
+                    </div>
                   </button>
                 );
               })}
             </div>
           </div>
 
+          {selectedSubject && relatedTasks.length > 0 ? (
+            <div className="space-y-2 pt-1">
+              <label className="block space-y-1">
+                <span className="text-xs font-medium text-zinc-300">
+                  关联任务 <span className="text-zinc-500">（可选）</span>
+                </span>
+                <select
+                  value={taskId}
+                  onChange={(e) => setTaskId(e.target.value)}
+                  className="h-9 w-full rounded-xl border border-white/10 bg-black/40 px-2.5 text-xs text-zinc-200"
+                >
+                  <option value="">自由学习，结束时再归档内容</option>
+                  {relatedTasks.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.title} ({t.estimatedMinutes}m)
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <div className="rounded-xl border border-white/[0.08] bg-black/25 p-2.5 space-y-1">
+                <div className="flex items-center gap-1.5 text-[11px] font-medium text-zinc-300">
+                  <ListTodo className="size-3.5 text-teal-300" /> 待办参考 ({relatedTasks.length})
+                </div>
+                {relatedTasks.slice(0, 3).map((t) => (
+                  <div key={t.id} className="flex items-center justify-between text-[11px] text-zinc-400">
+                    <span className="truncate pr-2">• {t.title}</span>
+                    <span className="font-mono-num text-zinc-500 shrink-0">{t.estimatedMinutes}m</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
+        </div>
+
+        {/* Bottom Pinned Primary CTA */}
+        <div className="pt-4 mt-4 border-t border-white/[0.06] space-y-2">
           <Button
             variant="primary"
-            className="h-11 w-full text-sm"
-            disabled={Boolean(active) || !subjectId}
+            disabled={!subjectId || busy}
             onClick={() => void handleStart()}
+            className="h-11 sm:h-12 w-full text-sm sm:text-base font-semibold"
           >
-            <Flame className="size-4" />
-            {active ? "当前会话进行中" : `开始【${currentSubject?.name ?? "科目"}】专注`}
+            <Play className="size-4 fill-current" />
+            {selectedSubject ? `开始【${selectedSubject.name}】专注` : "开始学习"}
           </Button>
-        </Card>
-      </div>
-
-      {active && closing ? (
-        <FocusCloseoutPanel
-          active={active}
-          elapsedSecs={elapsedSecs}
-          onDone={async () => {
-            setClosing(false);
-            await onRefresh();
-          }}
-          onCancel={() => setClosing(false)}
-          onNotify={onNotify}
-        />
-      ) : null}
+          <p className="text-center text-[11px] text-zinc-500">
+            多标签页与设备自动单实例互斥 · 离开页面计时后台继续
+          </p>
+        </div>
+      </aside>
     </div>
   );
 }

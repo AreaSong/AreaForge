@@ -1,4 +1,4 @@
-import { ArrowLeft, Monitor, RefreshCw, X } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Monitor, RefreshCw, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { isTauriRuntime } from "../../bridge/transport";
 import type { OverlayWindowId } from "../../state/use-forge-store";
@@ -95,8 +95,19 @@ export function IdeStatusBar({
         ))}
       </div>
 
-      {/* Right: Sync Status + Real-Time Tabular Clock */}
+      {/* Right: Pending Alerts + Sync Status + Real-Time Tabular Clock */}
       <div className="flex items-center gap-3 shrink-0">
+        {pendingConfirmations > 0 ? (
+          <button
+            type="button"
+            onClick={() => onRestoreWindow("confirmations")}
+            title="查看待裁决项"
+            className="inline-flex items-center gap-1 text-amber-300 hover:text-amber-200 cursor-pointer font-mono-num"
+          >
+            <AlertTriangle className="size-3" />
+            <span>{pendingConfirmations}</span>
+          </button>
+        ) : null}
         <button
           type="button"
           onClick={onSync}

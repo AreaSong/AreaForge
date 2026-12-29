@@ -7,6 +7,7 @@ import type { FocusSession } from "../../types/domain";
 interface FocusCloseoutPanelProps {
   active: FocusSession;
   elapsedSecs: number;
+  initialSummary?: string;
   onDone: () => Promise<void>;
   onCancel: () => void;
   onNotify: (msg: string) => void;
@@ -15,6 +16,7 @@ interface FocusCloseoutPanelProps {
 export function FocusCloseoutPanel({
   active,
   elapsedSecs,
+  initialSummary = "",
   onDone,
   onCancel,
   onNotify,
@@ -22,7 +24,7 @@ export function FocusCloseoutPanel({
   const actualMins = Math.max(1, Math.round(elapsedSecs / 60));
   const [understanding, setUnderstanding] = useState(4);
   const [effectiveMins, setEffectiveMins] = useState(actualMins);
-  const [summary, setSummary] = useState("");
+  const [summary, setSummary] = useState(initialSummary);
   const [markDone, setMarkDone] = useState(true);
   const [addCard, setAddCard] = useState(false);
   const [cardKind, setCardKind] = useState<"mistake" | "flashcard">("mistake");
