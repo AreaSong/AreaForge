@@ -7,7 +7,7 @@
 - 反向代理：Nginx。
 - 域名：`forge.areasong.top`。
 - 远端生产由 Nginx 反代到服务器本机的 Web 端口（`WEB_PORT`，示例 `127.0.0.1:3020`）；同一服务器的其他本机端口可能属于别的服务，反代目标以生产环境文件为准。
-- 生产当前运行版本以 `/api/health` 返回值和 [运营 readiness](../development/operational-readiness.md) 为准。
+- 生产当前运行版本以 `/api/health` 返回值和服务器 updater 状态为准；发布与更新流程见 [版本发布与服务器运维](../development/release-and-ops.md)。
 
 ## 服务
 

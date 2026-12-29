@@ -8,8 +8,8 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
   try {
-    const user = await requireApiUser(request);
-    return NextResponse.json({ vault: await getMotivationVault(user.id) });
+    await requireApiUser(request);
+    return NextResponse.json({ vault: await getMotivationVault() });
   } catch (error) {
     return apiErrorResponse(error);
   }

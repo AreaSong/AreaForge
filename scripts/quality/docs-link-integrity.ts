@@ -9,8 +9,17 @@ interface BrokenLink {
 
 const workspaceRoot = process.cwd();
 
-const scanRoots = ["docs", "workflow", "tasks", "ops"] as const;
-const scanFiles = ["README.md", "AGENTS.md", "SECURITY.md", "SUPPORT.md", "CODE_REVIEW.md"] as const;
+const scanRoots = ["docs", "ops"] as const;
+const scanFiles = [
+  "README.md",
+  "AGENTS.md",
+  "CHANGELOG.md",
+  "CONTRIBUTING.md",
+  "SECURITY.md",
+  "SUPPORT.md",
+  "apps/web/README.md",
+  "apps/web/AGENTS.md",
+] as const;
 
 const markdownLinkPattern = /\[[^\]]*\]\(([^()\s]+(?:\([^()]*\)[^()\s]*)*)\)/g;
 

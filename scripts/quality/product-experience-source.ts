@@ -2,7 +2,10 @@ import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { productExperienceSourcePaths } from "../../apps/web/lib/system/product-experience-contract";
+import {
+  PRODUCT_EXPERIENCE_SOURCE_FINGERPRINT_SCHEMA,
+  productExperienceSourcePaths,
+} from "../../apps/web/lib/system/product-experience-contract";
 
 export {
   PRODUCT_EXPERIENCE_SOURCE_FINGERPRINT_SCHEMA,
@@ -37,4 +40,10 @@ export function computeProductExperienceSourceHash(root = findWorkspaceRoot()): 
     hash.update(file).update("\0").update(readFileSync(path.resolve(root, file))).update("\0");
   }
   return `sha256:${hash.digest("hex")}`;
+}
+
+if (process.argv.includes("--print-binding")) {
+  const root = findWorkspaceRoot();
+  console.log(`sourceFingerprintSchema: ${PRODUCT_EXPERIENCE_SOURCE_FINGERPRINT_SCHEMA}`);
+  console.log(`productExperienceSourceHash: ${computeProductExperienceSourceHash(root)}`);
 }

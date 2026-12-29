@@ -100,12 +100,10 @@ import {
   useDirectResumeSession,
   useDirectPauseSession,
   DynamicIslandCollapsedBar,
-  DynamicIslandCompactTrigger,
   DynamicIslandExpandedFold,
 } from "./dynamic-island-helpers";
 import type { QuickReviewActivityClaim } from "@/lib/client/quick-review-activity";
 import type { StudySessionDto } from "@/lib/contracts";
-import { useWorkspaceSearchCommands } from "./use-workspace-search-commands";
 import {
   type DynamicIslandCapsuleKind,
   type DynamicIslandStateKind,
@@ -173,7 +171,6 @@ export const DYNAMIC_ISLAND_SEARCH_PLACEHOLDER = "搜索或输入命令… ⌘K"
 
 export interface DynamicIslandProps {
   userId: string;
-  workspaceId?: string | null;
   activeSession: StudySessionDto | null;
   offlineSession: StudySessionDto | null;
   quickReviewClaim: QuickReviewActivityClaim | null;
@@ -354,13 +351,7 @@ export function DynamicIsland(props: DynamicIslandProps) {
   const currentItem =
     dualTask.satellite || swappedPrimaryKind ? dualTask.dominant || ticker.currentItem : ticker.currentItem;
 
-  const localCommands = useMemo(() => filterGlobalCommands(query, props.commands ?? GLOBAL_COMMANDS), [props.commands, query]);
-  const resetSearchSelection = useCallback(() => setActiveIndex(0), []);
-  const workspaceSearch = useWorkspaceSearchCommands(props.userId, props.workspaceId, query, resetSearchSelection);
-  const commands = useMemo(
-    () => [...workspaceSearch.commands, ...localCommands],
-    [workspaceSearch.commands, localCommands],
-  );
+  const commands = useMemo(() => filterGlobalCommands(query, props.commands ?? GLOBAL_COMMANDS), [props.commands, query]);
   const selectedIndex = clampCommandIndex(activeIndex, commands.length);
   const { executeCommand, handleInputKeyDown } = useDynamicIslandHandlers(
     query, setQuery, commands, selectedIndex, setActiveIndex, setIsOpen, setViewMode, inputRef, props.onOpenAction
@@ -374,7 +365,6 @@ export function DynamicIsland(props: DynamicIslandProps) {
 
   const containerGlowClass = getCapsuleGlowStyle(currentItem.kind, isOpen);
   const expandedAuraClass = getExpandedHubAuraClass(currentItem.kind);
-  const expanded = isOpen || morph.isExpanded || morph.isCollapsing;
 
   const handleCapsuleClick = () => {
     if (!isOpen && !morph.isMerging) {
@@ -392,13 +382,11 @@ export function DynamicIsland(props: DynamicIslandProps) {
       ref={containerRef}
       {...ticker.containerProps}
       onWheel={handleWheel}
-      className={`relative mx-auto flex h-9 w-full min-w-0 max-w-[32rem] items-start justify-center gap-2 z-[var(--af-layer-modal)] ${props.compactOnNarrow && expanded ? "max-[359px]:w-[calc(100vw-1rem)]" : ""}`}
+      className="relative mx-auto flex h-9 w-full min-w-0 max-w-[32rem] items-start justify-center gap-2 z-[var(--af-layer-modal)]"
     >
-      <DynamicIslandCompactTrigger enabled={Boolean(props.compactOnNarrow) && !expanded} inputRef={inputRef}
-        onOpen={() => { setViewMode("search"); morph.fastForwardToExpanded(); }} />
       {/* Main Capsule */}
       <div
-        className={`${props.compactOnNarrow && !expanded ? "max-[359px]:hidden" : ""} overflow-hidden border bg-[#090e12]/98 shadow-2xl backdrop-blur-2xl transition-[border-radius,box-shadow,border-color,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        className={`overflow-hidden border bg-[#090e12]/98 shadow-2xl backdrop-blur-2xl transition-[border-radius,box-shadow,border-color,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           morph.capsuleMorphClass
         } ${
           (isOpen || morph.isExpanded || morph.isCollapsing)
@@ -460,7 +448,6 @@ export function DynamicIsland(props: DynamicIslandProps) {
             searchQuery: query,
             onSearchChange: setQuery,
             commands,
-            searchStatus: workspaceSearch.status,
             selectedIndex,
             onSelectIndex: setActiveIndex,
             onExecuteCommand: executeCommand,

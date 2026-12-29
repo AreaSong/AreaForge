@@ -40,4 +40,3 @@ AI 阶段调整建议用于根据长期数据辅助修正学习计划。
 
 长期 AI 阶段调整属于第二阶段增强。第一版基础是 AI 鞭策、复盘建议和明日任务建议；阶段调整在此之上提供本地规则草稿持久化、显式 AI 草稿和用户确认边界。
 
-实现进度与批次证据见 [功能追踪矩阵](../development/feature-traceability.md)，历史发布记录见 `docs/development/` 下对应 release record。

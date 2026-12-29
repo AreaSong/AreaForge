@@ -53,4 +53,3 @@
 - 笔记支持上传 PDF、PNG、JPEG、WebP 附件，文件写入私有 `UPLOAD_DIR`，列表只展示 metadata 和鉴权下载入口，不暴露内部 URI 或磁盘路径。
 - 附件删除、错题/模拟/阶段附件和 AI 解析不在当前范围，需后续单独确认。
 
-实现进度与批次证据见 [功能追踪矩阵](../development/feature-traceability.md)。

@@ -6,7 +6,6 @@ import { buildWorktreeValidationFingerprint } from "../quality/worktree-validati
 import { computeProductExperienceSourceHash } from "../quality/product-experience-source";
 import { DockerClient, type BuildIdentity } from "./dev-test-docker";
 import { acquirePoolLock } from "./dev-test-pool-lock";
-import { assertExportFixtureSlot, exportFixtureBuildEnvironment, exportFixtureEnvironment, loadDevTestExportFixture, type DevTestExportFixture } from "./dev-test-export-fixture";
 import {
   DEV_TEST_POOL,
   containerName,
@@ -54,16 +53,10 @@ async function main(): Promise<void> {
 
 async function deploy(mode: PoolMode, options: Options): Promise<void> {
   const identity = createBuildIdentity(options.note);
-  const fixture = loadDevTestExportFixture(root);
-  if (fixture) docker.assertLocalDaemon();
-  if (fixture && (mode !== "refresh" || !options.slot)) throw new Error("DATA_EXPORT_TEST_FIXTURE_REQUIRES_EXPLICIT_REFRESH_SLOT");
-  const initialSelection = selectSlot(mode, loadPool(), ports, options.slot);
-  assertExportFixtureSlot(initialSelection, fixture);
   if (options.dryRun) {
     const release = acquirePoolLock();
     try {
       const selection = selectSlot(mode, loadPool(), ports, options.slot);
-      assertExportFixtureSlot(selection, fixture);
       printPlan(mode, selection, identity, options.json);
     } finally {
       release();
@@ -71,15 +64,13 @@ async function deploy(mode: PoolMode, options: Options): Promise<void> {
     return;
   }
 
-  const environment = loadRuntimeEnvironment(initialSelection.slot, initialSelection.port, identity.appVersion, fixture);
-  const imageId = docker.build(identity, fixture ? exportFixtureBuildEnvironment(fixture, environment) : undefined);
+  const imageId = docker.build(identity);
   let committed = false;
   try {
     const release = acquirePoolLock();
     try {
       const selection = selectSlot(mode, loadPool(), ports, options.slot);
-      assertExportFixtureSlot(selection, fixture);
-      await replaceSlot(selection, identity, fixture);
+      await replaceSlot(selection, identity);
       committed = true;
       printResult(mode, selection, identity, loadPool(), options.json);
     } finally {
@@ -90,7 +81,7 @@ async function deploy(mode: PoolMode, options: Options): Promise<void> {
   }
 }
 
-async function replaceSlot(selection: SlotSelection, identity: BuildIdentity, fixture?: DevTestExportFixture): Promise<void> {
+async function replaceSlot(selection: SlotSelection, identity: BuildIdentity): Promise<void> {
   const old = selection.replacing;
   const fixedName = containerName(selection.slot);
   const backupName = `${fixedName}-rollback-${identity.generation}`;
@@ -103,13 +94,11 @@ async function replaceSlot(selection: SlotSelection, identity: BuildIdentity, fi
       docker.rename(old.name, backupName);
       renamed = true;
     }
-    const checkedFixture = fixture ? loadDevTestExportFixture(root) : undefined;
-    if (fixture && checkedFixture?.id !== fixture.id) throw new Error("DATA_EXPORT_TEST_FIXTURE_CHANGED");
-    const environment = loadRuntimeEnvironment(selection.slot, selection.port, identity.appVersion, checkedFixture);
-    docker.runInstance(selection.slot, selection.port, identity, environment, checkedFixture);
+    const environment = loadRuntimeEnvironment(selection.slot, selection.port, identity.appVersion);
+    docker.runInstance(selection.slot, selection.port, identity, environment);
     await waitForHealth(selection.port, identity);
     if (renamed) docker.remove(backupName);
-    if (old && fixture?.kind !== "STORAGE") docker.removeOwnedImageIfUnused(old.imageId);
+    if (old) docker.removeOwnedImageIfUnused(old.imageId);
   } catch (error) {
     const rollbackError = rollbackSlot(fixedName, backupName, renamed, oldWasRunning);
     if (rollbackError) throw new Error(`${message(error)}; rollback failed: ${rollbackError}`);
@@ -217,40 +206,26 @@ function createBuildIdentity(note: string): BuildIdentity {
   };
 }
 
-function loadRuntimeEnvironment(slot: SlotNumber, port: number, appVersion: string, fixture?: DevTestExportFixture): Record<string, string> {
-  if (fixture) return exportFixtureEnvironment(fixture, slot, port, appVersion);
+function loadRuntimeEnvironment(slot: SlotNumber, port: number, appVersion: string): Record<string, string> {
   const source = path.join(root, "apps/web/.env.local");
   if (!existsSync(source)) throw new Error("apps/web/.env.local is required for the local test pool");
   const local = parseEnvFile(readFileSync(source, "utf8"));
-  const databaseUrl = (process.env.AREAFORGE_DEV_TEST_DATABASE_URL ?? local.DATABASE_URL)?.trim();
+  const databaseUrl = local.DATABASE_URL;
   if (!databaseUrl) throw new Error("apps/web/.env.local must define DATABASE_URL");
-  const multiUserEnabled = (process.env.AUTH_MULTI_USER_ENABLED ?? local.AUTH_MULTI_USER_ENABLED ?? "false").trim();
-  const rbacEnabled = (process.env.AUTH_RBAC_ENABLED ?? local.AUTH_RBAC_ENABLED ?? "false").trim();
-  const actionTokenSecret = (process.env.AUTH_ACTION_TOKEN_SECRET ?? local.AUTH_ACTION_TOKEN_SECRET ?? "").trim();
-  if (multiUserEnabled === "true" && actionTokenSecret.length < 32) {
-    throw new Error("AUTH_ACTION_TOKEN_SECRET with at least 32 characters is required for a multi-user test-pool runtime");
-  }
-  if (rbacEnabled === "true" && multiUserEnabled !== "true") {
-    throw new Error("AUTH_RBAC_ENABLED requires AUTH_MULTI_USER_ENABLED for a test-pool runtime");
-  }
   const environment: Record<string, string> = {
     DATABASE_URL: localContainerDatabaseUrl(databaseUrl),
     APP_URL: `http://127.0.0.1:${port}`,
     APP_VERSION: appVersion,
     AUTH_SESSION_COOKIE_NAME: `af_dev_test_${slot}`,
     AUTH_SESSION_SECRET: requiredLocal(local, "AUTH_SESSION_SECRET"),
-    AUTH_MULTI_USER_ENABLED: multiUserEnabled,
-    AUTH_RBAC_ENABLED: rbacEnabled,
     AI_ENABLED: "false",
     AI_LOG_PROMPTS: "false",
     AI_ALLOW_SENSITIVE_CONTEXT: "false",
     UPLOAD_DIR: "/app/uploads",
     TRUST_PROXY: "false",
   };
-  if (actionTokenSecret) environment.AUTH_ACTION_TOKEN_SECRET = actionTokenSecret;
   for (const key of ["AUTH_ADMIN_EMAIL", "AUTH_ADMIN_PASSWORD_HASH", "AI_CREDENTIALS_ENCRYPTION_KEY", "AI_PAYLOAD_BINDING_SECRET"] as const) {
-    const value = (process.env[key] ?? local[key])?.trim();
-    if (value) environment[key] = value;
+    if (local[key]) environment[key] = local[key];
   }
   return environment;
 }
@@ -355,7 +330,7 @@ function summarizeLatest(instances: PoolInstance[]) {
   if (!latest) return null;
   return { slot: latest.slot, container: latest.name, port: latest.port, url: `http://127.0.0.1:${latest.port}`,
     status: latest.running ? "running" : "stopped", note: latest.note || "-", generation: latest.generation,
-    commit: latest.gitCommit, sourceFingerprint: latest.sourceFingerprint, buildId: latest.buildId, fixtureId: latest.fixtureId ?? null };
+    commit: latest.gitCommit, sourceFingerprint: latest.sourceFingerprint, buildId: latest.buildId };
 }
 
 function printLatestSummary(latest: ReturnType<typeof summarizeLatest>): void {

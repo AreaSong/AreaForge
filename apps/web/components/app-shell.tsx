@@ -40,7 +40,6 @@ export function AppShell(props: {
   initialStatus: AppShellStatusDto;
   email: string;
   userId: string;
-  notificationsEnabled: boolean;
 }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -144,9 +143,6 @@ export function AppShell(props: {
           <GlobalTopBar
             pathname={pathname}
             userId={props.userId}
-            workspaceId={status.workspaceId}
-            hasWorkspace={Boolean(status.workspaceId)}
-            notificationsEnabled={props.notificationsEnabled}
             statusTone={displayStatus.mobileTop.tone}
             statusSummary={displayStatus.mobileTop.summary}
             activeSession={status.activeSession}

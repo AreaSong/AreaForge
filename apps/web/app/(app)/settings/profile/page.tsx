@@ -21,7 +21,7 @@ export default async function SettingsProfilePage() {
   if (!user) redirect("/login");
 
   const [vault, items] = await Promise.all([
-    getMotivationVault(user.id),
+    getMotivationVault(),
     listMotivationItems(user.id, true),
   ]);
 

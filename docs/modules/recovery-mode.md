@@ -38,4 +38,3 @@
 - 完成或取消恢复只更新 `RecoveryState.status/endedAt/exitCondition`。
 - 恢复状态不会批量修改历史欠账，不隐藏、删除或延期原任务；首页计时器聚焦恢复候选，任务区保留完整任务列表。
 
-实现进度与批次证据见 [功能追踪矩阵](../development/feature-traceability.md)。
