@@ -2,11 +2,31 @@
 
 本文件面向使用者和自托管操作者，记录每个版本值得知道的变化，格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
-版本的事实源是签名 GitHub Release 与仓库 tag；本文件是人类可读摘要，机器可校验的逐版本证据见 `docs/development/` 下对应 release record。
+版本的事实源是 GitHub Release 与仓库 tag；本文件记录各版本面向使用者与自托管操作者的核心变更。
 
 ## [Unreleased]
 
 暂无。
+
+## [1.3.0] - 2026-12-29
+
+### Added
+
+- 增加动态科目与分组管理、重复科目检测与事务化安全科目合并闭环。
+- 增加轻量服务器侧部署更新脚本 `ops/deploy/update.sh`（自动完成数据库 `pg_dump` 备份、Prisma 迁移、镜像切换与 `/api/health` 探活）。
+- Next.js 配置支持自动读取 monorepo 根目录 `.env`，统一本地开发配置入口。
+
+### Changed
+
+- 全仓回归纯粹个人长期备考核心架构：移除未启用多租户/RBAC/配额候选代码、历史治理台账快照、套娃自测脚本、AI 竞赛对抗压测、非 Web 品牌矩阵与三槽位测试池。
+- 内联空壳微包 `@areaforge/config` 至 `apps/web/lib/auth/env.ts`，精简 `/api/health`、`/settings/system` 与 GitHub Actions 工作流。
+- `infra/docker/migration.Dockerfile` 改为复用 workspace `pnpm-lock.yaml`，与主仓 Prisma 版本保持一致。
+- 全部 AreaForge workspace package version 统一提升至 `1.3.0`。
+
+### Security
+
+- 升级 Next.js 至 `16.5.3`、Zod 至 `4.6.7`，并通过 `pnpm-workspace.yaml` 补丁与版本锁定将生产依赖高危/严重安全漏洞清零（`pnpm audit:prod` 0 high / 0 critical）。
+- 继续保持私有附件鉴权访问、AI 最小化上下文与 Web runtime 禁止执行宿主机命令的安全边界。
 
 ## [1.2.0] - 2026-09-01
 
@@ -178,7 +198,8 @@
 - 恢复模式：规则触发与手动触发的最小任务恢复流程。
 - 私有交付：Docker Compose 生产编排、备份与恢复流程、GitHub Release 服务器侧自动更新器。
 
-[Unreleased]: https://github.com/AreaSong/AreaForge/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/AreaSong/AreaForge/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/AreaSong/AreaForge/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/AreaSong/AreaForge/compare/v1.1.2...v1.2.0
 [1.1.2]: https://github.com/AreaSong/AreaForge/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/AreaSong/AreaForge/compare/v1.1.0...v1.1.1

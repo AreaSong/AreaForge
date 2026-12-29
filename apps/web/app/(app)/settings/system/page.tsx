@@ -12,7 +12,7 @@ export default async function SettingsSystemPage() {
   if (!user) redirect("/login");
 
   const runtimeInfo = {
-    appVersion: process.env.APP_VERSION ?? "1.2.0",
+    appVersion: process.env.APP_VERSION ?? "1.3.0",
     appEnv: process.env.APP_ENV ?? process.env.NODE_ENV ?? "development",
     appUrl: process.env.APP_URL ?? "http://127.0.0.1:3000",
     gitCommit: process.env.AREAFORGE_GIT_COMMIT ?? null,

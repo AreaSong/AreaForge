@@ -17,7 +17,7 @@ COPY packages/ui/package.json packages/ui/package.json
 RUN pnpm install --frozen-lockfile
 
 FROM deps AS builder
-ARG AREAFORGE_APP_VERSION=1.2.0
+ARG AREAFORGE_APP_VERSION=1.3.0
 ARG AREAFORGE_GIT_COMMIT=unknown
 ENV APP_VERSION=$AREAFORGE_APP_VERSION
 ENV AREAFORGE_GIT_COMMIT=$AREAFORGE_GIT_COMMIT
@@ -25,7 +25,7 @@ COPY . .
 RUN pnpm db:generate && pnpm --filter @areaforge/web build
 
 FROM node:24-alpine AS runner
-ARG AREAFORGE_APP_VERSION=1.2.0
+ARG AREAFORGE_APP_VERSION=1.3.0
 ARG AREAFORGE_GIT_COMMIT=unknown
 ENV NODE_ENV=production
 ENV APP_VERSION=$AREAFORGE_APP_VERSION

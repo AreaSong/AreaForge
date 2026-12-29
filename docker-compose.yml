@@ -7,7 +7,7 @@ services:
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-areaforge}:${POSTGRES_PASSWORD:-areaforge}@postgres:5432/${POSTGRES_DB:-areaforge}
       APP_URL: ${APP_URL:-http://127.0.0.1:3000}
-      APP_VERSION: ${APP_VERSION:-0.1.0}
+      APP_VERSION: ${APP_VERSION:-1.3.0}
       AUTH_SESSION_COOKIE_NAME: ${AUTH_SESSION_COOKIE_NAME:-af_session}
       AUTH_SESSION_SECRET: ${AUTH_SESSION_SECRET:-local-development-secret-change-me}
       AI_ENABLED: ${AI_ENABLED:-false}

@@ -11,7 +11,7 @@ const intFromString = z
 export const serverEnvSchema = z.object({
   APP_ENV: z.string().default("development"),
   APP_URL: z.string().url().default("http://127.0.0.1:3000"),
-  APP_VERSION: z.string().default("1.2.0"),
+  APP_VERSION: z.string().default("1.3.0"),
   DATABASE_URL: z.string().min(1),
   AUTH_SESSION_COOKIE_NAME: z.string().default("af_session"),
   AUTH_SESSION_SECRET: z.string().min(32),
