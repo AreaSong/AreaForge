@@ -32,7 +32,7 @@ AreaForge 不是普通打卡软件，也不是泛化待办清单。它把直接�
 | 检验中心 (`/test`) | 专项复测、全科模拟考试、薄弱模块失分统计与整改草稿 |
 | 路线规划 (`/roadmap`) | 阶段计划、滚动任务分配、计划收件箱、每日复盘与周报/月报校准 |
 | AI 协助 (`/settings/ai`) | OpenAI-compatible Provider、结构化输出校验、本地规则回退与最小化上下文 |
-| 私有交付 (`/settings/system`) | Docker Compose + PostgreSQL 持久化、备份恢复、Cosign 签名 GitHub Release 与服务器侧受控更新 |
+| 私有交付 (`/settings/system`) | Docker Compose + PostgreSQL 持久化、GHCR 镜像发布与服务器侧一键备份更新脚本 |
 
 ## 工程结构
 
@@ -44,11 +44,10 @@ packages/ai       AI Provider 适配、结构化校验与规则回退
 packages/auth     会话认证与密码哈希
 packages/storage  私有附件安全存储规则
 packages/ui       共享基础 UI 原语
-packages/config   环境变量与运行时配置校验
 prisma            数据模型与数据库迁移
 docs              产品、架构、模块、UX、开发与部署文档
-ops               服务器侧 GitHub Release updater、update-agent 与告警脚本
-scripts           认证、品牌导出、种子数据、本地测试池与代码边界检查脚本
+ops               服务器侧轻量部署更新脚本（ops/deploy）与告警脚本（ops/alerting）
+scripts           认证、种子数据、数据诊断与代码边界检查脚本
 ```
 
 ## 本地开发
@@ -84,23 +83,21 @@ pnpm dev
 |---|---|
 | `pnpm dev` | 启动本地开发服务器 |
 | `pnpm check` | 运行完整本地门禁（架构边界、文档链接、类型检查、单测、Lint、Prisma 校验、构建） |
-| `pnpm arch:check` | 检查分层依赖、前端组件边界、组件行数上限与品牌资源 |
+| `pnpm arch:check` | 检查分层依赖、前端组件边界与组件行数上限 |
 | `pnpm docs:links` | 检查全仓 Markdown 相对路径链接完整性 |
 | `pnpm typecheck` | 生成 Prisma Client 并运行全仓 TypeScript 类型检查 |
 | `pnpm test` | 运行全仓单元测试 |
 | `pnpm lint` | 运行 Web ESLint 检查 |
 | `pnpm build` | 构建生产版 Next.js 应用 |
 | `pnpm db:migrate:dev` / `pnpm db:seed` | 本地开发迁移与管理员初始化 |
-| `pnpm dev:test:refresh` / `pnpm dev:test:latest` | 本地三槽位生产构建容器测试池 |
 | `pnpm ops:doctor` | 数据库状态一致性只读诊断 |
 
 ## 部署与更新
 
-生产环境采用 Docker Compose + PostgreSQL + Nginx HTTPS，并通过 GitHub Release 发布的不可变镜像与 Cosign 签名资产完成服务器侧受控更新与回滚。详见：
+生产环境采用 Docker Compose + PostgreSQL + Nginx HTTPS；推送 `vX.Y.Z` tag 自动通过 GitHub Release 构建并推送 GHCR 镜像，服务器侧运行 `./ops/deploy/update.sh vX.Y.Z` 即可顺序完成数据库备份、迁移、切换与健康检查。详见：
 
 - [版本发布与服务器运维](docs/development/release-and-ops.md)
 - [操作者上手指南](docs/deployment/operator-onboarding.md)
 - [Docker Compose 部署](docs/deployment/docker-compose.md)
-- [GitHub Release Updater](docs/deployment/github-release-updater.md)
 - [备份与恢复](docs/deployment/backup-restore.md)
 - [版本历史](CHANGELOG.md)

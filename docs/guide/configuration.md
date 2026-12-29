@@ -2,9 +2,9 @@
 
 ## 定位
 
-本文集中解释 AreaForge 应用的环境变量：含义、默认值和注意事项。模板见根目录 [.env.example](../../.env.example)；服务器侧更新器有独立的配置文件（`ops/github-release-updater/areaforge-updater.env.example`），不在本文范围内，见 [GitHub Release updater](../deployment/github-release-updater.md)。
+本文集中解释 AreaForge 应用的环境变量：含义、默认值和注意事项。模板见根目录 [.env.example](../../.env.example)；服务器侧更新脚本用法见 [版本发布与服务器运维](../development/release-and-ops.md)。
 
-Web runtime 的变量由 `packages/config` 的 schema 统一解析校验；标注"部署层"的变量由 Docker Compose、备份或运维脚本消费，Web runtime 不直接读取。
+Web runtime 的变量由 `apps/web/lib/auth/env.ts` 的 Zod schema 统一解析校验；标注"部署层"的变量由 Docker Compose、备份或部署脚本消费，Web runtime 不直接读取。
 
 ## 基础运行
 

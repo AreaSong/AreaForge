@@ -14,7 +14,7 @@
 - `packages/db`：集中封装 Prisma 与数据库访问；`apps/web` 的页面与组件**禁止**直接导入 `@prisma/client` 或深层路径，必须通过 `@areaforge/db` 公开入口访问。
 - `packages/ai`：只生成建议与草稿，不直接读写数据库，也不静默覆盖用户学习记录。
 - `packages/storage` 与附件安全：上传文件**禁止**放入 `apps/web/public/`，必须保存在私有 `UPLOAD_DIR` 并经鉴权 API 访问；PostgreSQL 仅存元数据、哈希与 URI。
-- 服务器运维边界：Web runtime **禁止**直接执行 Docker、备份、恢复、数据库迁移或宿主机 Shell 命令；受控更新由服务器侧 `ops/update-agent` 与 `ops/github-release-updater` 完成。
+- 服务器运维边界：Web runtime **禁止**直接执行 Docker、备份、恢复、数据库迁移或宿主机 Shell 命令；部署更新统一由服务器侧 `ops/deploy/update.sh` 执行。
 
 ## 常用开发与验证命令
 
@@ -23,7 +23,6 @@
 - 完整门禁：`pnpm check`（串联 `arch:check`、`docs:links`、`typecheck`、`test`、`lint`、`db:validate`、`build`）
 - 单项检查：`pnpm arch:check`、`pnpm docs:links`、`pnpm typecheck`、`pnpm test`、`pnpm lint`、`pnpm db:validate`、`pnpm build`
 - 数据库辅助：`pnpm db:generate`、`pnpm db:migrate:dev`、`pnpm db:seed`、`pnpm ops:doctor`
-- 本地容器测试池：`pnpm dev:test:refresh`、`pnpm dev:test:latest`、`pnpm dev:test:list`、`pnpm dev:test:stop`
 
 ## 高风险操作边界
 

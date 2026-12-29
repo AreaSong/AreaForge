@@ -13,7 +13,6 @@
   "dependencies": {
     "@areaforge/ai": "workspace:*",
     "@areaforge/auth": "workspace:*",
-    "@areaforge/config": "workspace:*",
     "@areaforge/core": "workspace:*",
     "@areaforge/db": "workspace:*",
     "@areaforge/storage": "workspace:*",

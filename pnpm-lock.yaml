@@ -32,15 +32,9 @@ importers:
       dotenv:
         specifier: ^17.2.3
         version: 17.4.2
-      playwright-core:
-        specifier: 1.62.0
-        version: 1.62.0
       prisma:
         specifier: ^7.9.1
         version: 7.9.1(@types/node@20.19.43)(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(typescript@5.9.3)
-      sharp:
-        specifier: 0.35.6
-        version: 0.35.6(@types/node@20.19.43)
       tsx:
         specifier: ^4.20.6
         version: 4.23.0
@@ -56,9 +50,6 @@ importers:
       '@areaforge/auth':
         specifier: workspace:*
         version: link:../../packages/auth
-      '@areaforge/config':
-        specifier: workspace:*
-        version: link:../../packages/config
       '@areaforge/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -137,16 +128,6 @@ importers:
       '@types/node':
         specifier: ^20.19.43
         version: 20.19.43
-      typescript:
-        specifier: ^5.9.3
-        version: 5.9.3
-
-  packages/config:
-    dependencies:
-      zod:
-        specifier: ^4.6.7
-        version: 4.6.7
-    devDependencies:
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -2794,11 +2775,6 @@ packages:
   pkg-types@2.3.1:
     resolution: {integrity: sha512-y+ichcgc2LrADuhLNAx8DFjVfgz91pRxfZdI3UDhxHvcVEZsenLO+7XaU5vOp0u/7V/wZ+plyuQxtrDlZJ+yeg==}
 
-  playwright-core@1.62.0:
-    resolution: {integrity: sha512-nsNRyq0r2zsG8AcRHWknc9QRA5XCueC7gWMrs+Gx2tlZn9hcl8zudfh00lhJPY1DE7NmZ6bDsT9g2yey8mXljA==}
-    engines: {node: '>=20'}
-    hasBin: true
-
   possible-typed-array-names@1.1.0:
     resolution: {integrity: sha512-/+5VFTchJDoVj3bhoqi6UeymcD00DAwb1nJwamzPvHEszJ4FpF6SNNbUbOS8yI56qHzdV8eK0qEfOSiodkTdxg==}
     engines: {node: '>= 0.4'}
@@ -3586,7 +3562,8 @@ snapshots:
 
   '@humanwhocodes/retry@0.4.3': {}
 
-  '@img/colour@1.1.0': {}
+  '@img/colour@1.1.0':
+    optional: true
 
   '@img/sharp-darwin-arm64@0.35.6':
     optionalDependencies:
@@ -6055,8 +6032,6 @@ snapshots:
       exsolve: 1.1.1
       pathe: 2.0.3
 
-  playwright-core@1.62.0: {}
-
   possible-typed-array-names@1.1.0: {}
 
   postcss@8.5.23:
@@ -6248,7 +6223,8 @@ snapshots:
 
   semver@7.8.5: {}
 
-  semver@7.8.6: {}
+  semver@7.8.6:
+    optional: true
 
   set-function-length@1.2.2:
     dependencies:
@@ -6304,6 +6280,7 @@ snapshots:
       '@img/sharp-win32-ia32': 0.35.6
       '@img/sharp-win32-x64': 0.35.6
       '@types/node': 20.19.43
+    optional: true
 
   shebang-command@2.0.0:
     dependencies:
