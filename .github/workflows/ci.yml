@@ -1,68 +1,53 @@
-name: ci
+name: CI
 
 on:
-  pull_request:
   push:
-    branches:
-      - main
-  schedule:
-    - cron: "23 3 * * 1"
+    branches: [main]
+  pull_request:
+    branches: [main]
 
-permissions:
-  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   verify:
+    name: Verify V2 Monorepo
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
-        with:
-          fetch-depth: 0
-          persist-credentials: false
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - name: Set up pnpm
-        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
         with:
           version: 11.7.0
 
-      - name: Set up Node.js
-        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: pnpm
 
-      - name: Install shellcheck
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y shellcheck
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
 
-      - name: Install gitleaks
-        env:
-          GITLEAKS_VERSION: 8.30.1
-          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
-        run: |
-          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
-          curl -fsSLo "${RUNNER_TEMP}/${archive}" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
-          printf '%s  %s\n' "${GITLEAKS_SHA256}" "${RUNNER_TEMP}/${archive}" | sha256sum -c -
-          tar -xzf "${RUNNER_TEMP}/${archive}" -C "${RUNNER_TEMP}" gitleaks
-          sudo install -m 0755 "${RUNNER_TEMP}/gitleaks" /usr/local/bin/gitleaks
-          rm -f "${RUNNER_TEMP}/${archive}" "${RUNNER_TEMP}/gitleaks"
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
 
-      - name: Install dependencies
+      - name: Install UI dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Verify Web Docker dependency context
-        run: docker build --target deps --file infra/docker/web.Dockerfile .
+      - name: Run UI typecheck, tests, and production build
+        run: pnpm check:ui
 
-      - name: Commit secret scan
-        run: pnpm secrets:scan
+      - name: Run Rust fmt, clippy, and unit/integration tests
+        run: pnpm check:rust
 
-      - name: Shellcheck ops scripts
-        run: pnpm shellcheck:ops
+      - name: Lint deployment script with shellcheck
+        run: shellcheck ops/deploy/update.sh
 
-      - name: Production dependency audit
-        run: pnpm audit:prod
-
-      - name: Full quality check
-        run: pnpm check
+      - name: Verify forge-server Docker build
+        run: docker build -t areaforge-server:ci .

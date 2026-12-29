@@ -1,103 +1,83 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/brand/final/areaforge-logo-lockup-outlined-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/brand/final/areaforge-logo-lockup-outlined-light.svg">
-  <img alt="AreaForge" src="assets/brand/final/areaforge-logo-lockup-outlined-light.svg" width="520">
-</picture>
+# AreaForge V2
 
-# AreaForge
+面向个人长期备考与深度自学的 **Local-First（本地优先）多端同步系统**。  
+基于 **Rust + SQLite WAL + Tauri v2 + React 19** 构建，一套核心引擎与响应式界面原生覆盖 **macOS / Windows / iOS / iPadOS / Android / Web PWA**，并配套超轻量单容器自托管同步服务器。
 
-**面向个人长期备考的自我锻造与考研督战系统。**
+---
 
-AreaForge 不是普通打卡软件，也不是泛化待办清单。它把直接学习、专注投入、知识证据、复盘与阶段调整串成一条长期学习闭环，持续回答两个核心问题：**这次是否真正学进去**，以及**接下来该如何复测与调整**。
+## 核心特性
 
-[线上版本](https://forge.areasong.top/) · [产品定位](docs/product/charter.md) · [学习闭环](docs/product/learning-loop.md) · [使用指南](docs/guide/user-guide.md) · [文档索引](docs/README.md) · [自托管指南](docs/deployment/operator-onboarding.md) · [安全披露](SECURITY.md)
+1. **今日行动（Today）**：目标考试倒计时、智能下一步行动卡片、今日任务内联增删与一键带入专注秒表、到期 FSRS 卡片提醒、每日一句话复盘与 AI 督战诊断。
+2. **专注秒表（Focus）**：正计时心流秒表、全局唯一活跃会话跨设备接力、macOS 菜单栏 / Windows 托盘实时计时、Always-on-Top 迷你悬浮小窗、零摩擦一键收口（理解度 1~5、最小产出与顺手沉淀错题/闪卡）。
+3. **考纲·闪卡·错题库（Vault）**：Desktop & iPad 分栏视图（左侧动态考纲树与掌握度自动汇总，右侧错题/闪卡检索）、完整 KaTeX 数学公式渲染（`$...$` 与 `$$...$$`）、移动端拍照/上传题图、AI 一键提炼闪卡，以及内置四键 **FSRS 间隔复习器**（`重来 / 困难 / 良好 / 简单` + 快捷键 `Space / 1~4`）。
+4. **模考与趋势洞察（Insights）**：近 7/14 天有效专注统计、14 天专注热力柱图、分科目投入与掌握度对比、模考成绩曲线与在线录入、薄弱考点失分排行。
+5. **多端同步与私有部署（Settings）**：工作区与动态科目完全自定义、基于 **HLC（混合逻辑时钟）+ LWW（最后写入胜出）** 的增量双向同步、OpenAI 兼容接口配置（留空自动回退确定性本地引擎）。
 
-## 核心学习闭环
+---
 
-```text
-首次设置 -> 今日判断 -> 专注计时 -> 活动收口 -> 知识证据与复测 -> 每日复盘 -> 周期报告与阶段调整
-```
-
-- **服务个人长期备考**：单管理员私有 Web 应用，支持自定义工作区、动态科目管理与安全科目合并。
-- **五大一级工作台**：开始学习（`/focus`）、今日（`/today`）、知识（`/knowledge`）、检验（`/test`）、路线（`/roadmap`），配合顶部灵动岛全局状态调度与统一确认中心（`/confirmations`）。
-- **明确的安全与 AI 边界**：AI 只生成建议或草稿，不静默修改用户记录；外部 AI Provider 默认关闭且仅在服务端持有密钥；附件保存在 `public/` 之外的私有目录并通过鉴权 API 访问；Web runtime 不直接执行服务器运维命令。
-
-## 核心能力
-
-| 模块 | 能力概览 |
-|---|---|
-| 开始学习 (`/focus`) | 选科目即刻开启大计时器、单一活动约束、本地优先离线恢复与结构化收口 |
-| 今日行动 (`/today`) | 今日推荐行动、日期视图、任务债务处理、恢复模式与学习收口概览 |
-| 知识证据 (`/knowledge`) | 独立知识点、考纲树与导入、掌握条件与证据、间隔复习、笔记、私有附件、错题本与知识画布 |
-| 检验中心 (`/test`) | 专项复测、全科模拟考试、薄弱模块失分统计与整改草稿 |
-| 路线规划 (`/roadmap`) | 阶段计划、滚动任务分配、计划收件箱、每日复盘与周报/月报校准 |
-| AI 协助 (`/settings/ai`) | OpenAI-compatible Provider、结构化输出校验、本地规则回退与最小化上下文 |
-| 私有交付 (`/settings/system`) | Docker Compose + PostgreSQL 持久化、GHCR 镜像发布与服务器侧一键备份更新脚本 |
-
-## 工程结构
+## 仓库架构
 
 ```text
-apps/web          Next.js 16 私有 Web 应用与 API（App Router）
-packages/core     平台无关业务规则（零 Next.js / React / Prisma / 浏览器依赖）
-packages/db       PostgreSQL + Prisma 数据访问层
-packages/ai       AI Provider 适配、结构化校验与规则回退
-packages/auth     会话认证与密码哈希
-packages/storage  私有附件安全存储规则
-packages/ui       共享基础 UI 原语
-prisma            数据模型与数据库迁移
-docs              产品、架构、模块、UX、开发与部署文档
-ops               服务器侧轻量部署更新脚本（ops/deploy）与告警脚本（ops/alerting）
-scripts           认证、种子数据、数据诊断与代码边界检查脚本
+AreaForge/
+├── crates/
+│   ├── forge-core/        # 纯 Rust 领域引擎：SQLite WAL、FSRS 调度、HLC/LWW 增量同步、Demo 种子
+│   └── forge-server/      # Axum 同步与 Web 托管服务端：REST API、Bearer 鉴权、SHA-256 私有附件、AI 代理
+├── apps/
+│   ├── ui/                # 统一响应式前端（React 19 + Tailwind v4 + KaTeX，自动适配 Desktop / iPad / Mobile）
+│   └── tauri/             # Tauri v2 多端原生宿主（macOS / Windows / iOS / iPadOS / Android + 桌面托盘）
+├── ops/deploy/update.sh   # 生产服务器一键备份与升级脚本
+├── Dockerfile             # 单容器多阶段构建（静态前端 + Rust 服务端 + SQLite）
+└── docker-compose.yml     # 零外部数据库依赖的单容器编排
 ```
+
+---
 
 ## 本地开发
 
-环境要求：Node.js `24`、pnpm `11.7.0`、Docker Compose。
+环境要求：Rust `1.85+`、Node.js `22+`、pnpm `11+`。
 
 ```bash
+# 1. 安装前端与 Tauri CLI 依赖
 pnpm install
-docker compose up -d postgres
+
+# 2. 运行全量质量门禁（UI 类型检查/单测/构建 + Rust fmt/clippy/单测与集成测试）
+pnpm check
+
+# 3. 启动 Web + 同步服务器模式（访问 http://localhost:3000）
+pnpm build:ui
+FORGE_ALLOW_UNAUTHENTICATED=true cargo run -p forge-server
+
+# 4. 启动原生桌面端开发模式（macOS / Windows，本地 SQLite 零延迟）
+pnpm dev:desktop
+```
+
+### iOS / iPadOS 与多端构建
+
+```bash
+# 初始化并检查 iOS / iPadOS 原生工程（需 macOS + Xcode）
+pnpm --filter @areaforge/tauri tauri ios init
+cargo check --manifest-path apps/tauri/src-tauri/Cargo.toml --target aarch64-apple-ios
+
+# 打包当前桌面端安装包（macOS .dmg / Windows .msi）
+pnpm build:desktop
+```
+
+推送 `v*.*.*` Tag 至 GitHub 后，`.github/workflows/release.yml` 将自动并行构建并发布：
+- macOS `.dmg`
+- Windows `.msi` / `.exe`
+- Android `.apk`
+- GHCR 单容器服务端镜像 `ghcr.io/areasong/areaforge`
+
+---
+
+## 服务器一键部署（单容器 SQLite）
+
+无需安装 PostgreSQL 或 Redis，全部数据保存在 `./data/areaforge.db` 与 `./data/uploads/`：
+
+```bash
 cp .env.example .env
+# 编辑 .env 设置强随机 FORGE_SYNC_TOKEN
+docker compose up -d
 ```
 
-按 `.env.example` 填写本地配置（`AUTH_SESSION_SECRET`、`AUTH_ADMIN_EMAIL`、`UPLOAD_DIR` 等），并生成管理员密码哈希写入 `AUTH_ADMIN_PASSWORD_HASH`：
-
-```bash
-pnpm auth:hash '<your-password>'
-```
-
-执行数据库迁移、初始化管理员并启动开发服务：
-
-```bash
-pnpm db:generate
-pnpm db:migrate:dev
-pnpm db:seed
-pnpm dev
-```
-
-默认访问地址为 `http://localhost:3000`。详细说明见 [本地开发与环境搭建](docs/development/setup.md)。
-
-## 常用命令
-
-| 命令 | 用途 |
-|---|---|
-| `pnpm dev` | 启动本地开发服务器 |
-| `pnpm check` | 运行完整本地门禁（架构边界、文档链接、类型检查、单测、Lint、Prisma 校验、构建） |
-| `pnpm arch:check` | 检查分层依赖、前端组件边界与组件行数上限 |
-| `pnpm docs:links` | 检查全仓 Markdown 相对路径链接完整性 |
-| `pnpm typecheck` | 生成 Prisma Client 并运行全仓 TypeScript 类型检查 |
-| `pnpm test` | 运行全仓单元测试 |
-| `pnpm lint` | 运行 Web ESLint 检查 |
-| `pnpm build` | 构建生产版 Next.js 应用 |
-| `pnpm db:migrate:dev` / `pnpm db:seed` | 本地开发迁移与管理员初始化 |
-| `pnpm ops:doctor` | 数据库状态一致性只读诊断 |
-
-## 部署与更新
-
-生产环境采用 Docker Compose + PostgreSQL + Nginx HTTPS；推送 `vX.Y.Z` tag 自动通过 GitHub Release 构建并推送 GHCR 镜像，服务器侧运行 `./ops/deploy/update.sh vX.Y.Z` 即可顺序完成数据库备份、迁移、切换与健康检查。详见：
-
-- [版本发布与服务器运维](docs/development/release-and-ops.md)
-- [操作者上手指南](docs/deployment/operator-onboarding.md)
-- [Docker Compose 部署](docs/deployment/docker-compose.md)
-- [备份与恢复](docs/deployment/backup-restore.md)
-- [版本历史](CHANGELOG.md)
+后续升级执行 `./ops/deploy/update.sh`，脚本会自动备份 SQLite 数据库、拉取最新镜像并校验 `/api/health`。

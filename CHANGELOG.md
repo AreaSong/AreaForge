@@ -8,6 +8,23 @@
 
 暂无。
 
+## [2.0.0] - 2026-12-29
+
+全面重构为 **Local-First（本地优先）多端同步架构**，以 **Rust + SQLite WAL + Tauri v2 + React 19** 统一覆盖 **macOS / Windows / iOS / iPadOS / Android / Web PWA**，彻底告别旧版 Next.js + PostgreSQL 重型单体部署。
+
+### Added
+
+- **`crates/forge-core`（纯 Rust 领域引擎）**：内置 SQLite WAL 持久化（12 张核心表 + `sync_oplog` 增量同步日志）、四键 FSRS 间隔复习算法（`Again / Hard / Good / Easy`）、全局单活跃专注秒表与一键收口、基于 HLC（混合逻辑时钟）与 LWW 的离线双向增量同步，以及默认 2027 考研演示数据种子。
+- **`crates/forge-server`（单容器 Axum 同步与 Web 服务端）**：复用 `forge-core` SQLite 引擎，提供全量 REST API、`/api/sync` 增量同步端点、Bearer 鉴权中间件、SHA-256 私有附件上传/读取，以及 OpenAI 兼容 AI 督战/闪卡提炼接口（留空自动回退本地确定性引擎）。
+- **`apps/ui`（统一三端自适应界面）**：Dark Glass + Teal Glow 高密度界面，支持 Desktop（左侧导航 + 顶部动态状态胶囊 + `⌘K` 命令面板 + 置顶迷你秒表）、iPad（图标栏 + 考纲/错题分栏视图）与 Mobile（Safe Area + 单手底部 5-Tab 栏）；完整内置 KaTeX 数学公式渲染与移动端拍照上传。
+- **`apps/tauri`（Tauri v2 多端原生宿主）**：共享本地 SQLite 零延迟读写；桌面端支持 macOS 菜单栏 / Windows 系统托盘实时秒表显示与置顶迷你小窗模式；通过 `#[cfg(desktop)]` 严格隔离桌面 API，支持 iOS / iPadOS（`aarch64-apple-ios`）与 Android 构建。
+- **单容器与多端发布链路**：提供多阶段 `Dockerfile`、`docker-compose.yml`、带 SQLite 自动备份的 `ops/deploy/update.sh`，以及并行产出 macOS `.dmg`、Windows `.msi/.exe`、Android `.apk` 与 GHCR 镜像的 `.github/workflows/release.yml`。
+
+### Changed
+
+- 业务入口精炼为五大高频核心模块：**今日行动（Today）**、**专注秒表（Focus）**、**考纲与错题（Vault）**、**模考洞察（Insights）**、**多端设置（Settings）**，移除繁琐的收件箱与审批流中间层。
+- 移除对 PostgreSQL 容器、Prisma 与 Next.js 运行时的全部依赖，单容器即可完整运行服务端与 Web PWA。
+
 ## [1.3.0] - 2026-12-29
 
 ### Added
@@ -198,7 +215,8 @@
 - 恢复模式：规则触发与手动触发的最小任务恢复流程。
 - 私有交付：Docker Compose 生产编排、备份与恢复流程、GitHub Release 服务器侧自动更新器。
 
-[Unreleased]: https://github.com/AreaSong/AreaForge/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/AreaSong/AreaForge/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/AreaSong/AreaForge/compare/v1.3.0...v2.0.0
 [1.3.0]: https://github.com/AreaSong/AreaForge/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/AreaSong/AreaForge/compare/v1.1.2...v1.2.0
 [1.1.2]: https://github.com/AreaSong/AreaForge/compare/v1.1.1...v1.1.2

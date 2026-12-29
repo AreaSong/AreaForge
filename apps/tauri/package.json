@@ -1,0 +1,12 @@
+{
+  "name": "@areaforge/tauri",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.9.0"
+  }
+}

@@ -1,64 +1,52 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# AreaForge 轻量服务器侧更新脚本：备份数据库 -> 执行 Prisma 迁移 -> 拉取并切换 Web 容器 -> 健康检查
-TAG="${1:-}"
-if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-  echo "Usage: $0 <vX.Y.Z>" >&2
+# AreaForge V2 单容器服务器升级脚本：升级前自动备份 SQLite 数据库并做健康检查
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+DATA_DIR="${ROOT_DIR}/data"
+BACKUP_DIR="${ROOT_DIR}/backups"
+PORT="${AREAFORGE_PORT:-3000}"
+
+cd "${ROOT_DIR}"
+
+if [[ ! -f ".env" ]]; then
+  echo "[AreaForge] 未找到 .env，请先从 .env.example 复制并配置 FORGE_SYNC_TOKEN。" >&2
   exit 1
 fi
 
-APP_DIR="${AREAFORGE_APP_DIR:-$(pwd)}"
-COMPOSE_FILE="${AREAFORGE_COMPOSE_FILE:-${APP_DIR}/docker-compose.prod.yml}"
-ENV_FILE="${AREAFORGE_ENV_FILE:-${APP_DIR}/.env}"
-IMAGE_OWNER="${AREAFORGE_IMAGE_OWNER:-areasong}"
-BACKUP_ROOT="${AREAFORGE_BACKUP_DIR:-${APP_DIR}/backups}"
-
-if [[ ! -f "$COMPOSE_FILE" || ! -f "$ENV_FILE" ]]; then
-  echo "Error: compose file ($COMPOSE_FILE) or env file ($ENV_FILE) not found." >&2
-  exit 1
+ENV_PORT="$(grep -E '^AREAFORGE_PORT=' .env | tail -n 1 | cut -d '=' -f 2- | tr -dc '0-9' || true)"
+if [[ -n "${ENV_PORT}" ]]; then
+  PORT="${ENV_PORT}"
 fi
 
-# 读取部署所需环境变量（POSTGRES_USER / POSTGRES_DB / POSTGRES_PASSWORD / WEB_PORT）
-set -a
-# shellcheck source=/dev/null
-source "$ENV_FILE"
-set +a
+mkdir -p "${DATA_DIR}" "${BACKUP_DIR}"
 
-WEB_IMAGE="ghcr.io/${IMAGE_OWNER}/areaforge-web:${TAG}"
-MIGRATION_IMAGE="ghcr.io/${IMAGE_OWNER}/areaforge-migration:${TAG}"
-WEB_PORT="${WEB_PORT:-3000}"
-TIMESTAMP="$(date -u +%Y%m%dT%H%M%SZ)"
-BACKUP_FILE="${BACKUP_ROOT}/areaforge-${TAG}-${TIMESTAMP}.sql.gz"
+if [[ -f "${DATA_DIR}/areaforge.db" ]]; then
+  STAMP="$(date +%Y%m%d-%H%M%S)"
+  BACKUP_FILE="${BACKUP_DIR}/areaforge-${STAMP}.db"
+  if command -v sqlite3 >/dev/null 2>&1; then
+    sqlite3 "${DATA_DIR}/areaforge.db" ".backup '${BACKUP_FILE}'"
+  else
+    cp "${DATA_DIR}/areaforge.db" "${BACKUP_FILE}"
+  fi
+  echo "[AreaForge] 已备份 SQLite 数据库至 ${BACKUP_FILE}"
+fi
 
-mkdir -p "$BACKUP_ROOT"
+echo "[AreaForge] 拉取最新服务端镜像..."
+docker compose pull areaforge
 
-echo "[1/4] Backing up PostgreSQL -> ${BACKUP_FILE}"
-docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" exec -T postgres \
-  pg_dump -U "${POSTGRES_USER:?POSTGRES_USER is required}" "${POSTGRES_DB:?POSTGRES_DB is required}" \
-  | gzip -c > "$BACKUP_FILE"
+echo "[AreaForge] 平滑重建并启动服务..."
+docker compose up -d --remove-orphans areaforge
 
-echo "[2/4] Pulling images (${WEB_IMAGE}, ${MIGRATION_IMAGE})"
-docker pull "$MIGRATION_IMAGE"
-docker pull "$WEB_IMAGE"
-
-echo "[3/4] Running Prisma migrations"
-NETWORK_NAME="$(docker inspect -f '{{range $k,$v := .NetworkSettings.Networks}}{{$k}}{{end}}' areaforge-postgres)"
-docker run --rm --network "$NETWORK_NAME" \
-  -e "DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${POSTGRES_DB}" \
-  "$MIGRATION_IMAGE"
-
-echo "[4/4] Switching Web container and verifying /api/health"
-AREAFORGE_IMAGE="$WEB_IMAGE" APP_VERSION="${TAG#v}" \
-  docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" up -d --no-deps web
-
-for _ in $(seq 1 30); do
-  if curl -fsS "http://127.0.0.1:${WEB_PORT}/api/health" | grep -q '"ok":true'; then
-    echo "Update succeeded: AreaForge ${TAG} is healthy."
+echo "[AreaForge] 等待 /api/health 就绪..."
+for _ in $(seq 1 20); do
+  if curl -fsS "http://127.0.0.1:${PORT}/api/health" >/dev/null 2>&1; then
+    echo "[AreaForge] 升级成功，服务已就绪。"
     exit 0
   fi
-  sleep 2
+  sleep 1
 done
 
-echo "Error: health check failed after switching to ${TAG}. Backup saved at ${BACKUP_FILE}." >&2
+echo "[AreaForge] 健康检查超时，请查看 docker compose logs areaforge" >&2
 exit 1
