@@ -1,4 +1,5 @@
 mod commands;
+mod commands_cockpit;
 #[cfg(desktop)]
 mod tray;
 
@@ -58,6 +59,27 @@ pub fn run() {
             commands::export_sync_changes,
             commands::apply_sync_changes,
             commands::toggle_mini_window,
+            commands_cockpit::upsert_knowledge_point,
+            commands_cockpit::delete_knowledge_point,
+            commands_cockpit::upsert_resource,
+            commands_cockpit::delete_resource,
+            commands_cockpit::import_learning_tree,
+            commands_cockpit::record_mistake_practice,
+            commands_cockpit::upsert_retest,
+            commands_cockpit::submit_retest,
+            commands_cockpit::delete_retest,
+            commands_cockpit::upsert_stage,
+            commands_cockpit::delete_stage,
+            commands_cockpit::upsert_plan_draft,
+            commands_cockpit::resolve_plan_draft,
+            commands_cockpit::upsert_period_review,
+            commands_cockpit::upsert_motivation,
+            commands_cockpit::delete_motivation,
+            commands_cockpit::set_recovery_stage,
+            commands_cockpit::log_manual_focus,
+            commands_cockpit::save_canvas_layout,
+            commands_cockpit::export_full_bundle,
+            commands_cockpit::import_full_bundle,
         ])
         .run(tauri::generate_context!())
         .expect("运行 AreaForge 原生宿主失败");

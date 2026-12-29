@@ -2,6 +2,7 @@ mod ai;
 mod attachments;
 mod auth;
 mod routes;
+mod routes_cockpit;
 
 use std::net::SocketAddr;
 use std::path::PathBuf;

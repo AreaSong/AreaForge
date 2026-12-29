@@ -9,8 +9,8 @@ use uuid::Uuid;
 use crate::error::{ForgeError, ForgeResult};
 use crate::hlc::HlcClock;
 use crate::models::{
-    AppSettings, BootstrapPayload, Subject, UpdateSettingsInput, UpsertSubjectInput,
-    UpsertWorkspaceInput, Workspace,
+    AppSettings, BootstrapPayload, Subject, SyncApplyReport, SyncBatch, UpdateSettingsInput,
+    UpsertSubjectInput, UpsertWorkspaceInput, Workspace,
 };
 use crate::schema::init_schema;
 
@@ -92,15 +92,40 @@ impl ForgeStore {
             return Err(ForgeError::Validation("工作区名称不能为空".into()));
         }
         let mut guard = self.lock()?;
+        let existing = input
+            .id
+            .as_deref()
+            .and_then(|id| load_workspace_opt(&guard.conn, id).ok().flatten());
         let hlc = guard.next_hlc()?;
         let ws = Workspace {
             id: input.id.unwrap_or_else(|| Uuid::new_v4().to_string()),
             name,
             target_exam_date: input.target_exam_date.filter(|s| !s.trim().is_empty()),
             daily_goal_minutes: input.daily_goal_minutes.clamp(30, 960),
+            recovery_stage: existing.as_ref().map(|w| w.recovery_stage).unwrap_or(0),
+            recovery_started_at: existing.and_then(|w| w.recovery_started_at),
             updated_hlc: hlc.clone(),
             deleted: false,
         };
+        save_workspace_row(&guard.conn, &ws)?;
+        append_oplog(&guard.conn, &hlc, "workspaces", &ws.id, &ws)?;
+        Ok(ws)
+    }
+
+    pub fn set_recovery_stage(&self, workspace_id: &str, stage: i64) -> ForgeResult<Workspace> {
+        let mut guard = self.lock()?;
+        let Some(mut ws) = load_workspace_opt(&guard.conn, workspace_id)? else {
+            return Err(ForgeError::NotFound("工作区不存在".into()));
+        };
+        let clamped = stage.clamp(0, 3);
+        ws.recovery_stage = clamped;
+        ws.recovery_started_at = if clamped > 0 {
+            Some(Utc::now().to_rfc3339())
+        } else {
+            None
+        };
+        let hlc = guard.next_hlc()?;
+        ws.updated_hlc = hlc.clone();
         save_workspace_row(&guard.conn, &ws)?;
         append_oplog(&guard.conn, &hlc, "workspaces", &ws.id, &ws)?;
         Ok(ws)
@@ -128,6 +153,8 @@ impl ForgeStore {
             workspace_id: input.workspace_id,
             name,
             color: input.color,
+            group_name: input.group_name.filter(|s| !s.trim().is_empty()),
+            weekly_budget_minutes: input.weekly_budget_minutes.unwrap_or(300).clamp(30, 3000),
             target_weight: input.target_weight.clamp(1, 100),
             sort_order,
             updated_hlc: hlc.clone(),
@@ -144,7 +171,7 @@ impl ForgeStore {
         let existing: Option<Subject> = guard
             .conn
             .query_row(
-                "SELECT id, workspace_id, name, color, target_weight, sort_order, updated_hlc, deleted FROM subjects WHERE id = ?1",
+                "SELECT id, workspace_id, name, color, group_name, weekly_budget_minutes, target_weight, sort_order, updated_hlc, deleted FROM subjects WHERE id = ?1",
                 params![subject_id],
                 row_to_subject,
             )
@@ -166,7 +193,9 @@ impl ForgeStore {
         let syllabus_nodes = self.list_syllabus_nodes(&workspace.id)?;
         let tasks = self.list_tasks(&workspace.id)?;
         let active_focus = self.get_active_focus(&workspace.id)?;
-        let today_focus_minutes = self.today_focus_minutes(&workspace.id, &today)?;
+        let recent_sessions = self.list_recent_sessions(&workspace.id, 60)?;
+        let (today_focus_minutes, today_effective_minutes) =
+            self.today_focus_totals(&workspace.id, &today)?;
         let cards = self.list_cards(&workspace.id)?;
         let now_iso = Utc::now().to_rfc3339();
         let due_card_ids: Vec<String> = cards
@@ -174,30 +203,44 @@ impl ForgeStore {
             .filter(|c| c.due_at <= now_iso)
             .map(|c| c.id.clone())
             .collect();
-        let exams = self.list_exams(&workspace.id)?;
-        let today_review = self.get_daily_review(&workspace.id, &today)?;
         let next_action = crate::tasks::compute_next_action(
             active_focus.as_ref(),
             &tasks,
             due_card_ids.len(),
             &subjects,
         );
-        let settings = self.get_settings()?;
-
         Ok(BootstrapPayload {
+            knowledge_points: self.list_knowledge_points(&workspace.id)?,
+            resources: self.list_resources(&workspace.id)?,
+            retests: self.list_retests(&workspace.id)?,
+            exams: self.list_exams(&workspace.id)?,
+            stages: self.list_stages(&workspace.id)?,
+            plan_drafts: self.list_plan_drafts(&workspace.id)?,
+            period_reviews: self.list_period_reviews(&workspace.id)?,
+            motivations: self.list_motivations(&workspace.id)?,
+            canvas_layouts: self.list_canvas_layouts(&workspace.id)?,
+            today_review: self.get_daily_review(&workspace.id, &today)?,
+            settings: self.get_settings()?,
             workspace,
             subjects,
             syllabus_nodes,
             tasks,
             active_focus,
+            recent_sessions,
             today_focus_minutes,
+            today_effective_minutes,
             cards,
             due_card_ids,
-            exams,
-            today_review,
             next_action,
-            settings,
         })
+    }
+
+    pub fn export_full_bundle(&self) -> ForgeResult<SyncBatch> {
+        self.export_changes("", 2000)
+    }
+
+    pub fn import_full_bundle(&self, batch: &SyncBatch) -> ForgeResult<SyncApplyReport> {
+        self.apply_changes(batch)
     }
 
     pub(crate) fn ensure_active_workspace(&self) -> ForgeResult<Workspace> {
@@ -206,7 +249,7 @@ impl ForgeStore {
             guard
                 .conn
                 .query_row(
-                    "SELECT id, name, target_exam_date, daily_goal_minutes, updated_hlc, deleted FROM workspaces WHERE deleted = 0 ORDER BY updated_hlc ASC LIMIT 1",
+                    "SELECT id, name, target_exam_date, daily_goal_minutes, recovery_stage, recovery_started_at, updated_hlc, deleted FROM workspaces WHERE deleted = 0 ORDER BY updated_hlc ASC LIMIT 1",
                     [],
                     row_to_workspace,
                 )
@@ -226,7 +269,7 @@ impl ForgeStore {
     pub fn list_subjects(&self, workspace_id: &str) -> ForgeResult<Vec<Subject>> {
         let guard = self.lock()?;
         let mut stmt = guard.conn.prepare(
-            "SELECT id, workspace_id, name, color, target_weight, sort_order, updated_hlc, deleted
+            "SELECT id, workspace_id, name, color, group_name, weekly_budget_minutes, target_weight, sort_order, updated_hlc, deleted
              FROM subjects WHERE workspace_id = ?1 AND deleted = 0 ORDER BY sort_order ASC, name ASC",
         )?;
         let rows = stmt
@@ -306,33 +349,47 @@ pub(crate) fn append_oplog<T: Serialize>(
 
 pub(crate) fn save_workspace_row(conn: &Connection, ws: &Workspace) -> ForgeResult<()> {
     conn.execute(
-        "INSERT INTO workspaces (id, name, target_exam_date, daily_goal_minutes, updated_hlc, deleted)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+        "INSERT INTO workspaces (id, name, target_exam_date, daily_goal_minutes, recovery_stage, recovery_started_at, updated_hlc, deleted)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
          ON CONFLICT(id) DO UPDATE SET
            name = excluded.name,
            target_exam_date = excluded.target_exam_date,
            daily_goal_minutes = excluded.daily_goal_minutes,
+           recovery_stage = excluded.recovery_stage,
+           recovery_started_at = excluded.recovery_started_at,
            updated_hlc = excluded.updated_hlc,
            deleted = excluded.deleted",
-        params![ws.id, ws.name, ws.target_exam_date, ws.daily_goal_minutes, ws.updated_hlc, ws.deleted as i64],
+        params![ws.id, ws.name, ws.target_exam_date, ws.daily_goal_minutes, ws.recovery_stage, ws.recovery_started_at, ws.updated_hlc, ws.deleted as i64],
     )?;
     Ok(())
 }
 
 pub(crate) fn save_subject_row(conn: &Connection, s: &Subject) -> ForgeResult<()> {
     conn.execute(
-        "INSERT INTO subjects (id, workspace_id, name, color, target_weight, sort_order, updated_hlc, deleted)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
+        "INSERT INTO subjects (id, workspace_id, name, color, group_name, weekly_budget_minutes, target_weight, sort_order, updated_hlc, deleted)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
          ON CONFLICT(id) DO UPDATE SET
            name = excluded.name,
            color = excluded.color,
+           group_name = excluded.group_name,
+           weekly_budget_minutes = excluded.weekly_budget_minutes,
            target_weight = excluded.target_weight,
            sort_order = excluded.sort_order,
            updated_hlc = excluded.updated_hlc,
            deleted = excluded.deleted",
-        params![s.id, s.workspace_id, s.name, s.color, s.target_weight, s.sort_order, s.updated_hlc, s.deleted as i64],
+        params![s.id, s.workspace_id, s.name, s.color, s.group_name, s.weekly_budget_minutes, s.target_weight, s.sort_order, s.updated_hlc, s.deleted as i64],
     )?;
     Ok(())
+}
+
+fn load_workspace_opt(conn: &Connection, id: &str) -> ForgeResult<Option<Workspace>> {
+    conn.query_row(
+        "SELECT id, name, target_exam_date, daily_goal_minutes, recovery_stage, recovery_started_at, updated_hlc, deleted FROM workspaces WHERE id = ?1",
+        params![id],
+        row_to_workspace,
+    )
+    .optional()
+    .map_err(ForgeError::from)
 }
 
 fn read_settings(guard: &StoreInner) -> ForgeResult<AppSettings> {
@@ -354,8 +411,10 @@ fn row_to_workspace(row: &rusqlite::Row<'_>) -> rusqlite::Result<Workspace> {
         name: row.get(1)?,
         target_exam_date: row.get(2)?,
         daily_goal_minutes: row.get(3)?,
-        updated_hlc: row.get(4)?,
-        deleted: row.get::<_, i64>(5)? != 0,
+        recovery_stage: row.get(4)?,
+        recovery_started_at: row.get(5)?,
+        updated_hlc: row.get(6)?,
+        deleted: row.get::<_, i64>(7)? != 0,
     })
 }
 
@@ -365,9 +424,11 @@ fn row_to_subject(row: &rusqlite::Row<'_>) -> rusqlite::Result<Subject> {
         workspace_id: row.get(1)?,
         name: row.get(2)?,
         color: row.get(3)?,
-        target_weight: row.get(4)?,
-        sort_order: row.get(5)?,
-        updated_hlc: row.get(6)?,
-        deleted: row.get::<_, i64>(7)? != 0,
+        group_name: row.get(4)?,
+        weekly_budget_minutes: row.get(5)?,
+        target_weight: row.get(6)?,
+        sort_order: row.get(7)?,
+        updated_hlc: row.get(8)?,
+        deleted: row.get::<_, i64>(9)? != 0,
     })
 }

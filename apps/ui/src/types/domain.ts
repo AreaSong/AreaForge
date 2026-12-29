@@ -1,12 +1,16 @@
+export * from "./cockpit";
+
 export type ReviewRating = "again" | "hard" | "good" | "easy";
-export type NavTab = "today" | "focus" | "vault" | "insights" | "settings";
 export type DeviceTier = "desktop" | "tablet" | "mobile";
+export type WorkbenchId = "focus" | "today" | "knowledge" | "test" | "roadmap" | "settings";
 
 export interface Workspace {
   id: string;
   name: string;
   targetExamDate: string | null;
   dailyGoalMinutes: number;
+  recoveryStage: number;
+  recoveryStartedAt: string | null;
   updatedHlc: string;
   deleted: boolean;
 }
@@ -16,6 +20,8 @@ export interface Subject {
   workspaceId: string;
   name: string;
   color: string;
+  groupName: string | null;
+  weeklyBudgetMinutes: number;
   targetWeight: number;
   sortOrder: number;
   updatedHlc: string;
@@ -27,6 +33,7 @@ export interface SyllabusNode {
   subjectId: string;
   parentId: string | null;
   title: string;
+  status: "unstarted" | "learning" | "covered" | "verified" | "deferred";
   importance: number;
   masteryScore: number;
   sortOrder: number;
@@ -55,8 +62,10 @@ export interface FocusSession {
   subjectId: string;
   taskId: string | null;
   status: "running" | "paused" | "completed" | "cancelled";
+  mode: "flow" | "pomo25" | "spec45" | "deep60" | "deep90" | "manual";
   goalMinutes: number;
   accumulatedSecs: number;
+  effectiveSecs: number;
   startedAt: string;
   lastResumedAt: string | null;
   endedAt: string | null;
@@ -75,6 +84,10 @@ export interface KnowledgeCard {
   front: string;
   back: string;
   errorTag: string | null;
+  masteryState: "understood" | "fuzzy" | "unknown" | "relearn" | "pre_exam";
+  revision: number;
+  lastPracticePassed: boolean | null;
+  practiceCount: number;
   attachments: string[];
   stability: number;
   difficulty: number;
@@ -91,6 +104,15 @@ export interface ExamSubjectScore {
   fullScore: number;
 }
 
+export interface ExamLossItem {
+  id: string;
+  subjectId: string | null;
+  syllabusNodeId: string | null;
+  lostScore: number;
+  reasonCategory: string;
+  detail: string;
+}
+
 export interface ExamRecord {
   id: string;
   workspaceId: string;
@@ -98,8 +120,12 @@ export interface ExamRecord {
   examDate: string;
   totalScore: number;
   fullScore: number;
+  targetScore: number;
+  status: "draft" | "confirmed";
+  durationMinutes: number;
   subjectScores: ExamSubjectScore[];
   weakNodeIds: string[];
+  lossItems: ExamLossItem[];
   notes: string | null;
   updatedHlc: string;
   deleted: boolean;
@@ -112,6 +138,9 @@ export interface DailyReview {
   energyScore: number;
   highlight: string;
   nextFocus: string;
+  deviationNote: string;
+  effectiveAction: string;
+  moodTags: string[];
   updatedHlc: string;
   deleted: boolean;
 }
@@ -134,58 +163,6 @@ export interface NextActionSuggestion {
   subjectId: string | null;
   taskId: string | null;
   dueCardsCount: number;
-}
-
-export interface BootstrapPayload {
-  workspace: Workspace;
-  subjects: Subject[];
-  syllabusNodes: SyllabusNode[];
-  tasks: StudyTask[];
-  activeFocus: FocusSession | null;
-  todayFocusMinutes: number;
-  cards: KnowledgeCard[];
-  dueCardIds: string[];
-  exams: ExamRecord[];
-  todayReview: DailyReview | null;
-  nextAction: NextActionSuggestion;
-  settings: AppSettings;
-}
-
-export interface DailyHeatPoint {
-  date: string;
-  minutes: number;
-  sessions: number;
-}
-
-export interface SubjectInsight {
-  subjectId: string;
-  name: string;
-  color: string;
-  focusMinutes14d: number;
-  masteryPercent: number;
-  dueCards: number;
-  totalCards: number;
-}
-
-export interface WeakNodeInsight {
-  nodeId: string;
-  subjectId: string;
-  title: string;
-  masteryScore: number;
-  lossHits: number;
-  mistakeCount: number;
-}
-
-export interface InsightsSummary {
-  totalFocusMinutes7d: number;
-  totalFocusMinutes14d: number;
-  avgUnderstanding14d: number;
-  matureCards: number;
-  totalCards: number;
-  latestExamScore: number | null;
-  dailyHeat: DailyHeatPoint[];
-  subjectInsights: SubjectInsight[];
-  weakNodes: WeakNodeInsight[];
 }
 
 export interface SyncRecord {
@@ -219,6 +196,14 @@ export interface AiCardDraftResponse {
   front: string;
   back: string;
   errorTag: string | null;
+}
+
+export interface UniversalDraftResponse {
+  source: string;
+  kind: string;
+  title: string;
+  content: string;
+  extra: string | null;
 }
 
 export interface UploadResponse {

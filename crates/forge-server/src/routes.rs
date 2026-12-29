@@ -73,6 +73,7 @@ pub fn api_router() -> Router<AppState> {
         )
         .route("/ai/coach", post(ai::generate_coach_brief))
         .route("/ai/card-draft", post(ai::generate_card_draft))
+        .merge(crate::routes_cockpit::cockpit_router())
 }
 
 async fn health(State(state): State<AppState>) -> Json<serde_json::Value> {
@@ -254,7 +255,7 @@ async fn seed_demo(State(state): State<AppState>) -> Response {
     to_json(seed_demo_dataset(&state.store).and_then(|_| state.store.bootstrap()))
 }
 
-fn to_json<T: Serialize>(result: Result<T, ForgeError>) -> Response {
+pub(crate) fn to_json<T: Serialize>(result: Result<T, ForgeError>) -> Response {
     match result {
         Ok(value) => Json(value).into_response(),
         Err(err) => map_error(err),

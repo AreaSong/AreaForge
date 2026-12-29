@@ -180,6 +180,88 @@ async fn try_remote_card(
     })
 }
 
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UniversalDraftRequest {
+    pub kind: String,
+    pub context: String,
+    pub subject_name: Option<String>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UniversalDraftResponse {
+    pub source: String,
+    pub kind: String,
+    pub title: String,
+    pub content: String,
+    pub extra: Option<String>,
+}
+
+pub async fn generate_universal_draft(
+    State(state): State<AppState>,
+    Json(input): Json<UniversalDraftRequest>,
+) -> Json<UniversalDraftResponse> {
+    let ctx = input.context.trim();
+    let subj = input.subject_name.as_deref().unwrap_or("核心科目");
+    if let Ok(settings) = state.store.get_settings() {
+        let (base, key, model) = resolve_ai_creds(&settings, &state.ai_env);
+        let prompt = format!(
+            "你是考研学习督战助手，请基于白名单上下文生成类型为 `{}` 的草稿（严禁编造事实），返回 JSON：{{\"title\":\"...\",\"content\":\"...\",\"extra\":\"可选补充\"}}。\n科目：{subj}\n上下文：{ctx}",
+            input.kind
+        );
+        if let Some(raw) = call_openai_compatible(base, key, model, &prompt).await {
+            if let Ok(v) = serde_json::from_str::<serde_json::Value>(&raw) {
+                let title = v["title"].as_str().unwrap_or("").trim().to_string();
+                let content = v["content"].as_str().unwrap_or("").trim().to_string();
+                if !title.is_empty() && !content.is_empty() {
+                    return Json(UniversalDraftResponse {
+                        source: "openai_compatible".into(),
+                        kind: input.kind,
+                        title,
+                        content,
+                        extra: v["extra"].as_str().map(String::from),
+                    });
+                }
+            }
+        }
+    }
+    Json(local_universal_fallback(&input.kind, subj, ctx))
+}
+
+fn local_universal_fallback(kind: &str, subj: &str, ctx: &str) -> UniversalDraftResponse {
+    let first = ctx.lines().next().unwrap_or("核心薄弱环节").trim();
+    let (title, content, extra) = match kind {
+        "learning_tree" => (
+            format!("{subj} 建议考纲树"),
+            format!("- {first}\n  - 基础定义与核心定理\n  - 高频题型与边界陷阱\n  - 真题闭卷验证"),
+            Some("可直接粘贴至考纲批量导入".into()),
+        ),
+        "plan_draft" => (
+            format!("【{subj}】专项突破：{first}"),
+            format!("建议先安排 1 轮 45 分钟专项专注，完成后整理 1 张核心错题卡。依据：{ctx}"),
+            Some("45".into()),
+        ),
+        "motivation" => (
+            "低能量重启锚点".into(),
+            format!("此刻不需要赢下整个备考季，只需要按下 5 分钟计时器，把「{first}」写下第一行。"),
+            Some("quote".into()),
+        ),
+        _ => (
+            format!("【{subj}】如何辨析并掌握：{first}？"),
+            format!("核心解析：\n{ctx}\n\n建议 24 小时内独立闭卷复述一遍。"),
+            Some("待巩固考点".into()),
+        ),
+    };
+    UniversalDraftResponse {
+        source: "local_rule_fallback".into(),
+        kind: kind.into(),
+        title,
+        content,
+        extra,
+    }
+}
+
 async fn call_openai_compatible(
     base_url: &str,
     api_key: &str,

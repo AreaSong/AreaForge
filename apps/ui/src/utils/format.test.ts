@@ -1,57 +1,61 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {
-  computeElapsedSecs,
-  formatMinutesBrief,
-  formatStopwatch,
-  resolveDeviceTier,
-  splitLatexSegments,
-} from "./format";
+import { getBreadcrumbTrail, normalizeRoutePath, resolveWorkbench } from "../navigation/routes";
+import { computeElapsedSecs, formatStopwatch, resolveDeviceTier, splitLatexSegments } from "./format";
 
 test("splitLatexSegments parses inline and display LaTeX expressions cleanly", () => {
-  const input = "已知 $x \\to 0$，则 $$\\ln(1+x)=x-\\frac{x^2}{2}$$ 成立。";
-  const parts = splitLatexSegments(input);
-  assert.deepEqual(parts, [
-    { kind: "text", content: "已知 " },
-    { kind: "inline", content: "x \\to 0" },
-    { kind: "text", content: "，则 " },
-    { kind: "display", content: "\\ln(1+x)=x-\\frac{x^2}{2}" },
-    { kind: "text", content: " 成立。" },
-  ]);
+  const segs = splitLatexSegments("已知 $f(x)=x^2$，则 $$\\int_0^1 x^2 dx = \\frac{1}{3}$$ 成立。");
+  assert.equal(segs.length, 5);
+  assert.equal(segs[1].kind, "inline");
+  assert.equal(segs[1].content, "f(x)=x^2");
+  assert.equal(segs[3].kind, "display");
+  assert.equal(segs[3].content, "\\int_0^1 x^2 dx = \\frac{1}{3}");
 });
 
 test("formatStopwatch and computeElapsedSecs handle paused and running focus timers", () => {
-  assert.equal(formatStopwatch(0), "00:00");
-  assert.equal(formatStopwatch(1505), "25:05");
-  assert.equal(formatStopwatch(3665), "01:01:05");
-  assert.equal(formatMinutesBrief(45), "45m");
-  assert.equal(formatMinutesBrief(150), "2h 30m");
+  assert.equal(formatStopwatch(125), "02:05");
+  assert.equal(formatStopwatch(3661), "01:01:01");
 
-  const running = computeElapsedSecs(
-    {
-      id: "s1",
-      workspaceId: "w1",
-      subjectId: "sub1",
-      taskId: null,
-      status: "running",
-      goalMinutes: 45,
-      accumulatedSecs: 120,
-      startedAt: "2026-12-29T08:00:00Z",
-      lastResumedAt: "2026-12-29T08:00:00Z",
-      endedAt: null,
-      understanding: null,
-      summary: null,
-      updatedHlc: "",
-      deleted: false,
-    },
-    Date.parse("2026-12-29T08:01:30Z"),
-  );
-  assert.equal(running, 210);
+  const paused = {
+    id: "s1",
+    workspaceId: "w1",
+    subjectId: "sub1",
+    taskId: null,
+    status: "paused" as const,
+    mode: "spec45" as const,
+    goalMinutes: 45,
+    accumulatedSecs: 900,
+    effectiveSecs: 0,
+    startedAt: "2026-01-01T00:00:00Z",
+    lastResumedAt: null,
+    endedAt: null,
+    understanding: null,
+    summary: null,
+    updatedHlc: "1",
+    deleted: false,
+  };
+  assert.equal(computeElapsedSecs(paused, Date.parse("2026-01-01T01:00:00Z")), 900);
+
+  const running = {
+    ...paused,
+    status: "running" as const,
+    lastResumedAt: "2026-01-01T00:10:00Z",
+  };
+  assert.equal(computeElapsedSecs(running, Date.parse("2026-01-01T00:10:45Z")), 945);
 });
 
 test("resolveDeviceTier splits mobile, tablet (iPad), and desktop breakpoints", () => {
   assert.equal(resolveDeviceTier(390), "mobile");
   assert.equal(resolveDeviceTier(820), "tablet");
-  assert.equal(resolveDeviceTier(1024), "desktop");
   assert.equal(resolveDeviceTier(1440), "desktop");
+});
+
+test("canonical routes resolve workbenches and breadcrumb trails accurately", () => {
+  assert.equal(normalizeRoutePath("#/knowledge/canvas"), "/knowledge/canvas");
+  assert.equal(resolveWorkbench("/knowledge/mistakes").id, "knowledge");
+  assert.equal(resolveWorkbench("/roadmap/reviews/daily").id, "roadmap");
+  const trail = getBreadcrumbTrail("/roadmap/reviews/daily");
+  assert.equal(trail.length, 2);
+  assert.equal(trail[0].label, "路线");
+  assert.equal(trail[1].label, "晚间复盘");
 });

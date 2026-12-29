@@ -2,22 +2,63 @@
 @import "katex/dist/katex.min.css";
 
 :root {
-  --forge-canvas: #070b0e;
-  --forge-surface: #0d1518;
-  --forge-raised: rgba(255, 255, 255, 0.035);
-  --forge-border: rgba(255, 255, 255, 0.085);
-  --forge-accent: #2dd4bf;
-  --forge-accent-glow: rgba(45, 212, 191, 0.16);
+  --af-canvas: #080b0f;
+  --af-surface-panel: #0d1117;
+  --af-surface: #101419;
+  --af-surface-card: #0e1619;
+  --af-surface-raised: #151a20;
+  --af-surface-subtle: rgba(255, 255, 255, 0.022);
+  --af-border-subtle: rgba(255, 255, 255, 0.055);
+  --af-border: rgba(255, 255, 255, 0.095);
+  --af-border-strong: rgba(255, 255, 255, 0.17);
+  --af-accent: #2dd4bf;
+  --af-accent-strong: #14b8a6;
+  --af-glow: 0 0 20px rgba(45, 212, 191, 0.25);
+  --af-card-pad: 1rem;
+}
+
+[data-theme="oled"] {
+  --af-canvas: #000000;
+  --af-surface-panel: #050709;
+  --af-surface: #080b0e;
+  --af-surface-card: #090e10;
+  --af-surface-raised: #10161a;
+  --af-border: rgba(255, 255, 255, 0.12);
+}
+
+[data-theme="contrast"] {
+  --af-canvas: #06090c;
+  --af-surface-panel: #0a1015;
+  --af-surface-card: #0d161b;
+  --af-border: rgba(255, 255, 255, 0.24);
+  --af-border-strong: rgba(45, 212, 191, 0.45);
+}
+
+[data-density="compact"] {
+  --af-card-pad: 0.75rem;
+}
+
+[data-scale="112"] {
+  font-size: 17px;
+}
+
+[data-scale="125"] {
+  font-size: 18.5px;
+}
+
+[data-motion="reduced"] * {
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
 }
 
 html,
 body,
 #root {
   min-height: 100%;
-  background-color: var(--forge-canvas);
+  background-color: var(--af-canvas);
   color: #f4f4f5;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB",
-    "Microsoft YaHei", sans-serif;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
 }
 
 .font-mono-num {
@@ -26,16 +67,30 @@ body,
 }
 
 .forge-card {
-  background: var(--forge-surface);
-  border: 1px solid var(--forge-border);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  background: var(--af-surface-card);
+  border: 1px solid var(--af-border);
+  padding: var(--af-card-pad);
+  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.48);
+}
+
+.forge-tile {
+  background: var(--af-surface-raised);
+  border: 1px solid var(--af-border-subtle);
 }
 
 .forge-glass {
-  background: rgba(13, 21, 24, 0.86);
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: rgba(13, 18, 22, 0.9);
+  border: 1px solid var(--af-border-strong);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.af-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--af-accent);
 }
 
 .safe-top {
@@ -46,7 +101,6 @@ body,
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* 精致自定义滚动条 */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -57,7 +111,7 @@ body,
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.13);
   border-radius: 999px;
 }
 
@@ -66,8 +120,8 @@ body,
 }
 
 .katex-display {
-  margin: 0.65rem 0 !important;
+  margin: 0.55rem 0 !important;
   overflow-x: auto;
   overflow-y: hidden;
-  padding-bottom: 0.25rem;
+  padding-bottom: 0.2rem;
 }

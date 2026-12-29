@@ -5,6 +5,7 @@ import type {
   AppSettings,
   BootstrapPayload,
   DailyReview,
+  ExamLossItem,
   ExamRecord,
   ExamSubjectScore,
   FocusSession,
@@ -19,6 +20,7 @@ import type {
   UploadResponse,
   Workspace,
 } from "../types/domain";
+import { cockpitApi } from "./transport-cockpit";
 
 const WEB_TOKEN_STORAGE_KEY = "areaforge.v2.web.syncToken";
 
@@ -40,7 +42,7 @@ export function setWebSyncToken(token: string): void {
   }
 }
 
-async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
+export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
   const headers = new Headers(init?.headers);
   if (!(init?.body instanceof FormData)) {
     headers.set("Content-Type", "application/json");
@@ -58,6 +60,8 @@ async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const forgeApi = {
+  ...cockpitApi,
+
   bootstrap(): Promise<BootstrapPayload> {
     return isTauriRuntime() ? invoke("bootstrap") : apiRequest("/api/bootstrap");
   },
@@ -84,6 +88,8 @@ export const forgeApi = {
     workspaceId: string;
     name: string;
     color: string;
+    groupName?: string | null;
+    weeklyBudgetMinutes?: number;
     targetWeight: number;
     sortOrder?: number;
   }): Promise<Subject> {
@@ -103,6 +109,7 @@ export const forgeApi = {
     subjectId: string;
     parentId?: string | null;
     title: string;
+    status?: string;
     importance: number;
     masteryScore: number;
   }): Promise<SyllabusNode> {
@@ -145,6 +152,7 @@ export const forgeApi = {
     workspaceId: string;
     subjectId: string;
     taskId?: string | null;
+    mode?: string;
     goalMinutes: number;
   }): Promise<FocusSession> {
     return isTauriRuntime()
@@ -167,6 +175,7 @@ export const forgeApi = {
   completeFocus(input: {
     sessionId: string;
     understanding: number;
+    effectiveMinutes?: number;
     summary?: string;
     markTaskDone?: boolean;
     quickCard?: {
@@ -189,9 +198,14 @@ export const forgeApi = {
 
   saveDailyReview(input: {
     workspaceId: string;
+    reviewDate?: string;
     energyScore: number;
     highlight: string;
     nextFocus: string;
+    deviationNote?: string;
+    effectiveAction?: string;
+    moodTags?: string[];
+    createTomorrowDraft?: boolean;
   }): Promise<DailyReview> {
     return isTauriRuntime()
       ? invoke("save_daily_review", { input })
@@ -207,6 +221,7 @@ export const forgeApi = {
     front: string;
     back: string;
     errorTag?: string | null;
+    masteryState?: string;
     attachments?: string[];
   }): Promise<KnowledgeCard> {
     return isTauriRuntime()
@@ -230,13 +245,18 @@ export const forgeApi = {
   },
 
   createExam(input: {
+    id?: string;
     workspaceId: string;
     title: string;
     examDate: string;
     totalScore: number;
     fullScore: number;
+    targetScore?: number;
+    status?: "draft" | "confirmed";
+    durationMinutes?: number;
     subjectScores: ExamSubjectScore[];
     weakNodeIds: string[];
+    lossItems?: ExamLossItem[];
     notes?: string;
   }): Promise<ExamRecord> {
     return isTauriRuntime()

@@ -1,19 +1,29 @@
 import { useCallback, useEffect, useState } from "react";
 import { runBidirectionalSync } from "../bridge/sync-client";
 import { forgeApi } from "../bridge/transport";
-import type { BootstrapPayload, DeviceTier, InsightsSummary, NavTab } from "../types/domain";
+import { getRouteLabel, normalizeRoutePath } from "../navigation/routes";
+import type { BootstrapPayload, DeviceTier, InsightsSummary } from "../types/domain";
 import { computeElapsedSecs, resolveDeviceTier } from "../utils/format";
+
+export type OverlayWindowId = "confirmations" | "ai" | "rescue" | "quickCreate";
 
 export function useForgeApp() {
   const [data, setData] = useState<BootstrapPayload | null>(null);
   const [insights, setInsights] = useState<InsightsSummary | null>(null);
-  const [tab, setTab] = useState<NavTab>("today");
+  const [route, setRouteState] = useState<string>(() =>
+    typeof window !== "undefined" ? normalizeRoutePath(window.location.hash || window.location.pathname) : "/today",
+  );
+  const [previousRoute, setPreviousRoute] = useState<{ path: string; label: string } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [miniMode, setMiniMode] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [statusLightOpen, setStatusLightOpen] = useState(false);
+  const [openOverlay, setOpenOverlay] = useState<OverlayWindowId | null>(null);
+  const [minimizedWindows, setMinimizedWindows] = useState<OverlayWindowId[]>([]);
+  const [islandSwapped, setIslandSwapped] = useState(false);
   const [elapsedSecs, setElapsedSecs] = useState(0);
   const [tier, setTier] = useState<DeviceTier>(() =>
     typeof window !== "undefined" ? resolveDeviceTier(window.innerWidth) : "desktop",
@@ -23,6 +33,22 @@ export function useForgeApp() {
     setToast(msg);
     window.setTimeout(() => setToast((cur) => (cur === msg ? null : cur)), 3200);
   }, []);
+
+  const navigate = useCallback(
+    (nextPath: string) => {
+      const normalized = normalizeRoutePath(nextPath);
+      setRouteState((cur) => {
+        if (cur !== normalized) {
+          setPreviousRoute({ path: cur, label: getRouteLabel(cur) });
+          if (typeof window !== "undefined") {
+            window.location.hash = normalized;
+          }
+        }
+        return normalized;
+      });
+    },
+    [],
+  );
 
   const refresh = useCallback(async () => {
     try {
@@ -45,8 +71,13 @@ export function useForgeApp() {
 
   useEffect(() => {
     const onResize = () => setTier(resolveDeviceTier(window.innerWidth));
+    const onHash = () => setRouteState(normalizeRoutePath(window.location.hash || "/today"));
     window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+    window.addEventListener("hashchange", onHash);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("hashchange", onHash);
+    };
   }, []);
 
   useEffect(() => {
@@ -56,6 +87,7 @@ export function useForgeApp() {
         setPaletteOpen((v) => !v);
       } else if (e.key === "Escape") {
         setPaletteOpen(false);
+        setStatusLightOpen(false);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -90,11 +122,27 @@ export function useForgeApp() {
     }
   }, [data, notify, refresh]);
 
+  const openWindow = useCallback((id: OverlayWindowId) => {
+    setMinimizedWindows((list) => list.filter((x) => x !== id));
+    setOpenOverlay(id);
+  }, []);
+
+  const minimizeWindow = useCallback((id: OverlayWindowId) => {
+    setOpenOverlay((cur) => (cur === id ? null : cur));
+    setMinimizedWindows((list) => (list.includes(id) ? list : [...list, id]));
+  }, []);
+
+  const closeWindow = useCallback((id: OverlayWindowId) => {
+    setOpenOverlay((cur) => (cur === id ? null : cur));
+    setMinimizedWindows((list) => list.filter((x) => x !== id));
+  }, []);
+
   return {
     data,
     insights,
-    tab,
-    setTab,
+    route,
+    navigate,
+    previousRoute,
     loading,
     error,
     toast,
@@ -105,6 +153,15 @@ export function useForgeApp() {
     toggleMiniMode,
     paletteOpen,
     setPaletteOpen,
+    statusLightOpen,
+    setStatusLightOpen,
+    openOverlay,
+    minimizedWindows,
+    openWindow,
+    minimizeWindow,
+    closeWindow,
+    islandSwapped,
+    setIslandSwapped,
     elapsedSecs,
     tier,
     refresh,
