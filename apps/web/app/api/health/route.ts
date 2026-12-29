@@ -1,14 +1,11 @@
-import { getRuntimeIdentity } from "../../../lib/system/runtime-identity";
-
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const runtimeIdentity = getRuntimeIdentity();
-  const ok = runtimeIdentity.status === "verified";
   return Response.json({
-    ok,
+    ok: true,
     service: "AreaForge",
-    version: runtimeIdentity.appVersion,
-    runtimeIdentity,
-  }, { status: ok ? 200 : 503 });
+    version: process.env.APP_VERSION ?? "1.2.0",
+    commit: process.env.AREAFORGE_GIT_COMMIT ?? null,
+    environment: process.env.APP_ENV ?? process.env.NODE_ENV ?? "development",
+  });
 }

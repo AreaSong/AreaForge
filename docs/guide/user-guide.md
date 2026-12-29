@@ -125,7 +125,7 @@
 
 `/settings/profile` 按“动机封存 -> 当前设备提醒 -> 可展示内容库”组织。动机封存正文默认不进入 AI；只有显式选择的摘录可以加入内容库，AI 草稿入口默认折叠且只在主动提交时触发。
 
-版本与运行状态位于 `/settings/system`。版本中心只做两件事：查看当前版本与更新通道状态、提交受控更新请求。它不会在网页里执行更新——签名校验、备份、migration、切换和回滚全部由服务器侧完成。更新策略的含义见 [配置参考](configuration.md) 和 [GitHub Release updater](../deployment/github-release-updater.md)。
+版本与运行状态位于 `/settings/system`，只读展示当前版本号、运行环境、AI 全局开关与附件存储边界。更新、备份、迁移与回滚全部由服务器侧脚本完成，不通过网页执行。详见 [配置参考](configuration.md) 与 [版本发布与服务器运维](../development/release-and-ops.md)。
 
 ## 遇到问题
 

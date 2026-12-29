@@ -54,18 +54,18 @@
 本地开发默认 Web 用 3000、PostgreSQL 用 54329（`POSTGRES_PORT`）；冲突时改 `.env` 对应端口。启动报配置错误时优先核对 `DATABASE_URL` 和不少于 32 字符的 `AUTH_SESSION_SECRET`——配置由 schema 严格校验，缺项会直接失败。
 
 **怎么确认服务健康？**
-`GET /api/health` 返回运行版本和状态；`/settings` 的版本中心展示运行状态与更新通道。服务器侧还可运行只读诊断：`pnpm ops:readiness:summary`、`pnpm ops:status --summary`。
+`GET /api/health` 返回运行版本、构建提交与环境状态；`/settings/system` 展示只读的系统配置与运行边界概览。
 
 **数据备份和恢复怎么做？**
-至少备份 PostgreSQL dump 和上传目录两部分，流程见 [备份与恢复](../deployment/backup-restore.md)。恢复前先在演练环境验证；`pnpm ops:backup-restore:preview` 可生成 metadata-only 缺口预览，它不执行备份或恢复。
+至少备份 PostgreSQL dump 和上传目录两部分，流程见 [备份与恢复](../deployment/backup-restore.md)。执行 `./ops/deploy/update.sh <tag>` 更新前会自动完成数据库压缩备份。
 
 **更新失败或想回滚？**
-版本中心只提交受控请求，真正的更新在服务器侧执行。排查顺序：看 update-agent 状态（版本中心或 ops-state 的 status 记录）、看服务器侧更新记录目录、按 [GitHub Release updater](../deployment/github-release-updater.md) 的回滚节执行回滚。更新器默认 `AREAFORGE_AUTO_APPLY=none`，不会静默更新。
+应用更新和回滚均在服务器侧执行，具体步骤见 [版本发布与服务器运维](../development/release-and-ops.md) 与 [部署更新脚本说明](../../ops/deploy/README.md)。
 
 **怀疑数据状态不对（比如出现两个进行中的计时）？**
-运行只读诊断 `pnpm ops:data-integrity:doctor`，它会报告重复活跃计时、任务/计时状态矛盾和附件对账缺口，但不修复数据；结果异常时先保留现场再处理。
+运行只读诊断 `pnpm ops:doctor`，它会报告重复活跃计时、任务与计时状态矛盾，但不修改数据；发现异常时先备份再处理。
 
 ## 求助
 
 **向维护者反馈问题时带什么信息？**
-不要贴生产日志、环境文件或密钥。用 `pnpm ops:support:bundle-preview` 生成 metadata-only 支持包预览（只含版本、命令名、文档入口等安全事实），随问题描述一起提交，入口见 [SUPPORT.md](../../SUPPORT.md)。
+不要贴生产日志、环境文件或密钥。请提供脱敏后的版本号、复现步骤或诊断输出，详见 [SUPPORT.md](../../SUPPORT.md)。

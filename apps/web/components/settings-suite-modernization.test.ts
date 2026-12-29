@@ -28,16 +28,6 @@ import {
   isAiRuntimeSettingStatus,
   providerSourceLabel,
 } from "./ai-settings-model";
-import type { UpdateCenterStatus } from "@/lib/system/update-center";
-import {
-  formatDateTime,
-  labelAction,
-  labelAutoApply,
-  labelOperationStatus,
-  normalizedTag,
-  shortHash,
-} from "@/lib/system/update-center-ui";
-import { getUpdateCenterHealth } from "@/lib/system/update-center-health";
 import type {
   ExamWorkspaceDto,
   MotivationItemDto,
@@ -229,65 +219,4 @@ test("ai-settings-model: verifies status discriminators and label mapping", () =
   };
   assert.equal(isAiRuntimeSettingStatus(validRuntime), true);
   assert.equal(isAiRuntimeSettingStatus({ ...validRuntime, webEnabled: "invalid" }), false);
-});
-
-test("update-center-ui and health: verifies version metrics and operational state machine", () => {
-  assert.equal(normalizedTag("v1.1.2"), "v1.1.2");
-  assert.equal(normalizedTag("1.1.2"), "v1.1.2");
-
-  assert.equal(shortHash("5df38417b701f3511d06db235c5b94755ca03aba"), "5df38417b701f35...5ca03aba");
-  assert.equal(shortHash(null), "未验证");
-
-  assert.equal(labelAction("check"), "检查更新");
-  assert.equal(labelAction("apply"), "应用更新");
-  assert.equal(labelAction("rollback"), "版本回退");
-
-  assert.equal(labelAutoApply("none"), "只检查");
-  assert.equal(labelAutoApply("patch"), "自动 patch");
-
-  assert.equal(labelOperationStatus("succeeded"), "成功");
-  assert.equal(labelOperationStatus("failed"), "失败");
-  assert.equal(labelOperationStatus("needs_reconciliation"), "需要人工协调");
-
-  const fixedNow = 1756200000000;
-  const baseStatus: UpdateCenterStatus = {
-    currentVersion: "1.1.1",
-    currentImage: "ghcr.io/areasong/areaforge:1.1.1",
-    appUrl: "https://forge.areasong.top",
-    latestVersion: "1.1.2",
-    updateAvailable: true,
-    statusUpdatedAt: new Date(fixedNow - 60_000).toISOString(),
-    lastCheckedAt: new Date(fixedNow - 60_000).toISOString(),
-    latestPublishedAt: new Date(fixedNow - 3600_000).toISOString(),
-    deployMode: "release",
-    autoApply: "none",
-    timerEnabled: true,
-    timerActive: true,
-    signatureRequired: true,
-    releaseUrl: "https://github.com/AreaSong/AreaForge/releases/tag/v1.1.2",
-    snapshotHash: "5df38417b701f3511d06db235c5b94755ca03aba",
-    snapshotSchemaVersion: 2,
-    requestQueueLength: 0,
-    blocker: null,
-    rollback: {
-      available: true,
-      targetVersion: "1.1.0",
-      targetImage: null,
-    },
-    lastOperation: null,
-  };
-
-  assert.equal(getUpdateCenterHealth(baseStatus, fixedNow), "update_available");
-
-  const blockedStatus: UpdateCenterStatus = {
-    ...baseStatus,
-    blocker: "数据库 migration 待执行，无法自动更新",
-  };
-  assert.equal(getUpdateCenterHealth(blockedStatus, fixedNow), "blocked");
-
-  const unverifiedStatus: UpdateCenterStatus = {
-    ...baseStatus,
-    snapshotHash: null,
-  };
-  assert.equal(getUpdateCenterHealth(unverifiedStatus, fixedNow), "unknown");
 });

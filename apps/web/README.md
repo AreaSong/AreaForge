@@ -10,7 +10,7 @@ AreaForge 的 Next.js 16（App Router）私有 Web 应用与 API 层。
 - `lib/api/`：客户端请求封装与响应解析。
 - `lib/contracts/`：前后端共享 DTO 与契约类型。
 - `lib/client/`：浏览器端状态协调、离线同步与操作门禁。
-- `lib/study/`、`lib/knowledge/`、`lib/system/`：服务端业务服务层。
+- `lib/study/`、`lib/knowledge/`、`lib/auth/`：服务端业务服务层与环境校验。
 
 ## 开发与校验
 
